@@ -79,14 +79,19 @@
   <script src="assets/cms-data.js"></script>
   <script>
     // Redirect if already logged in
-    if (CMS.AUTH.getSession()) location.href = "painel.html";
+    const _existingSession = (function() { try { return JSON.parse(localStorage.getItem("p4um_cms_session")); } catch { return null; } })();
+    if (_existingSession) location.href = "painel.html";
 
     document.getElementById("login-form").onsubmit = function(e) {
       e.preventDefault();
       const u = document.getElementById("username").value.trim();
       const p = document.getElementById("password").value;
-      const session = CMS.AUTH.login(u, p);
-      if (session) {
+      // Try login using global CMS_AUTH directly (before window.CMS is set)
+      const user = CMS_USERS.find(function(x) { return x.username === u && x.password === p && x.active; });
+      if (user) {
+        const session = Object.assign({}, user, { loginTime: new Date().toISOString() });
+        delete session.password;
+        localStorage.setItem("p4um_cms_session", JSON.stringify(session));
         location.href = "painel.html";
       } else {
         document.getElementById("login-error").classList.add("show");
