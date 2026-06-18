@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contactos — Padel4um</title>
+  <meta name="description" content="Fala connosco: Padel4um, Hotel Fórum, Travessa Ho Chi Minh, Alvalade, Luanda. +244 933 233 556 · padel4um@padel4all.ao" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Início</a> / <span>Contactos</span></div>
+      <h1>Fala connosco</h1>
+      <p>Estamos no Hotel Fórum, em Luanda. Passa por cá, liga ou envia-nos uma mensagem.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cart-layout">
+        <form class="form-card" id="contact-form" onsubmit="return false">
+          <h3 style="margin-bottom:18px">Envia-nos uma mensagem</h3>
+          <div class="form-grid">
+            <div class="field"><label>Nome</label><input id="c-name" required placeholder="Nome" /></div>
+            <div class="field"><label>Email</label><input type="email" id="c-email" required placeholder="email@exemplo.ao" /></div>
+            <div class="field full"><label>Assunto</label>
+              <select id="c-subject"><option>Loja / Encomendas</option><option>Reserva de campo</option><option>Aulas</option><option>Torneios & eventos</option><option>Outro</option></select>
+            </div>
+            <div class="field full"><label>Mensagem</label><textarea id="c-msg" required placeholder="Como podemos ajudar?"></textarea></div>
+          </div>
+          <button class="btn btn--accent btn--lg" id="c-submit" style="margin-top:18px">Enviar mensagem</button>
+        </form>
+
+        <aside style="display:flex;flex-direction:column;gap:16px">
+          <div class="form-card footer__contact" style="box-shadow:none">
+            <h3 style="margin-bottom:14px">Informações</h3>
+            <ul style="display:grid;gap:12px">
+              <li id="ct-pin"><span><b>Morada</b><br>Hotel Fórum, Travessa Ho Chi Minh,<br>Alvalade — Luanda, Angola</span></li>
+              <li id="ct-phone"><span><b>Telefone</b><br>+244 933 233 556 · +244 933 233 555</span></li>
+              <li id="ct-wa"><span><b>WhatsApp (reservas)</b><br>+244 926 323 261</span></li>
+              <li id="ct-mail"><span><b>Email</b><br>padel4um@padel4all.ao</span></li>
+              <li id="ct-clock"><span><b>Horário</b><br>Seg–Sáb · 08:00 – 22:00</span></li>
+            </ul>
+            <a href="https://wa.me/244926323261" target="_blank" rel="noopener" class="btn btn--accent btn--block" style="margin-top:18px" id="wa-btn">Falar no WhatsApp</a>
+          </div>
+          <div class="split__media" style="aspect-ratio:16/10;box-shadow:none;border:1px solid var(--line)">
+            <iframe title="Mapa Padel4um" width="100%" height="100%" style="border:0;display:block" loading="lazy"
+              src="https://maps.google.com/maps?q=Hotel%20Forum%20Alvalade%20Luanda&t=&z=14&ie=UTF8&iwloc=&output=embed"></iframe>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      const map = { "ct-pin": "pin", "ct-phone": "phone", "ct-wa": "whatsapp", "ct-mail": "mail", "ct-clock": "clock" };
+      Object.entries(map).forEach(([id, ic]) => document.getElementById(id).insertAdjacentHTML("afterbegin", icon(ic)));
+      document.getElementById("wa-btn").insertAdjacentHTML("afterbegin", icon("whatsapp") + " ");
+      document.getElementById("c-submit").onclick = () => {
+        const f = document.getElementById("contact-form");
+        if (!f.checkValidity()) { f.reportValidity(); return; }
+        toast("Mensagem enviada! Respondemos o mais breve possível.");
+        f.reset();
+      };
+    };
+  </script>
+</body>
+</html>

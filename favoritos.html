@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favoritos — Padel4um</title>
+  <meta name="description" content="Os teus produtos favoritos na Padel4um." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Início</a> / <span>Favoritos</span></div>
+      <h1>Os teus favoritos</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">Sugestões para ti</span><h2>Recomendados Padel4um</h2></div>
+      <div class="product-grid" id="grid"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      const { PRODUCTS, FEATURED_IDS } = window.PADEL;
+      document.getElementById("grid").innerHTML = FEATURED_IDS.map((id) => productCard(PRODUCTS.find((p) => p.id === id))).join("");
+      document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
+      bindAddButtons();
+    };
+  </script>
+</body>
+</html>

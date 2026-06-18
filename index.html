@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padel4um — A loja online de padel nº1 de Angola | Clube & Bullpadel</title>
+  <meta name="description" content="Loja online de padel em Angola e Clube Padel4um no Hotel Fórum, Luanda. Raquetes, calçado e acessórios Bullpadel, reserva de campos, aulas e pagamentos Pay4all (é-Kwanza, Multicaixa Express)." />
+  <meta name="theme-color" content="#0a1f3c" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content="Padel4um — A melhor loja de padel de Angola" />
+  <meta property="og:description" content="Equipa-te com Bullpadel, reserva o teu campo e marca aulas. Pagamentos Pay4all." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <!-- HERO -->
+  <section class="hero" id="hero" aria-label="Destaques">
+    <div class="hero__track" id="hero-track"></div>
+    <div class="hero__controls">
+      <div class="container">
+        <div class="hero__dots" id="hero-dots"></div>
+        <div class="hero__arrows">
+          <button class="hero__arrow" data-hero-prev aria-label="Anterior"></button>
+          <button class="hero__arrow" data-hero-next aria-label="Seguinte"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <section class="feature-strip">
+    <div class="container">
+      <div class="feature"><span class="feature__icon" id="f1"></span><div><b>Envios para toda a Angola</b><span>Luanda em 24–48h</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f2"></span><div><b>Pagamento seguro Pay4all</b><span>é-Kwanza · Multicaixa</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f3"></span><div><b>Trocas em 14 dias</b><span>Sem complicações</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f4"></span><div><b>Apoio especializado</b><span>Aconselhamento de jogo</span></div></div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Explora por categoria</span>
+        <h2>Tudo para o teu jogo</h2>
+        <p>Da raquete aos detalhes — todas as linhas Bullpadel disponíveis em Angola.</p>
+      </div>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+  </section>
+
+  <!-- PRODUCT OF THE WEEK -->
+  <section class="section section--soft" id="produto-semana">
+    <div class="container">
+      <div class="potw reveal" id="potw"></div>
+    </div>
+  </section>
+
+  <!-- BEST SELLERS -->
+  <section class="section">
+    <div class="container">
+      <div class="shop-toolbar">
+        <div class="section-head" style="margin-bottom:0">
+          <span class="eyebrow">Mais vendidos</span>
+          <h2>Escolhidos pela comunidade</h2>
+        </div>
+        <a href="loja.html" class="btn btn--ghost">Ver toda a loja</a>
+      </div>
+      <div class="product-grid" id="featured-grid"></div>
+    </div>
+  </section>
+
+  <!-- CLUB SPLIT -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="split">
+        <div class="split__media" id="club-art"></div>
+        <div class="reveal">
+          <span class="eyebrow">Clube Padel4um</span>
+          <h2>Muito mais do que uma loja</h2>
+          <p style="color:var(--slate-300);margin-top:14px">No Hotel Fórum, em Luanda, somos um ponto de encontro da comunidade de padel. 2 campos exteriores com superfície profissional Mondo WPT, balneários e o ambiente certo para jogar e evoluir.</p>
+          <ul class="checks">
+            <li><span><b>Reserva online</b> de campos em poucos segundos</span></li>
+            <li><span><b>Aulas para todos os níveis</b>, do iniciante ao competição</span></li>
+            <li><span><b>Torneios e eventos</b> para a comunidade</span></li>
+            <li><span><b>Balneários masculino e feminino</b> equipados</span></li>
+          </ul>
+          <div class="stat-row">
+            <div class="stat"><b>2</b><span>Campos Mondo WPT</span></div>
+            <div class="stat"><b>+500</b><span>Jogadores na comunidade</span></div>
+            <div class="stat"><b>7</b><span>Dias por semana</span></div>
+          </div>
+          <div class="hero__actions" style="margin-top:30px">
+            <a href="reservas.html" class="btn btn--accent">Reservar campo</a>
+            <a href="clube.html" class="btn btn--outline-light">Conhecer o clube</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW ARRIVALS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Acabaram de chegar</span>
+        <h2>Novidades Bullpadel 2025</h2>
+        <p>As últimas raquetes, calçado e equipamento do circuito Premier Padel.</p>
+      </div>
+      <div class="product-grid" id="new-grid"></div>
+    </div>
+  </section>
+
+  <!-- BRANDS -->
+  <section class="section section--soft">
+    <div class="container">
+      <p class="text-center" style="color:var(--muted);font-family:var(--font-display);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.82rem;margin-bottom:26px">Fornecedor oficial em Angola</p>
+      <div class="brand-strip">
+        <span>BULLPADEL</span><span>HESACORE</span><span>VIBOR-A</span><span>PREMIER&nbsp;PADEL</span><span>FIP</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Compra com confiança</span>
+        <h2>Os melhores critérios de segurança</h2>
+        <p>A tua compra protegida em cada etapa — tecnologia e processos ao nível das maiores lojas do mundo.</p>
+      </div>
+      <div class="sec-grid" id="sec-grid"></div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="section">
+    <div class="container">
+      <div class="newsletter reveal">
+        <h2>-10% na tua primeira compra</h2>
+        <p>Subscreve e recebe novidades, promoções e dicas de jogo do Padel4um.</p>
+        <form onsubmit="event.preventDefault(); toast('Subscrição confirmada! Bem-vindo ao Padel4um.'); this.reset();">
+          <input type="email" required placeholder="O teu email" aria-label="Email" />
+          <button class="btn btn--dark" type="submit">Subscrever</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      const { HERO_SLIDES, CATEGORIES, FEATURED_IDS, NEW_IDS, PRODUCTS, PRODUCT_OF_WEEK } = window.PADEL;
+      const byId = (id) => PRODUCTS.find((p) => p.id === id);
+
+      /* HERO */
+      const track = document.getElementById("hero-track");
+      const dots = document.getElementById("hero-dots");
+      track.innerHTML = HERO_SLIDES.map((s) => `
+        <div class="hero__slide" data-accent="${s.accent}">
+          <div class="container">
+            <div class="hero__inner">
+              <div class="hero__copy">
+                <span class="hero__tag">${s.tag}</span>
+                <h1>${s.title[0]}<br>${s.title[1]}</h1>
+                <p>${s.text}</p>
+                <div class="hero__actions">
+                  <a href="${s.primary.href}" class="btn btn--accent btn--lg">${s.primary.label} ${icon("arrowR")}</a>
+                  <a href="${s.secondary.href}" class="btn btn--outline-light btn--lg">${s.secondary.label}</a>
+                </div>
+              </div>
+              <div class="hero__visual">
+                <div class="hero__glow"></div>
+                ${productArt(s.art, s.artColor)}
+              </div>
+            </div>
+          </div>
+          <div class="hero__bg-text">${s.bgText}</div>
+        </div>`).join("");
+      dots.innerHTML = HERO_SLIDES.map((_, k) => `<button class="hero__dot ${k === 0 ? "active" : ""}" aria-label="Slide ${k + 1}"></button>`).join("");
+      document.querySelector(".hero__dot").classList.add("active");
+      document.querySelectorAll("[data-hero-prev]").forEach(b => b.innerHTML = icon("chevL"));
+      document.querySelectorAll("[data-hero-next]").forEach(b => b.innerHTML = icon("chevR"));
+      // patch dot click handlers (carousel reads .hero__dot)
+      initCarousel(document.getElementById("hero"));
+      document.querySelectorAll("#hero-dots .hero__dot").forEach((d, k) => d.onclick = () => {
+        document.getElementById("hero-track").style.transform = `translateX(-${k*100}%)`;
+        document.querySelectorAll("#hero-dots .hero__dot").forEach((x,i)=>x.classList.toggle("active", i===k));
+      });
+
+      /* trust icons */
+      f1.innerHTML = icon("truck"); f2.innerHTML = icon("shield"); f3.innerHTML = icon("refresh"); f4.innerHTML = icon("headset");
+
+      /* CATEGORIES */
+      const catArt = { raquetes: "racket", calcado: "shoe", textil: "shirt", sacos: "bag", bolas: "ball", acessorios: "grip" };
+      const catAccent = { raquetes: "#c8f031", calcado: "#1b50a0", textil: "#2d6cc9", sacos: "#143a6b", bolas: "#f5d300", acessorios: "#aed31f" };
+      document.getElementById("cat-grid").innerHTML = CATEGORIES.map((c) => `
+        <a class="cat-card reveal" href="loja.html?cat=${c.id}">
+          <div class="cat-card__bg">${productArt(catArt[c.id], catAccent[c.id])}</div>
+          <h3>${c.label}</h3>
+          <span>Ver produtos ${icon("arrowR")}</span>
+        </a>`).join("");
+
+      /* PRODUCT OF THE WEEK */
+      const w = byId(PRODUCT_OF_WEEK);
+      const save = w.oldPrice ? Math.round((1 - w.price / w.oldPrice) * 100) : 0;
+      document.getElementById("potw").innerHTML = `
+        <div class="potw__art"><div class="potw__glow"></div>${productArt(w.art, w.accent)}</div>
+        <div class="potw__body">
+          <span class="potw__tag">${icon("tag")} Produto da semana</span>
+          <span class="potw__line" style="display:block;margin-top:16px">${w.line} · ${w.brand}</span>
+          <h2>${w.name}</h2>
+          <p>${w.desc}</p>
+          <div class="potw__price">
+            <span class="now">${kz(w.price)}</span>
+            ${w.oldPrice ? `<span class="was">${kz(w.oldPrice)}</span><span class="save">-${save}%</span>` : ""}
+          </div>
+          <div class="potw__countdown" id="cd">
+            <div class="cd-box"><b id="cd-d">0</b><span>Dias</span></div>
+            <div class="cd-box"><b id="cd-h">0</b><span>Horas</span></div>
+            <div class="cd-box"><b id="cd-m">0</b><span>Min</span></div>
+            <div class="cd-box"><b id="cd-s">0</b><span>Seg</span></div>
+          </div>
+          <div class="hero__actions">
+            <button class="btn btn--accent btn--lg" data-add="${w.id}">${icon("cart")} Adicionar ao carrinho</button>
+            <a class="btn btn--outline-light btn--lg" href="produto.html?id=${w.id}">Ver detalhes</a>
+          </div>
+        </div>`;
+      // countdown to end of week
+      const end = new Date(); end.setDate(end.getDate() + (7 - end.getDay())); end.setHours(23, 59, 59, 0);
+      (function tick() {
+        const d = Math.max(0, end - new Date());
+        document.getElementById("cd-d").textContent = Math.floor(d / 864e5);
+        document.getElementById("cd-h").textContent = Math.floor(d / 36e5) % 24;
+        document.getElementById("cd-m").textContent = Math.floor(d / 6e4) % 60;
+        document.getElementById("cd-s").textContent = Math.floor(d / 1e3) % 60;
+        setTimeout(tick, 1000);
+      })();
+
+      /* GRIDS */
+      document.getElementById("featured-grid").innerHTML = FEATURED_IDS.map((id) => productCard(byId(id))).join("");
+      document.getElementById("new-grid").innerHTML = NEW_IDS.map((id) => productCard(byId(id))).join("");
+
+      /* club art */
+      document.getElementById("club-art").innerHTML = productArt("court", "#2d6cc9");
+
+      /* club checks icons */
+      document.querySelectorAll(".checks li").forEach((li) => li.insertAdjacentHTML("afterbegin", icon("check")));
+      // toolbar ghost button arrow
+      document.querySelector(".shop-toolbar .btn--ghost").insertAdjacentHTML("beforeend", icon("arrowR"));
+
+      /* SECURITY cards */
+      const sec = [
+        { i: "lock", t: "Encriptação SSL 256-bit", d: "Todos os dados trafegam cifrados de ponta a ponta. O teu cartão e dados pessoais nunca ficam expostos." },
+        { i: "shield", t: "Gateway Pay4all certificado", d: "Pagamentos processados pela infraestrutura segura da Pay4all — é-Kwanza, Multicaixa Express e referência." },
+        { i: "card", t: "Antifraude & 3-D Secure", d: "Verificação adicional em cada transação para proteger contra utilização indevida do teu meio de pagamento." },
+        { i: "refresh", t: "Garantia de devolução", d: "14 dias para trocar ou devolver. Compras sem risco, com reembolso garantido." },
+        { i: "truck", t: "Entrega rastreável", d: "Acompanha a tua encomenda em tempo real até à porta, em toda a Angola." },
+        { i: "headset", t: "Apoio humano dedicado", d: "Equipa real para te ajudar antes, durante e depois da compra. Padel4um ao teu lado." },
+      ];
+      document.getElementById("sec-grid").innerHTML = sec.map((s) => `
+        <div class="sec-card reveal">
+          <div class="sec-card__icon">${icon(s.i)}</div>
+          <h3>${s.t}</h3><p>${s.d}</p>
+        </div>`).join("");
+
+      scanReveal();
+      bindAddButtons();
+    };
+  </script>
+</body>
+</html>

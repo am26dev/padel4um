@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O Clube — Padel4um | Hotel Fórum, Luanda</title>
+  <meta name="description" content="Conhece o Clube Padel4um no Hotel Fórum, Luanda: 2 campos exteriores Mondo WPT, balneários, aulas, torneios e uma comunidade de padel apaixonada." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Início</a> / <span>O Clube</span></div>
+      <h1>Mais do que um clube,<br>um ponto de encontro</h1>
+      <p>O Padel4um é um fórum da comunidade de padel de Angola, no coração de Luanda, no Hotel Fórum. Joga, treina, compete e faz parte.</p>
+      <div class="hero__actions" style="margin-top:26px">
+        <a href="reservas.html" class="btn btn--accent">Reservar campo</a>
+        <a href="https://wa.me/244926323261" class="btn btn--outline-light" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Intro split -->
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="split__media" id="intro-art"></div>
+        <div class="reveal">
+          <span class="eyebrow">Bem-vindo ao Padel4um</span>
+          <h2 class="mt-0" style="margin-top:14px">2 campos profissionais no Hotel Fórum</h2>
+          <p style="color:var(--muted);margin-top:14px">As nossas instalações contam com 2 campos de padel exteriores equipados com a superfície de competição <b>Mondo WPT</b> (azul e vermelho), a mesma utilizada nos grandes torneios mundiais. Balneários masculino e feminino, iluminação e todo o conforto para a tua sessão.</p>
+          <ul class="checks">
+            <li><span><b>Superfície Mondo WPT</b> — qualidade de torneio</span></li>
+            <li><span><b>Campos exteriores iluminados</b> para jogar de dia ou à noite</span></li>
+            <li><span><b>Balneários M/F</b> equipados</span></li>
+            <li><span><b>Loja no local</b> — aluga ou compra a tua raquete</span></li>
+          </ul>
+          <div class="stat-row">
+            <div class="stat"><b>08–22h</b><span>Seg a Sáb</span></div>
+            <div class="stat"><b>+500</b><span>Membros</span></div>
+            <div class="stat"><b>4.9★</b><span>Avaliação</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">O que oferecemos</span>
+        <h2>Tudo o que um grande clube tem</h2>
+      </div>
+      <div class="club-cards" id="club-cards"></div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Tabela de preços</span>
+        <h2>Aluguer de campo</h2>
+        <p>Preços por sessão de 90 minutos. Membros têm condições especiais.</p>
+      </div>
+      <div class="club-cards" id="pricing"></div>
+    </div>
+  </section>
+
+  <!-- Tournaments -->
+  <section class="section section--navy" id="torneios">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <span class="eyebrow">Comunidade</span>
+          <h2>Torneios & eventos</h2>
+          <p style="color:var(--slate-300);margin-top:14px">Organizamos torneios regulares para todos os níveis, americanas, clínicas e eventos sociais. É a melhor forma de conhecer jogadores, melhorar o teu nível e viver a paixão do padel.</p>
+          <ul class="checks">
+            <li><span><b>Torneios mensais</b> por níveis</span></li>
+            <li><span><b>Americanas sociais</b> ao fim de semana</span></li>
+            <li><span><b>Ligas internas</b> com ranking</span></li>
+          </ul>
+          <a href="contactos.html" class="btn btn--accent" style="margin-top:26px">Inscrever-me em eventos</a>
+        </div>
+        <div class="split__media" id="tour-art"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="newsletter reveal" style="background:linear-gradient(120deg,var(--navy-900),var(--blue-600))">
+        <h2 style="color:#fff">Pronto para jogar?</h2>
+        <p style="color:var(--slate-300)">Reserva o teu campo agora e junta-te à comunidade Padel4um.</p>
+        <div class="hero__actions" style="justify-content:center;margin-top:22px">
+          <a href="reservas.html" class="btn btn--accent btn--lg">Reservar campo</a>
+          <a href="aulas.html" class="btn btn--outline-light btn--lg">Ver aulas</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      document.getElementById("intro-art").innerHTML = productArt("court", "#2d6cc9");
+      document.getElementById("tour-art").innerHTML = productArt("court", "#c8f031");
+      document.querySelectorAll(".checks li").forEach((li) => li.insertAdjacentHTML("afterbegin", icon("check")));
+
+      const services = [
+        { i: "cal", t: "Reserva de campos", d: "Marca o teu campo online em segundos, à hora que te der mais jeito.", a: "reservas.html", al: "Reservar" },
+        { i: "grad", t: "Aulas de padel", d: "Para todos os níveis, do iniciante ao competição, com treinadores certificados.", a: "aulas.html", al: "Marcar aula" },
+        { i: "racket", t: "Aluguer de material", d: "Não tens raquete? Aluga no clube e joga já. Bolas incluídas.", a: "reservas.html", al: "Saber mais" },
+        { i: "star", t: "Torneios & ligas", d: "Competições regulares e americanas para toda a comunidade.", a: "#torneios", al: "Ver eventos" },
+        { i: "headset", t: "Coaching personalizado", d: "Planos de treino individuais para acelerar a tua evolução.", a: "aulas.html", al: "Saber mais" },
+        { i: "cart", t: "Loja no local", d: "Equipamento Bullpadel disponível no clube e online com entrega.", a: "loja.html", al: "Ver loja" },
+      ];
+      document.getElementById("club-cards").innerHTML = services.map((s) => `
+        <div class="club-card reveal">
+          <div class="club-card__icon">${icon(s.i)}</div>
+          <h3>${s.t}</h3><p>${s.d}</p>
+          <a href="${s.a}">${s.al} ${icon("arrowR")}</a>
+        </div>`).join("");
+
+      const pricing = [
+        { t: "Horário social", p: "6.000 Kz", d: "Seg–Sex · 08h–17h", f: ["90 min de jogo", "Até 4 jogadores", "Campo exterior Mondo WPT"] },
+        { t: "Horário nobre", p: "8.000 Kz", d: "Seg–Sex · 17h–22h & fins de semana", f: ["90 min de jogo", "Até 4 jogadores", "Iluminação incluída"], featured: true },
+        { t: "Pack 10 sessões", p: "65.000 Kz", d: "Válido 3 meses", f: ["10× 90 min", "Poupa até 19%", "Reserva prioritária"] },
+      ];
+      document.getElementById("pricing").innerHTML = pricing.map((p) => `
+        <div class="club-card reveal" style="${p.featured ? "border:2px solid var(--blue-600)" : ""}">
+          ${p.featured ? '<span class="badge badge--top" style="margin-bottom:12px;display:inline-block">Mais popular</span>' : ""}
+          <h3>${p.t}</h3>
+          <div style="font-family:var(--font-display);font-weight:800;font-size:2rem;color:var(--blue-600);margin:8px 0 4px">${p.p}</div>
+          <p style="margin-top:0">${p.d}</p>
+          <ul class="checks" style="margin-top:16px">${p.f.map((f) => `<li>${icon("check")}<span>${f}</span></li>`).join("")}</ul>
+          <a href="reservas.html" class="btn ${p.featured ? "btn--accent" : "btn--ghost"} btn--block" style="margin-top:20px">Reservar</a>
+        </div>`).join("");
+      document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
+    };
+  </script>
+</body>
+</html>

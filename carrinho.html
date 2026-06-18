@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrinho — Padel4um</title>
+  <meta name="description" content="O teu carrinho de compras na Padel4um." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Início</a> / <span>Carrinho</span></div>
+      <h1>O teu carrinho</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" id="cart-container"></div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      const SHIP_FREE = 200000;
+      function render() {
+        const items = Cart.get();
+        const el = document.getElementById("cart-container");
+        if (!items.length) {
+          el.innerHTML = `<div class="empty-state form-card" style="max-width:520px;margin-inline:auto">
+            <div style="font-size:48px">🛒</div>
+            <h3 style="margin-top:10px">O teu carrinho está vazio</h3>
+            <p>Descobre as melhores raquetes e equipamento Bullpadel de Angola.</p>
+            <a href="loja.html" class="btn btn--accent" style="margin-top:16px">Ir à loja</a>
+          </div>`;
+          return;
+        }
+        const sub = Cart.total();
+        const ship = sub >= SHIP_FREE ? 0 : 5000;
+        el.innerHTML = `
+          <div class="cart-layout">
+            <div class="cart-list" id="cart-list">
+              ${items.map((it) => {
+                const p = Cart.byId(it.id); if (!p) return "";
+                const meta = [it.color, it.size].filter(Boolean).join(" · ");
+                return `<div class="cart-item" data-key="${it.key}">
+                  <a class="cart-item__img" href="produto.html?id=${p.id}">${productArt(p.art, p.accent)}</a>
+                  <div>
+                    <div class="cart-item__line">${p.line}</div>
+                    <a class="cart-item__title" href="produto.html?id=${p.id}">${p.name}</a>
+                    ${meta ? `<div class="cart-item__meta">${meta}</div>` : ""}
+                    <div class="qty qty--sm" style="margin-top:10px">
+                      <button data-dec aria-label="Menos">${icon("minus")}</button>
+                      <input value="${it.qty}" data-qty readonly />
+                      <button data-inc aria-label="Mais">${icon("plus")}</button>
+                    </div>
+                  </div>
+                  <div class="cart-item__right">
+                    <span class="cart-item__price">${kz(p.price * it.qty)}</span>
+                    <button class="cart-item__remove" data-remove>${icon("trash")} Remover</button>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+            <aside class="summary">
+              <h3>Resumo</h3>
+              <div class="summary__row"><span>Subtotal</span><span>${kz(sub)}</span></div>
+              <div class="summary__row"><span>Envio</span><span>${ship === 0 ? "Grátis" : kz(ship)}</span></div>
+              ${ship > 0 ? `<div class="coupon-note">Faltam ${kz(SHIP_FREE - sub)} para envio grátis 🎾</div>` : `<div class="coupon-note">Tens envio grátis! 🎉</div>`}
+              <div class="summary__promo">
+                <input placeholder="Código promocional" id="promo" />
+                <button class="btn btn--ghost" id="apply-promo">Aplicar</button>
+              </div>
+              <div class="summary__row total"><span>Total</span><span>${kz(sub + ship)}</span></div>
+              <a href="checkout.html" class="btn btn--accent btn--block btn--lg" style="margin-top:18px">${icon("lock")} Finalizar compra</a>
+              <a href="loja.html" class="btn btn--ghost btn--block" style="margin-top:10px">Continuar a comprar</a>
+              <p style="font-size:.8rem;color:var(--muted);margin-top:16px;text-align:center">${icon("shield")} Pagamento seguro Pay4all</p>
+            </aside>
+          </div>`;
+
+        el.querySelectorAll(".cart-item").forEach((row) => {
+          const key = row.dataset.key;
+          const it = items.find((i) => i.key === key);
+          row.querySelector("[data-inc]").onclick = () => { Cart.setQty(key, it.qty + 1); render(); };
+          row.querySelector("[data-dec]").onclick = () => { Cart.setQty(key, it.qty - 1); render(); };
+          row.querySelector("[data-remove]").onclick = () => { Cart.remove(key); render(); };
+        });
+        document.getElementById("apply-promo").onclick = () => {
+          const v = document.getElementById("promo").value.trim().toUpperCase();
+          toast(v === "PADEL10" ? "Cupão PADEL10 aplicado!" : "Código inválido. Experimenta PADEL10.");
+        };
+      }
+      render();
+    };
+  </script>
+</body>
+</html>

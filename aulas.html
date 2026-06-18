@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aulas de padel — Padel4um | Todos os níveis</title>
+  <meta name="description" content="Aulas de padel para todos os níveis no Padel4um, Luanda. Iniciante, intermédio, avançado e competição. Aulas individuais e de grupo com treinadores certificados." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Início</a> / <a href="clube.html">Clube</a> / <span>Aulas</span></div>
+      <h1>Aulas de padel<br>para todos os níveis</h1>
+      <p>Do primeiro toque na bola até ao jogo de competição. Os nossos treinadores certificados ajudam-te a evoluir, seja qual for o teu ponto de partida.</p>
+      <a href="#marcar" class="btn btn--accent" style="margin-top:24px">Marcar aula</a>
+    </div>
+  </section>
+
+  <!-- Levels -->
+  <section class="section" id="niveis">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Encontra o teu nível</span>
+        <h2>Programas por nível</h2>
+        <p>Cada nível tem um plano pensado para a tua evolução.</p>
+      </div>
+      <div class="club-cards" id="levels"></div>
+    </div>
+  </section>
+
+  <!-- Formats -->
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Formatos & preços</span>
+        <h2>Escolhe como queres aprender</h2>
+      </div>
+      <div class="club-cards" id="formats"></div>
+    </div>
+  </section>
+
+  <!-- Coaches -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="split">
+        <div class="split__media" id="coach-art"></div>
+        <div class="reveal">
+          <span class="eyebrow">A nossa equipa</span>
+          <h2>Treinadores certificados</h2>
+          <p style="color:var(--slate-300);margin-top:14px">A nossa equipa técnica é formada por treinadores com certificação e experiência de competição. Metodologia moderna, foco na técnica correta e prevenção de lesões — para que evoluas com segurança e diversão.</p>
+          <ul class="checks">
+            <li><span>Avaliação técnica inicial gratuita</span></li>
+            <li><span>Análise de vídeo do teu jogo</span></li>
+            <li><span>Planos personalizados de progressão</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking form -->
+  <section class="section" id="marcar">
+    <div class="container">
+      <div class="cart-layout">
+        <form class="form-card" id="lesson-form" onsubmit="return false">
+          <h3 style="margin-bottom:18px">Marca a tua aula</h3>
+          <div class="form-grid">
+            <div class="field"><label>Nome</label><input id="l-name" required placeholder="Nome completo" /></div>
+            <div class="field"><label>Telefone</label><input id="l-phone" required placeholder="+244 9XX XXX XXX" /></div>
+            <div class="field full"><label>Email</label><input type="email" id="l-email" placeholder="email@exemplo.ao" /></div>
+            <div class="field"><label>Nível</label>
+              <select id="l-level"><option>Iniciante</option><option>Intermédio</option><option>Avançado</option><option>Competição</option><option>Não sei / avaliar</option></select>
+            </div>
+            <div class="field"><label>Formato</label>
+              <select id="l-format"><option>Aula individual</option><option>Aula de grupo</option><option>Aula de casal</option><option>Clínica intensiva</option></select>
+            </div>
+            <div class="field"><label>Dia preferido</label><input type="date" id="l-date" /></div>
+            <div class="field"><label>Período</label>
+              <select id="l-period"><option>Manhã (08–12h)</option><option>Tarde (12–17h)</option><option>Noite (17–22h)</option></select>
+            </div>
+            <div class="field full"><label>Mensagem</label><textarea id="l-msg" placeholder="Conta-nos os teus objetivos (opcional)"></textarea></div>
+          </div>
+          <button class="btn btn--accent btn--lg" id="l-submit" style="margin-top:18px">Pedir marcação</button>
+        </form>
+        <aside class="summary">
+          <h3>Porquê o Padel4um?</h3>
+          <ul class="pdp__assure" style="border:0;padding-top:0">
+            <li><span>Treinadores certificados</span></li>
+            <li><span>Todos os níveis e idades</span></li>
+            <li><span>Material disponível para aulas</span></li>
+            <li><span>Avaliação inicial gratuita</span></li>
+            <li><span>Campos Mondo WPT profissionais</span></li>
+          </ul>
+          <a href="https://wa.me/244926323261" target="_blank" rel="noopener" class="btn btn--ghost btn--block" style="margin-top:16px">Falar no WhatsApp</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      document.getElementById("coach-art").innerHTML = productArt("court", "#c8f031");
+      document.querySelectorAll(".checks li").forEach((li) => li.insertAdjacentHTML("afterbegin", icon("check")));
+      const assure = document.querySelectorAll("#marcar .pdp__assure li");
+      ["grad","star","racket","check","court"].forEach((ic,i)=> assure[i] && assure[i].insertAdjacentHTML("afterbegin", icon(ic)));
+
+      const levels = [
+        { t: "Iniciante", c: "#c8f031", d: "Nunca jogaste ou estás a começar. Aprende as regras, a posição, o serviço e os primeiros golpes.", f: ["Fundamentos técnicos", "Regras e pontuação", "Coordenação e movimento"] },
+        { t: "Intermédio", c: "#2d6cc9", d: "Já jogas mas queres consistência. Melhora a parede, a bandeja e o posicionamento em dupla.", f: ["Jogo de parede", "Bandeja e víbora", "Táctica de dupla"] },
+        { t: "Avançado", c: "#1b50a0", d: "Domina golpes de ataque, transições e estratégia para subir de nível e competir.", f: ["Remates e definições", "Transições rede", "Leitura de jogo"] },
+        { t: "Competição", c: "#e23b4e", d: "Preparação física e técnica para torneios. Análise de vídeo e plano individual.", f: ["Plano individual", "Análise de vídeo", "Preparação física"] },
+      ];
+      document.getElementById("levels").innerHTML = levels.map((l) => `
+        <div class="club-card reveal">
+          <div class="club-card__icon" style="background:${l.c};color:#07182e">${icon("grad")}</div>
+          <h3>${l.t}</h3><p>${l.d}</p>
+          <ul class="checks" style="margin-top:14px">${l.f.map((x) => `<li>${icon("check")}<span>${x}</span></li>`).join("")}</ul>
+        </div>`).join("");
+
+      const formats = [
+        { t: "Aula individual", p: "9.000 Kz", d: "60 min · 1 jogador", f: ["Atenção 100% personalizada", "Evolução mais rápida", "Horário flexível"], featured: true },
+        { t: "Aula de grupo", p: "4.000 Kz", d: "60 min · por pessoa (2–4)", f: ["Mais económico", "Ambiente divertido", "Joga com o teu nível"] },
+        { t: "Pack mensal", p: "30.000 Kz", d: "4 aulas individuais", f: ["Poupa 17%", "Plano de progressão", "Reserva prioritária"] },
+      ];
+      document.getElementById("formats").innerHTML = formats.map((p) => `
+        <div class="club-card reveal" style="${p.featured ? "border:2px solid var(--blue-600)" : ""}">
+          ${p.featured ? '<span class="badge badge--top" style="margin-bottom:12px;display:inline-block">Recomendado</span>' : ""}
+          <h3>${p.t}</h3>
+          <div style="font-family:var(--font-display);font-weight:800;font-size:2rem;color:var(--blue-600);margin:8px 0 4px">${p.p}</div>
+          <p style="margin-top:0">${p.d}</p>
+          <ul class="checks" style="margin-top:16px">${p.f.map((f) => `<li>${icon("check")}<span>${f}</span></li>`).join("")}</ul>
+          <a href="#marcar" class="btn ${p.featured ? "btn--accent" : "btn--ghost"} btn--block" style="margin-top:20px">Marcar</a>
+        </div>`).join("");
+
+      document.getElementById("l-submit").onclick = () => {
+        const f = document.getElementById("lesson-form");
+        if (!f.checkValidity()) { f.reportValidity(); return; }
+        toast("Pedido de marcação enviado! Entramos em contacto em breve.");
+        f.reset();
+      };
+      document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
+    };
+  </script>
+</body>
+</html>
