@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.padel4um.ao/sitemap.xml
+Sitemap: https://padel4um.ao/sitemap.xml
