@@ -118,6 +118,7 @@
     const host = document.getElementById("site-header"); if (!host) return;
     host.classList.add("site-header");
     const path = location.pathname.split("/").pop() || "index.html";
+
     const navHtml = NAV.map((n) => {
       const active = n.href.split("?")[0].split("#")[0] === path ? "active" : "";
       if (n.children) {
@@ -147,7 +148,7 @@
       </div>
       <div class="header__main container">
         <a href="index.html" class="brand" aria-label="Padel4um — início">${logoSVG("dark")}</a>
-        <nav class="nav">${navHtml}</nav>
+        <nav class="nav" id="main-nav">${navHtml}</nav>
         <div class="header__actions">
           <button class="icon-btn" id="search-btn" aria-label="Pesquisar">${icon("search")}</button>
           <a href="favoritos.html" class="icon-btn" aria-label="Favoritos">${icon("heart")}</a>
@@ -173,6 +174,18 @@
     // mobile nav
     const mob = document.createElement("div");
     mob.className = "mobile-nav"; mob.id = "mobile-nav";
+    const mobileNavLinks = NAV.map((n) => {
+      if (n.sub) {
+        return `<div class="mobile-nav__group">
+          <a href="${n.href}" class="mobile-nav__parent">${n.label}</a>
+          <div class="mobile-nav__children">
+            ${n.sub.map(s => `<a href="${s.href}" class="mobile-nav__child">${s.label}</a>`).join("")}
+          </div>
+        </div>`;
+      }
+      return `<a href="${n.href}">${n.label}</a>`;
+    }).join("");
+
     mob.innerHTML = `
       <div class="mobile-nav__head">
         <span class="brand">${logoSVG("light")}</span>
@@ -209,7 +222,7 @@
             </div>
           </div>
           <div class="footer__col">
-            <h4>Loja</h4>
+            <h4>Loja de Padel</h4>
             <a href="loja.html?cat=raquetes">Raquetes</a>
             <a href="loja.html?cat=tshirts">T-shirts & Regatas</a>
             <a href="loja.html?cat=saia">Saias</a>

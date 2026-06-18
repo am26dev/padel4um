@@ -17,7 +17,7 @@
 <body>
   <header id="site-header"></header>
 
-  <!-- HERO -->
+  <!-- HERO CAROUSEL -->
   <section class="hero" id="hero" aria-label="Destaques">
     <div class="hero__track" id="hero-track"></div>
     <div class="hero__controls">
@@ -144,6 +144,32 @@
     </div>
   </section>
 
+  <!-- AULAS SECTION — com imagem real de pessoas a jogar -->
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <span class="eyebrow">Aulas de Padel</span>
+          <h2>Aprende com os melhores treinadores</h2>
+          <p style="color:var(--muted);margin-top:14px">Do iniciante ao avançado. Aulas individuais e de grupo com treinadores certificados. Evolui o teu jogo no Padel4um.</p>
+          <ul class="checks" style="margin-top:22px">
+            <li><span><b>Iniciantes</b> — aprende as bases do padel</span></li>
+            <li><span><b>Intermédio</b> — melhora a técnica e táctica</span></li>
+            <li><span><b>Avançado</b> — treino de competição</span></li>
+            <li><span><b>Aulas para crianças</b> — a partir dos 6 anos</span></li>
+          </ul>
+          <div class="hero__actions" style="margin-top:30px">
+            <a href="aulas.html" class="btn btn--primary">Marcar aula</a>
+            <a href="aulas.html#niveis" class="btn btn--ghost">Ver todos os níveis</a>
+          </div>
+        </div>
+        <div class="split__media reveal">
+          <img src="assets/img/hero/hero-players.jpg" alt="Aulas de padel no Padel4um, Luanda" loading="lazy" onerror="this.parentElement.innerHTML='<div style=\'min-height:400px;display:grid;place-items:center;background:var(--slate-100)\'>' + productArt('racket','#1b50a0') + '</div>'" />
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- SECURITY -->
   <section class="section section--navy">
     <div class="container">
@@ -179,7 +205,7 @@
       const { HERO_SLIDES, CATEGORIES, FEATURED_IDS, NEW_IDS, PRODUCTS, PRODUCT_OF_WEEK } = window.PADEL;
       const byId = (id) => PRODUCTS.find((p) => p.id === id);
 
-      /* HERO */
+      /* ---- HERO com imagens reais de fundo ---- */
       const track = document.getElementById("hero-track");
       const dots = document.getElementById("hero-dots");
       track.innerHTML = HERO_SLIDES.map((s) => `
@@ -226,9 +252,12 @@
         </a>`;
       }).join("");
 
-      /* PRODUCT OF THE WEEK */
+      /* ---- PRODUCT OF THE WEEK com imagem real ---- */
       const w = byId(PRODUCT_OF_WEEK);
-      const save = w.oldPrice ? Math.round((1 - w.price / w.oldPrice) * 100) : 0;
+      const save = w.oldPrice ? Math.round((1-w.price/w.oldPrice)*100) : 0;
+      const potwMedia = w.img
+        ? `<img src="${w.img}" alt="${w.name}" style="max-width:400px;width:100%;object-fit:contain;filter:drop-shadow(0 26px 50px rgba(0,0,0,.5))" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">${productArt(w.art, w.accent)}`
+        : productArt(w.art, w.accent);
       document.getElementById("potw").innerHTML = `
         <div class="potw__art" style="background:#fff"><img src="${w.img}" alt="${w.name}" style="max-width:78%;max-height:88%;object-fit:contain;mix-blend-mode:multiply" /></div>
         <div class="potw__body">
@@ -246,14 +275,14 @@
           </div>
         </div>`;
 
-      /* GRIDS */
+      /* ---- GRIDS ---- */
       document.getElementById("featured-grid").innerHTML = FEATURED_IDS.map((id) => productCard(byId(id))).join("");
       document.getElementById("new-grid").innerHTML = NEW_IDS.map((id) => productCard(byId(id))).join("");
 
       /* club checks icons */
       document.querySelectorAll(".checks li").forEach((li) => li.insertAdjacentHTML("afterbegin", icon("check")));
 
-      /* SECURITY cards */
+      /* ---- SECURITY cards ---- */
       const sec = [
         { i: "lock", t: "Encriptação SSL 256-bit", d: "Todos os dados trafegam cifrados de ponta a ponta. Os teus dados nunca ficam expostos." },
         { i: "shield", t: "Pagamentos protegidos", d: "Transações processadas em ambiente seguro: Multicaixa Express, transferência e referência." },
