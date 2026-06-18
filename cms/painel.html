@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padel4um CMS — Painel de Gestão</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/cms.css" />
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="cms-sidebar" id="sidebar">
+  <div class="sidebar__logo">
+    <img src="../assets/img/logo-branco.svg" alt="Padel4um" onerror="this.src='../assets/img/logo-branco-azul.svg'" style="height:38px" />
+  </div>
+  <div class="sidebar__user" id="sidebar-user">
+    <!-- preenchido por JS -->
+  </div>
+  <nav class="sidebar__nav" id="sidebar-nav">
+    <!-- preenchido por JS -->
+  </nav>
+  <div class="sidebar__footer">
+    <a href="../index.html" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Ver site público
+    </a>
+    <a href="#" id="logout-btn" style="margin-top:10px;color:var(--red)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Terminar sessão
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="cms-main">
+  <!-- TOPBAR -->
+  <header class="cms-topbar">
+    <button class="topbar-btn topbar-btn--ghost" id="sidebar-toggle" style="display:none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <span class="cms-topbar__title" id="page-title">Dashboard</span>
+    <div class="cms-topbar__actions">
+      <button class="topbar-btn topbar-btn--ghost" id="topbar-notif">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Alertas
+      </button>
+      <div class="topbar-avatar" id="topbar-avatar">?</div>
+    </div>
+  </header>
+
+  <!-- PAGES -->
+  <div class="cms-page" id="page-dashboard">
+    <!-- Dashboard content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-produtos">
+    <!-- Produtos content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-stock">
+    <!-- Stock content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-reservas">
+    <!-- Reservas content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-aulas">
+    <!-- Aulas content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-encomendas">
+    <!-- Encomendas content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-utilizadores">
+    <!-- Utilizadores content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-relatorios">
+    <!-- Relatórios content rendered by JS -->
+  </div>
+
+  <div class="cms-page hidden" id="page-configuracoes">
+    <!-- Configurações content rendered by JS -->
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal__head">
+      <h3 id="modal-title">Modal</h3>
+      <button class="modal__close" id="modal-close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body" id="modal-body"></div>
+    <div class="modal__foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<script src="../assets/js/products.js"></script>
+<script src="assets/cms-data.js"></script>
+<script>
+/* ==========================================================================
+   PADEL4UM CMS — Painel principal
+   ========================================================================== */
+(function() {
+  "use strict";
+
+  /* ---- Auth guard ---- */
+  const session = CMS.AUTH.getSession();
+  if (!session) { location.href = "index.html"; return; }
+
+  /* ---- Icons ---- */
+  const IC = {
+    dashboard: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+    products: '<path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/>',
+    stock: '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    reservas: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    aulas: '<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>',
+    encomendas: '<path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',
+    users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
+    reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
+    edit: '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    logout: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    trend_up: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+    court: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 12h18M9 5v14M15 5v14"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>',
+    download: '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    bell: '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
+    shield: '<path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/>',
+    tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+    package: '<path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  };
+  function ic(name, size) {
+    size = size || 18;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[name]||""}</svg>`;
+  }
+
+  /* ---- Money ---- */
+  function kz(n) { return new Intl.NumberFormat("pt-AO",{maximumFractionDigits:0}).format(Math.round(n))+" Kz"; }
+
+  /* ---- NAV MODULES ---- */
+  const ALL_MODULES = [
+    { id:"dashboard",      label:"Dashboard",       icon:"dashboard",   section:"principal" },
+    { id:"reservas",       label:"Reservas",        icon:"reservas",    section:"clube",     badge:3 },
+    { id:"aulas",          label:"Aulas",           icon:"aulas",       section:"clube" },
+    { id:"encomendas",     label:"Encomendas",      icon:"encomendas",  section:"loja",      badge:2 },
+    { id:"produtos",       label:"Produtos",        icon:"products",    section:"loja" },
+    { id:"stock",          label:"Stock",           icon:"stock",       section:"loja" },
+    { id:"utilizadores",   label:"Utilizadores",    icon:"users",       section:"admin" },
+    { id:"relatorios",     label:"Relatórios",      icon:"reports",     section:"admin" },
+    { id:"configuracoes",  label:"Configurações",   icon:"settings",    section:"admin" },
+  ];
+  const SECTIONS = { principal:"Principal", clube:"Clube", loja:"Loja Online", admin:"Administração" };
+
+  /* ---- Render sidebar ---- */
+  function renderSidebar() {
+    // User info
+    const roleInfo = CMS.PERMISSIONS[session.role] || {};
+    document.getElementById("sidebar-user").innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--yellow);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:.9rem;flex-shrink:0">${session.avatar}</div>
+        <div>
+          <div class="sidebar__user-name">${session.name}</div>
+          <div class="sidebar__user-role">${ic("shield",12)} ${roleInfo.label||session.role}</div>
+          ${session.shiftLabel ? `<div class="sidebar__user-shift">${ic("clock",11)} ${session.shiftLabel}</div>` : ""}
+        </div>
+      </div>`;
+
+    // Nav
+    const allowedModules = ALL_MODULES.filter(m => CMS.AUTH.hasPermission(session, m.id));
+    const sections = {};
+    allowedModules.forEach(m => {
+      if (!sections[m.section]) sections[m.section] = [];
+      sections[m.section].push(m);
+    });
+    let html = "";
+    Object.entries(sections).forEach(([sec, mods]) => {
+      html += `<div class="nav-section">${SECTIONS[sec]||sec}</div>`;
+      mods.forEach(m => {
+        html += `<div class="nav-item" data-page="${m.id}">
+          ${ic(m.icon)} ${m.label}
+          ${m.badge ? `<span class="badge">${m.badge}</span>` : ""}
+        </div>`;
+      });
+    });
+    document.getElementById("sidebar-nav").innerHTML = html;
+
+    // Bind nav clicks
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.onclick = () => navigateTo(item.dataset.page);
+    });
+  }
+
+  /* ---- Navigation ---- */
+  let currentPage = "dashboard";
+  function navigateTo(page) {
+    if (!CMS.AUTH.hasPermission(session, page)) {
+      alert("Não tens permissão para aceder a esta secção.");
+      return;
+    }
+    document.querySelectorAll(".cms-page").forEach(p => p.classList.add("hidden"));
+    document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+    const pageEl = document.getElementById("page-"+page);
+    if (pageEl) {
+      pageEl.classList.remove("hidden");
+      if (!pageEl.dataset.rendered) { renderPage(page, pageEl); pageEl.dataset.rendered = "1"; }
+    }
+    document.querySelectorAll(`.nav-item[data-page="${page}"]`).forEach(i => i.classList.add("active"));
+    const labels = { dashboard:"Dashboard", produtos:"Produtos", stock:"Gestão de Stock", reservas:"Reservas de Campos", aulas:"Aulas de Padel", encomendas:"Encomendas", utilizadores:"Utilizadores & Turnos", relatorios:"Relatórios", configuracoes:"Configurações" };
+    document.getElementById("page-title").textContent = labels[page] || page;
+    currentPage = page;
+  }
+
+  /* ---- Render pages ---- */
+  function renderPage(page, el) {
+    switch(page) {
+      case "dashboard":    renderDashboard(el); break;
+      case "produtos":     renderProdutos(el); break;
+      case "stock":        renderStock(el); break;
+      case "reservas":     renderReservas(el); break;
+      case "aulas":        renderAulas(el); break;
+      case "encomendas":   renderEncomendas(el); break;
+      case "utilizadores": renderUtilizadores(el); break;
+      case "relatorios":   renderRelatorios(el); break;
+      case "configuracoes":renderConfiguracoes(el); break;
+    }
+  }
+
+  /* ---- DASHBOARD ---- */
+  function renderDashboard(el) {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("pt-AO",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    el.innerHTML = `
+      <div class="alert alert--info">${ic("bell")} Bem-vindo, <b>${session.name}</b>! Hoje é ${dateStr}. ${session.shiftLabel ? "O teu turno: <b>"+session.shiftLabel+"</b>" : "Tens acesso total ao painel."}</div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-card--blue">
+          <div class="stat-card__icon">${ic("reservas")}</div>
+          <div class="stat-card__label">Reservas hoje</div>
+          <div class="stat-card__value">8</div>
+          <div class="stat-card__trend up">${ic("trend_up",14)} +2 vs ontem</div>
+        </div>
+        <div class="stat-card stat-card--yellow">
+          <div class="stat-card__icon">${ic("encomendas")}</div>
+          <div class="stat-card__label">Encomendas pendentes</div>
+          <div class="stat-card__value">2</div>
+          <div class="stat-card__trend">${ic("alert",14)} Requerem ação</div>
+        </div>
+        <div class="stat-card stat-card--green">
+          <div class="stat-card__icon">${ic("reports")}</div>
+          <div class="stat-card__label">Receita este mês</div>
+          <div class="stat-card__value" style="font-size:1.3rem">2.4M Kz</div>
+          <div class="stat-card__trend up">${ic("trend_up",14)} +18% vs mês anterior</div>
+        </div>
+        <div class="stat-card stat-card--red">
+          <div class="stat-card__icon">${ic("stock")}</div>
+          <div class="stat-card__label">Alertas de stock</div>
+          <div class="stat-card__value">${CMS.DEMO.STOCK_ALERTS.length}</div>
+          <div class="stat-card__trend down">${ic("alert",14)} Produtos em falta</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:22px">
+        <div class="cms-card">
+          <div class="cms-card__head">
+            <span class="cms-card__title">Reservas de hoje</span>
+            <button class="btn btn--primary btn--sm" onclick="navigateTo('reservas')">${ic("reservas")} Ver todas</button>
+          </div>
+          <div class="cms-table-wrap">
+            <table class="cms-table">
+              <thead><tr><th>Cliente</th><th>Campo</th><th>Hora</th><th>Estado</th><th>Valor</th></tr></thead>
+              <tbody>
+                ${CMS.DEMO.RESERVAS.slice(0,5).map(r=>`
+                  <tr>
+                    <td><b>${r.cliente}</b><br><small style="color:var(--muted)">${r.telefone}</small></td>
+                    <td>${r.campo}</td>
+                    <td>${r.hora}</td>
+                    <td><span class="badge badge--${r.status==="confirmada"?"green":r.status==="pendente"?"yellow":"red"}">${r.status}</span></td>
+                    <td>${kz(r.valor)}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="cms-card">
+          <div class="cms-card__head">
+            <span class="cms-card__title">Alertas de stock</span>
+            <button class="btn btn--ghost btn--sm" onclick="navigateTo('stock')">${ic("stock")} Gerir</button>
+          </div>
+          ${CMS.DEMO.STOCK_ALERTS.map(s=>`
+            <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div>
+                  <div style="font-weight:600;font-size:.88rem">${s.produto}</div>
+                  <div style="font-size:.78rem;color:var(--muted)">${s.categoria} · SKU: ${s.sku}</div>
+                </div>
+                <span class="badge badge--${s.stock===0?"red":"orange"}">${s.stock===0?"Esgotado":"Stock baixo: "+s.stock}</span>
+              </div>
+              <div class="stock-bar" style="margin-top:8px">
+                <div class="stock-bar__fill ${s.stock===0?"out":s.stock<s.minimo?"low":"ok"}" style="width:${Math.min(100,Math.round(s.stock/s.minimo*100))}%"></div>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px">
+        <div class="cms-card">
+          <div class="cms-card__head">
+            <span class="cms-card__title">Últimas encomendas</span>
+            <button class="btn btn--ghost btn--sm" onclick="navigateTo('encomendas')">${ic("encomendas")} Ver todas</button>
+          </div>
+          <div class="cms-table-wrap">
+            <table class="cms-table">
+              <thead><tr><th>Encomenda</th><th>Cliente</th><th>Total</th><th>Estado</th></tr></thead>
+              <tbody>
+                ${CMS.DEMO.ENCOMENDAS.slice(0,4).map(e=>`
+                  <tr>
+                    <td><code style="font-size:.8rem;background:var(--bg);padding:3px 7px;border-radius:5px">${e.id}</code></td>
+                    <td>${e.cliente}</td>
+                    <td>${kz(e.total)}</td>
+                    <td><span class="badge badge--${e.status==="entregue"?"green":e.status==="enviada"?"blue":e.status==="processando"?"yellow":"red"}">${e.status}</span></td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="cms-card">
+          <div class="cms-card__head">
+            <span class="cms-card__title">Aulas activas</span>
+            <button class="btn btn--ghost btn--sm" onclick="navigateTo('aulas')">${ic("aulas")} Ver todas</button>
+          </div>
+          ${CMS.DEMO.AULAS.filter(a=>a.status==="ativa").slice(0,4).map(a=>`
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="width:40px;height:40px;border-radius:10px;background:rgba(27,80,160,.1);color:var(--blue);display:grid;place-items:center;flex-shrink:0">${ic("aulas",18)}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.aluno}</div>
+                <div style="font-size:.78rem;color:var(--muted)">${a.dia} · ${a.hora} · ${a.treinador}</div>
+              </div>
+              <span class="badge badge--${a.nivel==="Avançado"?"blue":a.nivel==="Intermédio"?"yellow":"green"}">${a.nivel}</span>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- PRODUTOS ---- */
+  function renderProdutos(el) {
+    const { PRODUCTS } = window.PADEL;
+    el.innerHTML = `
+      <div class="cms-card">
+        <div class="cms-card__head">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <span class="cms-card__title">Catálogo de Produtos (${PRODUCTS.length})</span>
+            <div class="cms-search" style="min-width:240px">
+              ${ic("search")} <input type="text" placeholder="Pesquisar produto..." id="prod-search" />
+            </div>
+          </div>
+          ${CMS.AUTH.canEdit(session) ? `<button class="btn btn--primary" onclick="openAddProduct()">${ic("plus")} Novo produto</button>` : ""}
+        </div>
+        <div class="cms-table-wrap">
+          <table class="cms-table" id="prod-table">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="prod-tbody">
+              ${PRODUCTS.map(p => `
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:12px">
+                      <div style="width:48px;height:48px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0">
+                        ${p.img ? `<img src="../${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.style.display='grid';this.parentElement.style.placeItems='center';this.remove()">` : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:.6rem;color:var(--muted);text-align:center;padding:4px">${p.name.substring(0,8)}</div>`}
+                      </div>
+                      <div>
+                        <div style="font-weight:600;font-size:.88rem">${p.name}</div>
+                        <div style="font-size:.75rem;color:var(--muted)">${p.brand} · ${p.line}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge badge--blue">${p.category}</span></td>
+                  <td>
+                    <div style="font-weight:700">${kz(p.price)}</div>
+                    ${p.oldPrice ? `<div style="font-size:.75rem;color:var(--muted);text-decoration:line-through">${kz(p.oldPrice)}</div>` : ""}
+                  </td>
+                  <td>
+                    <div style="font-weight:600;color:${p.stock>5?"var(--green)":p.stock>0?"var(--orange)":"var(--red)"}">${p.stock}</div>
+                    <div class="stock-bar" style="width:80px">
+                      <div class="stock-bar__fill ${p.stock>5?"ok":p.stock>0?"low":"out"}" style="width:${Math.min(100,p.stock/20*100)}%"></div>
+                    </div>
+                  </td>
+                  <td><span class="badge badge--${p.stock>0?"green":"red"}">${p.stock>0?"Disponível":"Esgotado"}</span></td>
+                  <td>
+                    <div style="display:flex;gap:6px">
+                      <button class="btn btn--ghost btn--sm btn--icon" title="Ver" onclick="viewProduct('${p.id}')">${ic("eye",14)}</button>
+                      ${CMS.AUTH.canEdit(session) ? `<button class="btn btn--ghost btn--sm btn--icon" title="Editar" onclick="editProduct('${p.id}')">${ic("edit",14)}</button>` : ""}
+                      ${CMS.AUTH.canDelete(session) ? `<button class="btn btn--danger btn--sm btn--icon" title="Eliminar" onclick="deleteProduct('${p.id}')">${ic("trash",14)}</button>` : ""}
+                    </div>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+
+    // Search filter
+    document.getElementById("prod-search").oninput = function() {
+      const q = this.value.toLowerCase();
+      document.querySelectorAll("#prod-tbody tr").forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    };
+  }
+
+  /* ---- STOCK ---- */
+  function renderStock(el) {
+    const { PRODUCTS } = window.PADEL;
+    const low = PRODUCTS.filter(p => p.stock <= 5);
+    const ok  = PRODUCTS.filter(p => p.stock > 5);
+    el.innerHTML = `
+      <div class="alert alert--warning">${ic("alert")} ${low.length} produto(s) com stock baixo ou esgotado. Verifique e reponha o stock.</div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px">
+        <div class="stat-card stat-card--green">
+          <div class="stat-card__icon">${ic("check")}</div>
+          <div class="stat-card__label">Em stock</div>
+          <div class="stat-card__value">${ok.length}</div>
+        </div>
+        <div class="stat-card stat-card--red">
+          <div class="stat-card__icon">${ic("alert")}</div>
+          <div class="stat-card__label">Stock baixo / esgotado</div>
+          <div class="stat-card__value">${low.length}</div>
+        </div>
+        <div class="stat-card stat-card--blue">
+          <div class="stat-card__icon">${ic("package")}</div>
+          <div class="stat-card__label">Total de SKUs</div>
+          <div class="stat-card__value">${PRODUCTS.length}</div>
+        </div>
+      </div>
+      <div class="cms-card">
+        <div class="cms-card__head">
+          <span class="cms-card__title">Gestão de Stock</span>
+          ${CMS.AUTH.canEdit(session) ? `<button class="btn btn--primary btn--sm">${ic("download")} Exportar inventário</button>` : ""}
+        </div>
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>Produto</th><th>SKU</th><th>Categoria</th><th>Stock atual</th><th>Nível</th>${CMS.AUTH.canEdit(session)?"<th>Ações</th>":""}</tr></thead>
+            <tbody>
+              ${PRODUCTS.map(p=>`
+                <tr>
+                  <td><b>${p.name}</b><br><small style="color:var(--muted)">${p.brand}</small></td>
+                  <td><code style="font-size:.78rem;background:var(--bg);padding:2px 6px;border-radius:4px">${p.id}</code></td>
+                  <td>${p.category}</td>
+                  <td>
+                    <span style="font-weight:700;color:${p.stock>5?"var(--green)":p.stock>0?"var(--orange)":"var(--red)"}">${p.stock} un.</span>
+                  </td>
+                  <td>
+                    <div class="stock-bar" style="width:100px">
+                      <div class="stock-bar__fill ${p.stock>5?"ok":p.stock>0?"low":"out"}" style="width:${Math.min(100,p.stock/20*100)}%"></div>
+                    </div>
+                    <span class="badge badge--${p.stock>5?"green":p.stock>0?"orange":"red"}" style="margin-top:4px">${p.stock>5?"OK":p.stock>0?"Baixo":"Esgotado"}</span>
+                  </td>
+                  ${CMS.AUTH.canEdit(session)?`<td><button class="btn btn--primary btn--sm" onclick="updateStock('${p.id}','${p.name}')">${ic("refresh",14)} Atualizar</button></td>`:""}
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  /* ---- RESERVAS ---- */
+  function renderReservas(el) {
+    el.innerHTML = `
+      <div class="cms-card">
+        <div class="cms-card__head">
+          <span class="cms-card__title">Reservas de Campos (${CMS.DEMO.RESERVAS.length})</span>
+          <div class="cms-card__actions">
+            ${CMS.AUTH.canEdit(session) ? `<button class="btn btn--primary" onclick="openAddReserva()">${ic("plus")} Nova reserva</button>` : ""}
+            <button class="btn btn--ghost btn--sm">${ic("download")} Exportar</button>
+          </div>
+        </div>
+        <div class="cms-tabs">
+          <div class="cms-tab active" data-tab="todas">Todas (${CMS.DEMO.RESERVAS.length})</div>
+          <div class="cms-tab" data-tab="confirmadas">Confirmadas (${CMS.DEMO.RESERVAS.filter(r=>r.status==="confirmada").length})</div>
+          <div class="cms-tab" data-tab="pendentes">Pendentes (${CMS.DEMO.RESERVAS.filter(r=>r.status==="pendente").length})</div>
+          <div class="cms-tab" data-tab="canceladas">Canceladas (${CMS.DEMO.RESERVAS.filter(r=>r.status==="cancelada").length})</div>
+        </div>
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>ID</th><th>Cliente</th><th>Campo</th><th>Data</th><th>Hora</th><th>Duração</th><th>Valor</th><th>Pago</th><th>Estado</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${CMS.DEMO.RESERVAS.map(r=>`
+                <tr data-status="${r.status}">
+                  <td><code style="font-size:.78rem;background:var(--bg);padding:2px 6px;border-radius:4px">${r.id}</code></td>
+                  <td><b>${r.cliente}</b><br><small style="color:var(--muted)">${r.telefone}</small></td>
+                  <td>${r.campo}</td>
+                  <td>${new Date(r.data).toLocaleDateString("pt-AO")}</td>
+                  <td>${r.hora}</td>
+                  <td>${r.duracao} min</td>
+                  <td>${kz(r.valor)}</td>
+                  <td><span class="badge badge--${r.pago?"green":"red"}">${r.pago?"Pago":"Pendente"}</span></td>
+                  <td><span class="badge badge--${r.status==="confirmada"?"green":r.status==="pendente"?"yellow":"red"}">${r.status}</span></td>
+                  <td>
+                    <div style="display:flex;gap:5px">
+                      <button class="btn btn--ghost btn--sm btn--icon" title="Ver" onclick="viewReserva('${r.id}')">${ic("eye",14)}</button>
+                      ${CMS.AUTH.canEdit(session)?`<button class="btn btn--ghost btn--sm btn--icon" title="Editar">${ic("edit",14)}</button>`:""}
+                    </div>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+
+    // Tabs filter
+    el.querySelectorAll(".cms-tab").forEach(tab => {
+      tab.onclick = () => {
+        el.querySelectorAll(".cms-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const filter = tab.dataset.tab;
+        el.querySelectorAll("tbody tr").forEach(row => {
+          row.style.display = (filter === "todas" || row.dataset.status === filter.slice(0,-1)) ? "" : "none";
+        });
+      };
+    });
+  }
+
+  /* ---- AULAS ---- */
+  function renderAulas(el) {
+    el.innerHTML = `
+      <div class="cms-card">
+        <div class="cms-card__head">
+          <span class="cms-card__title">Aulas de Padel (${CMS.DEMO.AULAS.length})</span>
+          ${CMS.AUTH.canEdit(session)?`<button class="btn btn--primary" onclick="openAddAula()">${ic("plus")} Nova aula</button>`:""}
+        </div>
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>ID</th><th>Aluno/Grupo</th><th>Nível</th><th>Treinador</th><th>Horário</th><th>Tipo</th><th>Mensalidade</th><th>Estado</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${CMS.DEMO.AULAS.map(a=>`
+                <tr>
+                  <td><code style="font-size:.78rem;background:var(--bg);padding:2px 6px;border-radius:4px">${a.id}</code></td>
+                  <td><b>${a.aluno}</b></td>
+                  <td><span class="badge badge--${a.nivel==="Avançado"?"blue":a.nivel==="Intermédio"?"yellow":a.nivel==="Júnior"?"orange":"green"}">${a.nivel}</span></td>
+                  <td>${a.treinador}</td>
+                  <td>${a.dia}<br><small style="color:var(--muted)">${a.hora}</small></td>
+                  <td>${a.tipo}</td>
+                  <td>${kz(a.valor)}/mês</td>
+                  <td><span class="badge badge--${a.status==="ativa"?"green":"red"}">${a.status}</span></td>
+                  <td>
+                    <div style="display:flex;gap:5px">
+                      <button class="btn btn--ghost btn--sm btn--icon">${ic("eye",14)}</button>
+                      ${CMS.AUTH.canEdit(session)?`<button class="btn btn--ghost btn--sm btn--icon">${ic("edit",14)}</button>`:""}
+                    </div>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cms-card">
+        <div class="cms-card__head"><span class="cms-card__title">Horário semanal — Campos</span></div>
+        <div class="schedule-grid">
+          ${["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=>`
+            <div class="schedule-day">
+              <div class="schedule-day__label">${d}</div>
+              ${CMS.DEMO.AULAS.filter(a=>a.dia.includes(d==="Seg"?"Segunda":d==="Ter"?"Terça":d==="Qua"?"Quarta":d==="Qui"?"Quinta":d==="Sex"?"Sexta":d==="Sáb"?"Sábado":"Domingo")).map(a=>`
+                <div class="schedule-slot booked">${a.hora} ${a.treinador.split(" ")[1]}</div>`).join("")}
+              ${d!=="Dom"?`<div class="schedule-slot free">+ Livre</div>`:""}
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENCOMENDAS ---- */
+  function renderEncomendas(el) {
+    el.innerHTML = `
+      <div class="cms-card">
+        <div class="cms-card__head">
+          <span class="cms-card__title">Encomendas (${CMS.DEMO.ENCOMENDAS.length})</span>
+          <button class="btn btn--ghost btn--sm">${ic("download")} Exportar</button>
+        </div>
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>Encomenda</th><th>Cliente</th><th>Email</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Data</th><th>Estado</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${CMS.DEMO.ENCOMENDAS.map(e=>`
+                <tr>
+                  <td><code style="font-size:.78rem;background:var(--bg);padding:2px 6px;border-radius:4px">${e.id}</code></td>
+                  <td><b>${e.cliente}</b></td>
+                  <td style="color:var(--muted);font-size:.85rem">${e.email}</td>
+                  <td>${e.itens}</td>
+                  <td><b>${kz(e.total)}</b></td>
+                  <td style="font-size:.82rem">${e.pagamento}</td>
+                  <td style="font-size:.85rem">${new Date(e.data).toLocaleDateString("pt-AO")}</td>
+                  <td><span class="badge badge--${e.status==="entregue"?"green":e.status==="enviada"?"blue":e.status==="processando"?"yellow":"red"}">${e.status}</span></td>
+                  <td>
+                    <div style="display:flex;gap:5px">
+                      <button class="btn btn--ghost btn--sm btn--icon">${ic("eye",14)}</button>
+                      ${CMS.AUTH.canEdit(session)?`<button class="btn btn--ghost btn--sm btn--icon">${ic("edit",14)}</button>`:""}
+                    </div>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  /* ---- UTILIZADORES ---- */
+  function renderUtilizadores(el) {
+    if (!CMS.AUTH.canManageUsers(session)) {
+      el.innerHTML = `<div class="alert alert--danger">${ic("lock")} Não tens permissão para gerir utilizadores. Contacta um administrador.</div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="alert alert--warning">${ic("alert")} <b>Atenção:</b> Altera as palavras-passe após o primeiro login. Estas credenciais são apenas para demonstração.</div>
+      <div class="cms-card">
+        <div class="cms-card__head">
+          <span class="cms-card__title">Utilizadores do CMS (${CMS.USERS.length})</span>
+          <button class="btn btn--primary" onclick="openAddUser()">${ic("plus")} Novo utilizador</button>
+        </div>
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>Utilizador</th><th>Username</th><th>Email</th><th>Função</th><th>Turno</th><th>Último login</th><th>Estado</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${CMS.USERS.map(u=>`
+                <tr>
+                  <td>
+                    <div class="user-info">
+                      <div class="user-avatar">${u.avatar}</div>
+                      <div>
+                        <div style="font-weight:600">${u.name}</div>
+                        <div style="font-size:.75rem;color:var(--muted)">ID: ${u.id}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code style="background:var(--bg);padding:3px 8px;border-radius:5px;font-size:.82rem">${u.username}</code></td>
+                  <td style="font-size:.85rem;color:var(--muted)">${u.email}</td>
+                  <td><span class="badge badge--${u.role==="admin"?"blue":"green"}">${u.role==="admin"?"Administrador":"Operador"}</span></td>
+                  <td style="font-size:.82rem">${u.shiftLabel||"—"}</td>
+                  <td style="font-size:.82rem;color:var(--muted)">${u.lastLogin ? new Date(u.lastLogin).toLocaleString("pt-AO") : "Nunca"}</td>
+                  <td><span class="badge badge--${u.active?"green":"red"}">${u.active?"Ativo":"Inativo"}</span></td>
+                  <td>
+                    <div style="display:flex;gap:5px">
+                      <button class="btn btn--ghost btn--sm btn--icon" title="Editar" onclick="editUser('${u.id}')">${ic("edit",14)}</button>
+                      <button class="btn btn--ghost btn--sm btn--icon" title="Alterar senha" onclick="changePassword('${u.id}')">${ic("lock",14)}</button>
+                      ${u.id!==session.id?`<button class="btn btn--danger btn--sm btn--icon" title="Desativar">${ic("trash",14)}</button>`:""}
+                    </div>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cms-card">
+        <div class="cms-card__head"><span class="cms-card__title">Turnos rotativos</span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+          ${[
+            { turno:"Manhã", horario:"08:00–14:00", cor:"green", ops: CMS.USERS.filter(u=>u.shift==="manha") },
+            { turno:"Tarde", horario:"14:00–20:00", cor:"blue",  ops: CMS.USERS.filter(u=>u.shift==="tarde") },
+            { turno:"Noite", horario:"20:00–22:00", cor:"orange",ops: CMS.USERS.filter(u=>u.shift==="noite") },
+          ].map(t=>`
+            <div style="background:var(--bg);border-radius:var(--r);padding:18px;border:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+                <span class="badge badge--${t.cor}" style="font-size:.85rem;padding:6px 12px">${t.turno}</span>
+                <span style="font-size:.82rem;color:var(--muted)">${t.horario}</span>
+              </div>
+              ${t.ops.map(u=>`
+                <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+                  <div class="user-avatar" style="width:30px;height:30px;font-size:.75rem">${u.avatar}</div>
+                  <div>
+                    <div style="font-weight:600;font-size:.85rem">${u.name}</div>
+                    <div style="font-size:.75rem;color:var(--muted)">${u.username}</div>
+                  </div>
+                </div>`).join("")}
+              ${t.ops.length===0?`<div style="color:var(--muted);font-size:.85rem">Sem operadores atribuídos</div>`:""}
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- RELATÓRIOS ---- */
+  function renderRelatorios(el) {
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card stat-card--blue"><div class="stat-card__icon">${ic("reports")}</div><div class="stat-card__label">Receita total (Jun)</div><div class="stat-card__value" style="font-size:1.3rem">2.4M Kz</div><div class="stat-card__trend up">${ic("trend_up",14)} +18%</div></div>
+        <div class="stat-card stat-card--green"><div class="stat-card__icon">${ic("encomendas")}</div><div class="stat-card__label">Encomendas (Jun)</div><div class="stat-card__value">89</div><div class="stat-card__trend up">${ic("trend_up",14)} +12%</div></div>
+        <div class="stat-card stat-card--yellow"><div class="stat-card__icon">${ic("reservas")}</div><div class="stat-card__label">Reservas (Jun)</div><div class="stat-card__value">142</div><div class="stat-card__trend up">${ic("trend_up",14)} +7%</div></div>
+        <div class="stat-card stat-card--red"><div class="stat-card__icon">${ic("aulas")}</div><div class="stat-card__label">Alunos ativos</div><div class="stat-card__value">34</div><div class="stat-card__trend up">${ic("trend_up",14)} +4</div></div>
+      </div>
+      <div class="cms-card">
+        <div class="cms-card__head"><span class="cms-card__title">Relatórios disponíveis</span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+          ${[
+            { t:"Vendas mensais",     d:"Relatório detalhado de vendas por produto e categoria", i:"reports" },
+            { t:"Reservas por campo", d:"Ocupação e receita por campo e período", i:"court" },
+            { t:"Aulas e alunos",     d:"Frequência, pagamentos e evolução dos alunos", i:"aulas" },
+            { t:"Stock e inventário", d:"Movimentos de stock, reposições e alertas", i:"package" },
+            { t:"Utilizadores CMS",   d:"Log de acessos, ações e turnos dos operadores", i:"users" },
+            { t:"Financeiro geral",   d:"Receitas, despesas e fluxo de caixa do clube", i:"tag" },
+          ].map(r=>`
+            <div style="background:var(--bg);border-radius:var(--r);padding:18px;border:1px solid var(--border);cursor:pointer;transition:.2s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
+              <div style="width:42px;height:42px;border-radius:10px;background:rgba(27,80,160,.1);color:var(--blue);display:grid;place-items:center;margin-bottom:12px">${ic(r.i)}</div>
+              <div style="font-weight:700;margin-bottom:6px">${r.t}</div>
+              <div style="font-size:.82rem;color:var(--muted)">${r.d}</div>
+              <button class="btn btn--ghost btn--sm" style="margin-top:12px">${ic("download",14)} Exportar PDF</button>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- CONFIGURAÇÕES ---- */
+  function renderConfiguracoes(el) {
+    if (!CMS.AUTH.canManageUsers(session)) {
+      el.innerHTML = `<div class="alert alert--danger">${ic("lock")} Apenas administradores podem aceder às configurações.</div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="cms-tabs">
+        <div class="cms-tab active" data-tab="geral">Geral</div>
+        <div class="cms-tab" data-tab="loja">Loja Online</div>
+        <div class="cms-tab" data-tab="clube">Clube</div>
+        <div class="cms-tab" data-tab="pagamentos">Pagamentos</div>
+      </div>
+      <div class="cms-tab-panel active" data-panel="geral">
+        <div class="cms-card">
+          <div class="cms-card__head"><span class="cms-card__title">Informações do clube</span></div>
+          <div class="cms-form-grid">
+            <div class="cms-field"><label>Nome do clube</label><input type="text" value="Padel4um" /></div>
+            <div class="cms-field"><label>Email</label><input type="email" value="padel4um@padel4all.ao" /></div>
+            <div class="cms-field"><label>Telefone principal</label><input type="tel" value="+244 933 233 556" /></div>
+            <div class="cms-field"><label>WhatsApp reservas</label><input type="tel" value="+244 926 323 261" /></div>
+            <div class="cms-field full"><label>Morada</label><input type="text" value="Hotel Fórum, Travessa Ho Chi Minh, Alvalade — Luanda, Angola" /></div>
+            <div class="cms-field"><label>Horário abertura</label><input type="time" value="08:00" /></div>
+            <div class="cms-field"><label>Horário encerramento</label><input type="time" value="22:00" /></div>
+          </div>
+          <div style="margin-top:20px"><button class="btn btn--primary">${ic("check")} Guardar alterações</button></div>
+        </div>
+      </div>
+      <div class="cms-tab-panel" data-panel="loja">
+        <div class="cms-card">
+          <div class="cms-card__head"><span class="cms-card__title">Configurações da loja</span></div>
+          <div class="cms-form-grid">
+            <div class="cms-field"><label>Moeda</label><select><option>Kwanza (AOA)</option></select></div>
+            <div class="cms-field"><label>IVA (%)</label><input type="number" value="14" /></div>
+            <div class="cms-field full"><label>Política de devoluções</label><textarea>14 dias para troca ou devolução. Produto deve estar em perfeitas condições com embalagem original.</textarea></div>
+          </div>
+          <div style="margin-top:20px"><button class="btn btn--primary">${ic("check")} Guardar</button></div>
+        </div>
+      </div>
+      <div class="cms-tab-panel" data-panel="clube">
+        <div class="cms-card">
+          <div class="cms-card__head"><span class="cms-card__title">Configurações do clube</span></div>
+          <div class="cms-form-grid">
+            <div class="cms-field"><label>Preço/hora Campo 1 (Kz)</label><input type="number" value="6000" /></div>
+            <div class="cms-field"><label>Preço/hora Campo 2 (Kz)</label><input type="number" value="6000" /></div>
+            <div class="cms-field"><label>Preço aula individual (Kz/mês)</label><input type="number" value="12000" /></div>
+            <div class="cms-field"><label>Preço aula grupo (Kz/mês)</label><input type="number" value="5500" /></div>
+          </div>
+          <div style="margin-top:20px"><button class="btn btn--primary">${ic("check")} Guardar</button></div>
+        </div>
+      </div>
+      <div class="cms-tab-panel" data-panel="pagamentos">
+        <div class="cms-card">
+          <div class="cms-card__head"><span class="cms-card__title">Gateway Pay4all</span></div>
+          <div class="cms-form-grid">
+            <div class="cms-field"><label>Referência Pay4all</label><input type="text" value="00525" /></div>
+            <div class="cms-field"><label>Entidade</label><input type="text" value="Padel4um" /></div>
+            <div class="cms-field full"><label>Chave API (oculta)</label><input type="password" value="••••••••••••••••••••" /></div>
+          </div>
+          <div style="margin-top:20px"><button class="btn btn--primary">${ic("check")} Guardar</button></div>
+        </div>
+      </div>`;
+
+    // Tabs
+    el.querySelectorAll(".cms-tab").forEach(tab => {
+      tab.onclick = () => {
+        el.querySelectorAll(".cms-tab").forEach(t=>t.classList.remove("active"));
+        el.querySelectorAll(".cms-tab-panel").forEach(p=>p.classList.remove("active"));
+        tab.classList.add("active");
+        el.querySelector(`.cms-tab-panel[data-panel="${tab.dataset.tab}"]`).classList.add("active");
+      };
+    });
+  }
+
+  /* ---- MODAL helpers ---- */
+  function openModal(title, bodyHtml, footHtml) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").innerHTML = bodyHtml;
+    document.getElementById("modal-foot").innerHTML = footHtml || `<button class="btn btn--ghost" onclick="closeModal()">Fechar</button>`;
+    document.getElementById("modal-overlay").classList.add("open");
+  }
+  function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
+  window.closeModal = closeModal;
+
+  window.viewProduct = (id) => {
+    const p = window.PADEL.PRODUCTS.find(x=>x.id===id);
+    if (!p) return;
+    openModal(`${p.name}`, `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div style="background:var(--bg);border-radius:10px;padding:16px;aspect-ratio:1/1;display:grid;place-items:center">
+          ${p.img?`<img src="../${p.img}" alt="${p.name}" style="max-height:200px;object-fit:contain" onerror="this.style.display='none'">`:""}
+        </div>
+        <div>
+          <div class="badge badge--blue" style="margin-bottom:8px">${p.category}</div>
+          <div style="font-size:.85rem;color:var(--muted);margin-bottom:4px">${p.brand} · ${p.line}</div>
+          <div style="font-size:1.4rem;font-weight:800;margin-bottom:8px">${kz(p.price)}</div>
+          ${p.oldPrice?`<div style="text-decoration:line-through;color:var(--muted);font-size:.9rem">${kz(p.oldPrice)}</div>`:""}
+          <div style="margin-top:12px;font-size:.85rem;color:var(--muted)">Stock: <b style="color:${p.stock>5?"var(--green)":p.stock>0?"var(--orange)":"var(--red)"}">${p.stock} un.</b></div>
+        </div>
+      </div>
+      <p style="font-size:.9rem;color:var(--muted)">${p.desc||""}</p>`);
+  };
+
+  window.editProduct = (id) => {
+    const p = window.PADEL.PRODUCTS.find(x=>x.id===id);
+    if (!p) return;
+    openModal(`Editar: ${p.name}`, `
+      <div class="cms-form-grid">
+        <div class="cms-field full"><label>Nome</label><input type="text" value="${p.name}" /></div>
+        <div class="cms-field"><label>Preço (Kz)</label><input type="number" value="${p.price}" /></div>
+        <div class="cms-field"><label>Preço anterior (Kz)</label><input type="number" value="${p.oldPrice||""}" /></div>
+        <div class="cms-field"><label>Stock</label><input type="number" value="${p.stock}" /></div>
+        <div class="cms-field"><label>Categoria</label><select>${window.PADEL.CATEGORIES.map(c=>`<option value="${c.id}" ${c.id===p.category?"selected":""}>${c.label}</option>`).join("")}</select></div>
+        <div class="cms-field full"><label>Descrição</label><textarea>${p.desc||""}</textarea></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Produto guardado (demo)')">Guardar</button>`);
+  };
+
+  window.deleteProduct = (id) => {
+    if (confirm("Tens a certeza que queres eliminar este produto?")) alert("Produto eliminado (demo).");
+  };
+
+  window.updateStock = (id, name) => {
+    openModal(`Atualizar stock: ${name}`, `
+      <div class="cms-field"><label>Novo stock (unidades)</label><input type="number" min="0" id="new-stock" placeholder="ex: 15" /></div>
+      <div class="cms-field" style="margin-top:12px"><label>Motivo</label><select><option>Reposição de stock</option><option>Inventário</option><option>Devolução</option><option>Ajuste manual</option></select></div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Stock atualizado (demo)')">Confirmar</button>`);
+  };
+
+  window.viewReserva = (id) => {
+    const r = CMS.DEMO.RESERVAS.find(x=>x.id===id);
+    if (!r) return;
+    openModal(`Reserva ${r.id}`, `
+      <div style="display:grid;gap:12px;font-size:.9rem">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><b>Cliente:</b><br>${r.cliente}</div>
+          <div><b>Telefone:</b><br>${r.telefone}</div>
+          <div><b>Campo:</b><br>${r.campo}</div>
+          <div><b>Data:</b><br>${new Date(r.data).toLocaleDateString("pt-AO")}</div>
+          <div><b>Hora:</b><br>${r.hora}</div>
+          <div><b>Duração:</b><br>${r.duracao} minutos</div>
+          <div><b>Valor:</b><br>${kz(r.valor)}</div>
+          <div><b>Pagamento:</b><br><span class="badge badge--${r.pago?"green":"red"}">${r.pago?"Pago":"Pendente"}</span></div>
+        </div>
+        <div><b>Estado:</b> <span class="badge badge--${r.status==="confirmada"?"green":r.status==="pendente"?"yellow":"red"}">${r.status}</span></div>
+      </div>`);
+  };
+
+  window.openAddReserva = () => {
+    openModal("Nova reserva", `
+      <div class="cms-form-grid">
+        <div class="cms-field"><label>Nome do cliente</label><input type="text" placeholder="Nome completo" /></div>
+        <div class="cms-field"><label>Telefone</label><input type="tel" placeholder="+244 9XX XXX XXX" /></div>
+        <div class="cms-field"><label>Campo</label><select><option>Campo 1</option><option>Campo 2</option><option>Campo 1 + 2</option></select></div>
+        <div class="cms-field"><label>Data</label><input type="date" /></div>
+        <div class="cms-field"><label>Hora de início</label><input type="time" /></div>
+        <div class="cms-field"><label>Duração</label><select><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option></select></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Reserva criada (demo)')">Criar reserva</button>`);
+  };
+
+  window.openAddAula = () => {
+    openModal("Nova aula", `
+      <div class="cms-form-grid">
+        <div class="cms-field full"><label>Aluno / Grupo</label><input type="text" placeholder="Nome do aluno ou grupo" /></div>
+        <div class="cms-field"><label>Nível</label><select><option>Iniciante</option><option>Intermédio</option><option>Avançado</option><option>Júnior</option></select></div>
+        <div class="cms-field"><label>Treinador</label><select><option>Coach Paulo</option><option>Coach Ana</option></select></div>
+        <div class="cms-field"><label>Tipo</label><select><option>Individual</option><option>Grupo</option><option>Grupo Júnior</option></select></div>
+        <div class="cms-field"><label>Dia(s)</label><input type="text" placeholder="ex: Segunda/Quarta" /></div>
+        <div class="cms-field"><label>Hora</label><input type="time" /></div>
+        <div class="cms-field"><label>Mensalidade (Kz)</label><input type="number" placeholder="12000" /></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Aula criada (demo)')">Criar aula</button>`);
+  };
+
+  window.openAddProduct = () => {
+    openModal("Novo produto", `
+      <div class="cms-form-grid">
+        <div class="cms-field full"><label>Nome do produto</label><input type="text" placeholder="ex: Bullpadel Vertex 04" /></div>
+        <div class="cms-field"><label>Preço (Kz)</label><input type="number" placeholder="289000" /></div>
+        <div class="cms-field"><label>Stock inicial</label><input type="number" placeholder="10" /></div>
+        <div class="cms-field"><label>Categoria</label><select>${window.PADEL.CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join("")}</select></div>
+        <div class="cms-field full"><label>Descrição</label><textarea placeholder="Descrição do produto..."></textarea></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Produto criado (demo)')">Criar produto</button>`);
+  };
+
+  window.openAddUser = () => {
+    openModal("Novo utilizador", `
+      <div class="cms-form-grid">
+        <div class="cms-field full"><label>Nome completo</label><input type="text" placeholder="Nome do utilizador" /></div>
+        <div class="cms-field"><label>Username</label><input type="text" placeholder="ex: jsilva" /></div>
+        <div class="cms-field"><label>Email</label><input type="email" placeholder="email@padel4um.ao" /></div>
+        <div class="cms-field"><label>Função</label><select><option value="operador">Operador</option><option value="admin">Administrador</option></select></div>
+        <div class="cms-field"><label>Turno</label><select><option value="">— Sem turno (Admin) —</option><option value="manha">Manhã · 08:00–14:00</option><option value="tarde">Tarde · 14:00–20:00</option><option value="noite">Noite · 20:00–22:00</option></select></div>
+        <div class="cms-field"><label>Palavra-passe inicial</label><input type="password" placeholder="Mínimo 8 caracteres" /></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Utilizador criado (demo)')">Criar utilizador</button>`);
+  };
+
+  window.editUser = (id) => {
+    const u = CMS.USERS.find(x=>x.id===id);
+    if (!u) return;
+    openModal(`Editar: ${u.name}`, `
+      <div class="cms-form-grid">
+        <div class="cms-field full"><label>Nome completo</label><input type="text" value="${u.name}" /></div>
+        <div class="cms-field"><label>Username</label><input type="text" value="${u.username}" /></div>
+        <div class="cms-field"><label>Email</label><input type="email" value="${u.email}" /></div>
+        <div class="cms-field"><label>Função</label><select><option value="operador" ${u.role==="operador"?"selected":""}>Operador</option><option value="admin" ${u.role==="admin"?"selected":""}>Administrador</option></select></div>
+        <div class="cms-field"><label>Turno</label><select>
+          <option value="" ${!u.shift?"selected":""}>— Sem turno —</option>
+          <option value="manha" ${u.shift==="manha"?"selected":""}>Manhã · 08:00–14:00</option>
+          <option value="tarde" ${u.shift==="tarde"?"selected":""}>Tarde · 14:00–20:00</option>
+          <option value="noite" ${u.shift==="noite"?"selected":""}>Noite · 20:00–22:00</option>
+        </select></div>
+        <div class="cms-field"><label>Estado</label><select><option value="1" ${u.active?"selected":""}>Ativo</option><option value="0" ${!u.active?"selected":""}>Inativo</option></select></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Utilizador guardado (demo)')">Guardar</button>`);
+  };
+
+  window.changePassword = (id) => {
+    openModal("Alterar palavra-passe", `
+      <div class="cms-form-grid">
+        <div class="cms-field full"><label>Nova palavra-passe</label><input type="password" placeholder="Mínimo 8 caracteres" /></div>
+        <div class="cms-field full"><label>Confirmar palavra-passe</label><input type="password" placeholder="Repetir palavra-passe" /></div>
+      </div>`,
+      `<button class="btn btn--ghost" onclick="closeModal()">Cancelar</button>
+       <button class="btn btn--primary" onclick="closeModal();alert('Palavra-passe alterada (demo)')">Alterar</button>`);
+  };
+
+  /* ---- Topbar avatar ---- */
+  document.getElementById("topbar-avatar").textContent = session.avatar;
+
+  /* ---- Logout ---- */
+  document.getElementById("logout-btn").onclick = (e) => {
+    e.preventDefault();
+    if (confirm("Tens a certeza que queres terminar sessão?")) {
+      CMS.AUTH.logout();
+      location.href = "index.html";
+    }
+  };
+
+  /* ---- Modal close ---- */
+  document.getElementById("modal-close").onclick = closeModal;
+  document.getElementById("modal-overlay").onclick = (e) => { if (e.target===document.getElementById("modal-overlay")) closeModal(); };
+
+  /* ---- Sidebar toggle (mobile) ---- */
+  document.getElementById("sidebar-toggle").onclick = () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  };
+  if (window.innerWidth <= 768) document.getElementById("sidebar-toggle").style.display = "flex";
+
+  /* ---- Init ---- */
+  renderSidebar();
+  navigateTo("dashboard");
+
+  /* ---- Expose navigateTo globally ---- */
+  window.navigateTo = navigateTo;
+})();
+</script>
+</body>
+</html>

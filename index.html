@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Padel4um — A loja online de padel nº1 de Angola | Clube & Bullpadel</title>
-  <meta name="description" content="Loja online de padel em Angola e Clube Padel4um no Hotel Fórum, Luanda. Raquetes, calçado e acessórios Bullpadel, reserva de campos, aulas e pagamentos Pay4all (é-Kwanza, Multicaixa Express)." />
+  <title>Padel4um — Clube & Loja de Padel em Angola | Bullpadel Oficial</title>
+  <meta name="description" content="Clube Padel4um no Hotel Fórum, Luanda. Loja online de padel com raquetes, calçado e acessórios Bullpadel. Reserva de campos, aulas e pagamentos Pay4all." />
   <meta name="theme-color" content="#0a1f3c" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-  <meta property="og:title" content="Padel4um — A melhor loja de padel de Angola" />
+  <meta property="og:title" content="Padel4um — Clube & Loja de Padel em Angola" />
   <meta property="og:description" content="Equipa-te com Bullpadel, reserva o teu campo e marca aulas. Pagamentos Pay4all." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
 <body>
   <header id="site-header"></header>
 
-  <!-- HERO -->
+  <!-- HERO CAROUSEL -->
   <section class="hero" id="hero" aria-label="Destaques">
     <div class="hero__track" id="hero-track"></div>
     <div class="hero__controls">
@@ -35,10 +35,10 @@
   <!-- TRUST STRIP -->
   <section class="feature-strip">
     <div class="container">
-      <div class="feature"><span class="feature__icon" id="f1"></span><div><b>Envios para toda a Angola</b><span>Luanda em 24–48h</span></div></div>
-      <div class="feature"><span class="feature__icon" id="f2"></span><div><b>Pagamento seguro Pay4all</b><span>é-Kwanza · Multicaixa</span></div></div>
-      <div class="feature"><span class="feature__icon" id="f3"></span><div><b>Trocas em 14 dias</b><span>Sem complicações</span></div></div>
-      <div class="feature"><span class="feature__icon" id="f4"></span><div><b>Apoio especializado</b><span>Aconselhamento de jogo</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f1"></span><div><b>Pagamento seguro Pay4all</b><span>é-Kwanza · Multicaixa Express</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f2"></span><div><b>Trocas em 14 dias</b><span>Sem complicações</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f3"></span><div><b>Apoio especializado</b><span>Aconselhamento de jogo</span></div></div>
+      <div class="feature"><span class="feature__icon" id="f4"></span><div><b>Fornecedor oficial Bullpadel</b><span>Produtos 100% originais</span></div></div>
     </div>
   </section>
 
@@ -75,11 +75,13 @@
     </div>
   </section>
 
-  <!-- CLUB SPLIT -->
+  <!-- CLUB SPLIT — com imagem real do campo -->
   <section class="section section--navy">
     <div class="container">
       <div class="split">
-        <div class="split__media" id="club-art"></div>
+        <div class="split__media reveal">
+          <img src="assets/img/club/campo-angola.jpg" alt="Campos de Padel4um no Hotel Fórum, Luanda" loading="lazy" onerror="this.parentElement.innerHTML='<div style=\'min-height:400px;display:grid;place-items:center;background:var(--navy-800)\'>' + productArt('court','#2d6cc9') + '</div>'" />
+        </div>
         <div class="reveal">
           <span class="eyebrow">Clube Padel4um</span>
           <h2>Muito mais do que uma loja</h2>
@@ -126,6 +128,32 @@
     </div>
   </section>
 
+  <!-- AULAS SECTION — com imagem real de pessoas a jogar -->
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <span class="eyebrow">Aulas de Padel</span>
+          <h2>Aprende com os melhores treinadores</h2>
+          <p style="color:var(--muted);margin-top:14px">Do iniciante ao avançado. Aulas individuais e de grupo com treinadores certificados. Evolui o teu jogo no Padel4um.</p>
+          <ul class="checks" style="margin-top:22px">
+            <li><span><b>Iniciantes</b> — aprende as bases do padel</span></li>
+            <li><span><b>Intermédio</b> — melhora a técnica e táctica</span></li>
+            <li><span><b>Avançado</b> — treino de competição</span></li>
+            <li><span><b>Aulas para crianças</b> — a partir dos 6 anos</span></li>
+          </ul>
+          <div class="hero__actions" style="margin-top:30px">
+            <a href="aulas.html" class="btn btn--primary">Marcar aula</a>
+            <a href="aulas.html#niveis" class="btn btn--ghost">Ver todos os níveis</a>
+          </div>
+        </div>
+        <div class="split__media reveal">
+          <img src="assets/img/hero/hero-players.jpg" alt="Aulas de padel no Padel4um, Luanda" loading="lazy" onerror="this.parentElement.innerHTML='<div style=\'min-height:400px;display:grid;place-items:center;background:var(--slate-100)\'>' + productArt('racket','#1b50a0') + '</div>'" />
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- SECURITY -->
   <section class="section section--navy">
     <div class="container">
@@ -161,11 +189,12 @@
       const { HERO_SLIDES, CATEGORIES, FEATURED_IDS, NEW_IDS, PRODUCTS, PRODUCT_OF_WEEK } = window.PADEL;
       const byId = (id) => PRODUCTS.find((p) => p.id === id);
 
-      /* HERO */
+      /* ---- HERO com imagens reais de fundo ---- */
       const track = document.getElementById("hero-track");
-      const dots = document.getElementById("hero-dots");
-      track.innerHTML = HERO_SLIDES.map((s) => `
-        <div class="hero__slide" data-accent="${s.accent}">
+      const dots  = document.getElementById("hero-dots");
+      track.innerHTML = HERO_SLIDES.map((s) => {
+        const bgStyle = s.bgImg ? `style="background-image:url('${s.bgImg}')"` : "";
+        return `<div class="hero__slide" data-accent="${s.accent}" ${bgStyle}>
           <div class="container">
             <div class="hero__inner">
               <div class="hero__copy">
@@ -177,43 +206,54 @@
                   <a href="${s.secondary.href}" class="btn btn--outline-light btn--lg">${s.secondary.label}</a>
                 </div>
               </div>
-              <div class="hero__visual">
-                <div class="hero__glow"></div>
-                ${productArt(s.art, s.artColor)}
-              </div>
             </div>
           </div>
           <div class="hero__bg-text">${s.bgText}</div>
-        </div>`).join("");
-      dots.innerHTML = HERO_SLIDES.map((_, k) => `<button class="hero__dot ${k === 0 ? "active" : ""}" aria-label="Slide ${k + 1}"></button>`).join("");
-      document.querySelector(".hero__dot").classList.add("active");
+        </div>`;
+      }).join("");
+      dots.innerHTML = HERO_SLIDES.map((_, k) => `<button class="hero__dot ${k===0?"active":""}" aria-label="Slide ${k+1}"></button>`).join("");
       document.querySelectorAll("[data-hero-prev]").forEach(b => b.innerHTML = icon("chevL"));
       document.querySelectorAll("[data-hero-next]").forEach(b => b.innerHTML = icon("chevR"));
-      // patch dot click handlers (carousel reads .hero__dot)
       initCarousel(document.getElementById("hero"));
       document.querySelectorAll("#hero-dots .hero__dot").forEach((d, k) => d.onclick = () => {
         document.getElementById("hero-track").style.transform = `translateX(-${k*100}%)`;
-        document.querySelectorAll("#hero-dots .hero__dot").forEach((x,i)=>x.classList.toggle("active", i===k));
+        document.querySelectorAll("#hero-dots .hero__dot").forEach((x,i)=>x.classList.toggle("active",i===k));
       });
 
-      /* trust icons */
-      f1.innerHTML = icon("truck"); f2.innerHTML = icon("shield"); f3.innerHTML = icon("refresh"); f4.innerHTML = icon("headset");
+      /* ---- Trust icons ---- */
+      f1.innerHTML = icon("shield"); f2.innerHTML = icon("refresh"); f3.innerHTML = icon("headset"); f4.innerHTML = icon("star");
 
-      /* CATEGORIES */
-      const catArt = { raquetes: "racket", calcado: "shoe", textil: "shirt", sacos: "bag", bolas: "ball", acessorios: "grip" };
-      const catAccent = { raquetes: "#c8f031", calcado: "#1b50a0", textil: "#2d6cc9", sacos: "#143a6b", bolas: "#f5d300", acessorios: "#aed31f" };
-      document.getElementById("cat-grid").innerHTML = CATEGORIES.map((c) => `
-        <a class="cat-card reveal" href="loja.html?cat=${c.id}">
-          <div class="cat-card__bg">${productArt(catArt[c.id], catAccent[c.id])}</div>
+      /* ---- CATEGORIES com imagens reais ---- */
+      const catImgs = {
+        raquetes: "assets/img/products/vertex-04.webp",
+        calcado:  "assets/img/products/shoe-vertex.jpg",
+        textil:   "assets/img/products/polo-white.jpg",
+        sacos:    "assets/img/products/bag-xplo.jpg",
+        bolas:    "assets/img/products/balls-tube.jpg",
+        acessorios: null
+      };
+      const catArt = { raquetes:"racket", calcado:"shoe", textil:"shirt", sacos:"bag", bolas:"ball", acessorios:"grip" };
+      const catAccent = { raquetes:"#c8f031", calcado:"#1b50a0", textil:"#2d6cc9", sacos:"#143a6b", bolas:"#f5d300", acessorios:"#aed31f" };
+      document.getElementById("cat-grid").innerHTML = CATEGORIES.map((c) => {
+        const img = catImgs[c.id];
+        const bgContent = img
+          ? `<img src="${img}" alt="${c.label}" loading="lazy" onerror="this.style.display='none'">`
+          : productArt(catArt[c.id], catAccent[c.id]);
+        return `<a class="cat-card reveal" href="loja.html?cat=${c.id}">
+          <div class="cat-card__bg">${bgContent}</div>
           <h3>${c.label}</h3>
           <span>Ver produtos ${icon("arrowR")}</span>
-        </a>`).join("");
+        </a>`;
+      }).join("");
 
-      /* PRODUCT OF THE WEEK */
+      /* ---- PRODUCT OF THE WEEK com imagem real ---- */
       const w = byId(PRODUCT_OF_WEEK);
-      const save = w.oldPrice ? Math.round((1 - w.price / w.oldPrice) * 100) : 0;
+      const save = w.oldPrice ? Math.round((1-w.price/w.oldPrice)*100) : 0;
+      const potwMedia = w.img
+        ? `<img src="${w.img}" alt="${w.name}" style="max-width:400px;width:100%;object-fit:contain;filter:drop-shadow(0 26px 50px rgba(0,0,0,.5))" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">${productArt(w.art, w.accent)}`
+        : productArt(w.art, w.accent);
       document.getElementById("potw").innerHTML = `
-        <div class="potw__art"><div class="potw__glow"></div>${productArt(w.art, w.accent)}</div>
+        <div class="potw__art"><div class="potw__glow"></div>${potwMedia}</div>
         <div class="potw__body">
           <span class="potw__tag">${icon("tag")} Produto da semana</span>
           <span class="potw__line" style="display:block;margin-top:16px">${w.line} · ${w.brand}</span>
@@ -234,37 +274,37 @@
             <a class="btn btn--outline-light btn--lg" href="produto.html?id=${w.id}">Ver detalhes</a>
           </div>
         </div>`;
-      // countdown to end of week
-      const end = new Date(); end.setDate(end.getDate() + (7 - end.getDay())); end.setHours(23, 59, 59, 0);
-      (function tick() {
-        const d = Math.max(0, end - new Date());
-        document.getElementById("cd-d").textContent = Math.floor(d / 864e5);
-        document.getElementById("cd-h").textContent = Math.floor(d / 36e5) % 24;
-        document.getElementById("cd-m").textContent = Math.floor(d / 6e4) % 60;
-        document.getElementById("cd-s").textContent = Math.floor(d / 1e3) % 60;
-        setTimeout(tick, 1000);
+      const end = new Date(); end.setDate(end.getDate()+(7-end.getDay())); end.setHours(23,59,59,0);
+      (function tick(){
+        const d=Math.max(0,end-new Date());
+        document.getElementById("cd-d").textContent=Math.floor(d/864e5);
+        document.getElementById("cd-h").textContent=Math.floor(d/36e5)%24;
+        document.getElementById("cd-m").textContent=Math.floor(d/6e4)%60;
+        document.getElementById("cd-s").textContent=Math.floor(d/1e3)%60;
+        setTimeout(tick,1000);
       })();
 
-      /* GRIDS */
+      /* ---- GRIDS ---- */
       document.getElementById("featured-grid").innerHTML = FEATURED_IDS.map((id) => productCard(byId(id))).join("");
       document.getElementById("new-grid").innerHTML = NEW_IDS.map((id) => productCard(byId(id))).join("");
 
-      /* club art */
-      document.getElementById("club-art").innerHTML = productArt("court", "#2d6cc9");
+      /* ---- Club checks icons ---- */
+      document.querySelectorAll(".checks li").forEach((li) => {
+        if (!li.querySelector("svg")) li.insertAdjacentHTML("afterbegin", icon("check"));
+      });
 
-      /* club checks icons */
-      document.querySelectorAll(".checks li").forEach((li) => li.insertAdjacentHTML("afterbegin", icon("check")));
-      // toolbar ghost button arrow
-      document.querySelector(".shop-toolbar .btn--ghost").insertAdjacentHTML("beforeend", icon("arrowR"));
+      /* ---- Toolbar ghost button arrow ---- */
+      const ghostBtn = document.querySelector(".shop-toolbar .btn--ghost");
+      if (ghostBtn && !ghostBtn.querySelector("svg")) ghostBtn.insertAdjacentHTML("beforeend", icon("arrowR"));
 
-      /* SECURITY cards */
+      /* ---- SECURITY cards ---- */
       const sec = [
-        { i: "lock", t: "Encriptação SSL 256-bit", d: "Todos os dados trafegam cifrados de ponta a ponta. O teu cartão e dados pessoais nunca ficam expostos." },
-        { i: "shield", t: "Gateway Pay4all certificado", d: "Pagamentos processados pela infraestrutura segura da Pay4all — é-Kwanza, Multicaixa Express e referência." },
-        { i: "card", t: "Antifraude & 3-D Secure", d: "Verificação adicional em cada transação para proteger contra utilização indevida do teu meio de pagamento." },
-        { i: "refresh", t: "Garantia de devolução", d: "14 dias para trocar ou devolver. Compras sem risco, com reembolso garantido." },
-        { i: "truck", t: "Entrega rastreável", d: "Acompanha a tua encomenda em tempo real até à porta, em toda a Angola." },
-        { i: "headset", t: "Apoio humano dedicado", d: "Equipa real para te ajudar antes, durante e depois da compra. Padel4um ao teu lado." },
+        { i:"lock",    t:"Encriptação SSL 256-bit",       d:"Todos os dados trafegam cifrados de ponta a ponta. O teu cartão e dados pessoais nunca ficam expostos." },
+        { i:"shield",  t:"Gateway Pay4all certificado",   d:"Pagamentos processados pela infraestrutura segura da Pay4all — é-Kwanza, Multicaixa Express e referência." },
+        { i:"card",    t:"Antifraude & 3-D Secure",       d:"Verificação adicional em cada transação para proteger contra utilização indevida do teu meio de pagamento." },
+        { i:"refresh", t:"Garantia de devolução",         d:"14 dias para trocar ou devolver. Compras sem risco, com reembolso garantido." },
+        { i:"truck",   t:"Entrega em Luanda",             d:"Entrega rápida e rastreável em Luanda. Consulta disponibilidade para outras províncias." },
+        { i:"headset", t:"Apoio humano dedicado",         d:"Equipa real para te ajudar antes, durante e depois da compra. Padel4um ao teu lado." },
       ];
       document.getElementById("sec-grid").innerHTML = sec.map((s) => `
         <div class="sec-card reveal">

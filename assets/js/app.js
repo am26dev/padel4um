@@ -13,25 +13,26 @@
   }
   window.kz = kz;
 
-  /* ---------------- Inline brand logo ---------------- */
+  /* ---------------- Official Logo (uses real SVG files) ---------------- */
   function logoSVG(variant) {
-    const txt = variant === "light" ? "#ffffff" : "#0a1f3c";
-    const sub = variant === "light" ? "#c2cdd8" : "#5a6b7d";
-    return `<svg viewBox="0 0 300 70" role="img" aria-label="Padel4um" xmlns="http://www.w3.org/2000/svg">
-      <text x="0" y="40" font-family="Sora, sans-serif" font-weight="800" font-size="38" letter-spacing="-1" fill="${txt}">PADEL</text>
-      <g transform="translate(150,8)">
-        <path d="M2 8 L42 8 L36 46 L8 46 Z" fill="#1b50a0"/>
-        <path d="M2 8 L42 8 L40 20 L4 20 Z" fill="#2d6cc9"/>
-        <line x1="22" y1="8" x2="20" y2="46" stroke="#fff" stroke-width="1.4"/>
-        <line x1="6" y1="27" x2="38" y2="27" stroke="#fff" stroke-width="1.4"/>
-      </g>
-      <text x="198" y="40" font-family="Sora, sans-serif" font-weight="800" font-size="38" letter-spacing="-1" fill="${txt}">UM</text>
-      <text x="2" y="60" font-family="Sora, sans-serif" font-weight="600" font-size="12" letter-spacing="3" fill="${sub}">PADEL FÓRUM</text>
-    </svg>`;
+    if (variant === "light") {
+      return `<img src="assets/img/logo-branco.svg" alt="Padel4um" class="brand__logo" onerror="this.src='assets/img/logo-branco-azul.svg'">`;
+    }
+    return `<img src="assets/img/logo-preto.svg" alt="Padel4um" class="brand__logo" onerror="this.src='assets/img/logo-branco-azul.svg'">`;
   }
   window.logoSVG = logoSVG;
 
-  /* ---------------- Product art (SVG generator) ---------------- */
+  /* ---------------- Product image helper ---------------- */
+  function productImg(p) {
+    if (p.img) {
+      return `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="product-art-fallback" style="display:none">${art(p.art, p.accent)}</div>`;
+    }
+    return art(p.art, p.accent);
+  }
+  window.productImg = productImg;
+
+  /* ---------------- Product art (SVG generator — fallback) ---------------- */
   function art(type, accent, w) {
     accent = accent || "#1b50a0";
     const grad = `<defs>
@@ -50,9 +51,7 @@
           <rect x="-15" y="55" width="30" height="22" rx="6" fill="#143a6b"/>
           <path d="M0 -150 C 85 -150 120 -70 120 -10 C 120 70 60 120 0 120 C -60 120 -120 70 -120 -10 C -120 -70 -85 -150 0 -150 Z" fill="${accent}"/>
           <path d="M0 -132 C 72 -132 102 -62 102 -8 C 102 60 50 104 0 104 C -50 104 -102 60 -102 -8 C -102 -62 -72 -132 0 -132 Z" fill="#0a1f3c"/>
-          <g fill="${accent}" opacity=".9">
-            ${holes()}
-          </g>
+          <g fill="${accent}" opacity=".9">${holes()}</g>
           <ellipse cx="0" cy="-12" rx="58" ry="62" fill="none" stroke="${accent}" stroke-width="2.5" opacity=".35"/>
         </g>`;
         break;
@@ -61,9 +60,6 @@
           <path d="M-150 0 C -150 -36 -120 -44 -86 -52 C -60 -58 -44 -78 -16 -86 C 6 -92 14 -70 40 -64 C 86 -54 150 -42 150 6 C 150 26 132 30 110 30 L -132 30 C -146 30 -150 18 -150 0 Z" fill="#0a1f3c"/>
           <path d="M-150 6 L150 6 C 150 26 132 30 110 30 L -132 30 C -146 30 -150 22 -150 6 Z" fill="${accent}"/>
           <path d="M-150 30 L150 30 L150 44 C150 50 144 52 138 52 L-138 52 C-146 52 -150 48 -150 42 Z" fill="#ffffff" stroke="#cdd6e0" stroke-width="1.5"/>
-          <path d="M-70 -54 C -50 -40 -20 -34 6 -36" stroke="${accent}" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <path d="M-58 -40 C -40 -28 -14 -22 10 -24" stroke="#2d6cc9" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
-          <circle cx="42" cy="-44" r="6" fill="${accent}"/>
         </g>`;
         break;
       case "shirt":
@@ -71,14 +67,12 @@
           <path d="M-70 -90 L-30 -110 C-30 -86 30 -86 30 -110 L70 -90 L104 -56 L78 -28 L62 -44 L62 110 C62 120 54 124 44 124 L-44 124 C-54 124 -62 120 -62 110 L-62 -44 L-78 -28 L-104 -56 Z" fill="#0a1f3c"/>
           <path d="M-30 -110 C-30 -86 30 -86 30 -110 L18 -104 C18 -90 -18 -90 -18 -104 Z" fill="${accent}"/>
           <rect x="-62" y="92" width="124" height="14" fill="${accent}" opacity=".85"/>
-          <path d="M0 -86 L0 60" stroke="${accent}" stroke-width="3" opacity=".4"/>
         </g>`;
         break;
       case "shorts":
         body = `<g transform="translate(200,205)">
           <path d="M-86 -78 L86 -78 L96 30 C96 38 90 42 82 42 L26 42 L10 -34 C4 -50 -4 -50 -10 -34 L-26 42 L-82 42 C-90 42 -96 38 -96 30 Z" fill="#0a1f3c"/>
           <rect x="-86" y="-78" width="172" height="16" fill="${accent}"/>
-          <path d="M70 -50 L80 18" stroke="${accent}" stroke-width="4" opacity=".5"/>
         </g>`;
         break;
       case "bag":
@@ -87,15 +81,11 @@
           <rect x="-120" y="-60" width="240" height="44" rx="22" fill="#143a6b"/>
           <rect x="-92" y="-20" width="184" height="78" rx="12" fill="${accent}" opacity=".18"/>
           <rect x="-78" y="0" width="156" height="14" rx="7" fill="${accent}"/>
-          <path d="M-70 -60 C-70 -96 70 -96 70 -60" fill="none" stroke="#0a1f3c" stroke-width="12"/>
-          <circle cx="86" cy="34" r="9" fill="${accent}"/>
         </g>`;
         break;
       case "ball":
         body = `<g transform="translate(200,200)">
           <circle cx="0" cy="0" r="92" fill="${accent}"/>
-          <circle cx="0" cy="0" r="92" fill="none" stroke="#0a1f3c" stroke-opacity=".08" stroke-width="3"/>
-          <path d="M-92 0 C-50 -34 -50 34 -92 0" fill="none"/>
           <path d="M-86 -34 C-30 0 -30 0 -86 34" stroke="#ffffff" stroke-width="6" fill="none"/>
           <path d="M86 -34 C30 0 30 0 86 34" stroke="#ffffff" stroke-width="6" fill="none"/>
           <ellipse cx="-30" cy="-32" rx="20" ry="12" fill="#ffffff" opacity=".5"/>
@@ -104,9 +94,7 @@
       case "grip":
         body = `<g transform="translate(200,200)">
           <rect x="-34" y="-130" width="68" height="260" rx="34" fill="#0a1f3c"/>
-          <g fill="${accent}">
-            ${gripWrap()}
-          </g>
+          <g fill="${accent}">${gripWrap()}</g>
           <rect x="-34" y="-130" width="68" height="26" rx="13" fill="#143a6b"/>
         </g>`;
         break;
@@ -114,6 +102,15 @@
         body = `<g transform="translate(200,200)">
           <path d="M-110 40 C-110 -90 110 -90 110 40 L84 40 C84 -54 -84 -54 -84 40 Z" fill="${accent}" opacity=".55"/>
           <path d="M-96 40 C-96 -72 96 -72 96 40 L78 40 C78 -56 -78 -56 -78 40 Z" fill="#0a1f3c"/>
+        </g>`;
+        break;
+      case "court":
+        body = `<g transform="translate(200,200)">
+          <rect x="-160" y="-110" width="320" height="220" rx="8" fill="#1b50a0"/>
+          <rect x="-160" y="-110" width="320" height="220" rx="8" fill="none" stroke="#fff" stroke-width="4"/>
+          <line x1="0" y1="-110" x2="0" y2="110" stroke="#fff" stroke-width="3"/>
+          <line x1="-160" y1="0" x2="160" y2="0" stroke="#fff" stroke-width="3"/>
+          <rect x="-80" y="-55" width="160" height="110" fill="none" stroke="#fff" stroke-width="2.5"/>
         </g>`;
         break;
       default:
@@ -218,31 +215,61 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     trash: '<path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6 7l1 13h10l1-13"/>',
     tag: '<path d="M3 12l9-9 9 9-9 9z"/><circle cx="9" cy="9" r="1.5"/>',
+    chevDown: '<path d="M6 9l6 6 6-6"/>',
   };
   function icon(name, cls) {
     return `<svg class="ic ${cls || ""}" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   }
   window.icon = icon;
 
-  /* ---------------- Header / Footer ---------------- */
+  /* ---------------- Navigation structure ---------------- */
   const NAV = [
-    { label: "Loja", href: "loja.html" },
-    { label: "Raquetes", href: "loja.html?cat=raquetes" },
-    { label: "Calçado", href: "loja.html?cat=calcado" },
-    { label: "Clube", href: "clube.html" },
-    { label: "Reservas", href: "reservas.html" },
-    { label: "Aulas", href: "aulas.html" },
-    { label: "Sobre", href: "sobre.html" },
-    { label: "Contactos", href: "contactos.html" },
+    { label: "Clube de Padel4um", href: "index.html" },
+    {
+      label: "Loja de Padel",
+      href: "loja.html",
+      sub: [
+        { label: "Raquetes", href: "loja.html?cat=raquetes" },
+        { label: "Bolas", href: "loja.html?cat=bolas" },
+        { label: "Pastas & Sacos", href: "loja.html?cat=sacos" },
+        { label: "T-Shirts", href: "loja.html?cat=textil&tipo=tshirt" },
+        { label: "Calções", href: "loja.html?cat=textil&tipo=calcao" },
+        { label: "Saias", href: "loja.html?cat=textil&tipo=saia" },
+        { label: "Calçados", href: "loja.html?cat=calcado" },
+        { label: "Acessórios", href: "loja.html?cat=acessorios" },
+      ]
+    },
+    { label: "Campos", href: "reservas.html" },
+    {
+      label: "Serviços",
+      href: "aulas.html",
+      sub: [
+        { label: "Aulas de Padel", href: "aulas.html" },
+        { label: "Torneios & Eventos", href: "clube.html#torneios" },
+        { label: "Reserva de Campo", href: "reservas.html" },
+      ]
+    },
+    { label: "Sobre Nós", href: "sobre.html" },
+    { label: "Contacto", href: "contactos.html" },
   ];
+
   function renderHeader() {
     const host = document.getElementById("site-header"); if (!host) return;
     host.classList.add("site-header");
     const path = location.pathname.split("/").pop() || "index.html";
+
     const navHtml = NAV.map((n) => {
       const active = n.href.split("?")[0] === path ? "active" : "";
+      if (n.sub) {
+        const subHtml = n.sub.map(s => `<a href="${s.href}" class="nav__sub-item">${s.label}</a>`).join("");
+        return `<div class="nav__item nav__item--has-sub ${active}">
+          <a href="${n.href}" class="${active}">${n.label} ${icon("chevDown")}</a>
+          <div class="nav__sub">${subHtml}</div>
+        </div>`;
+      }
       return `<a href="${n.href}" class="${active}">${n.label}</a>`;
     }).join("");
+
     host.innerHTML = `
       <div class="topbar">
         <div class="container">
@@ -252,14 +279,14 @@
             <span>${icon("pin")} Hotel Fórum · Alvalade, Luanda</span>
           </div>
           <div class="topbar__right">
-            <span class="topbar__promo">${icon("truck")} Envios para toda a Angola</span>
+            <span class="topbar__promo">${icon("shield")} Pagamento seguro Pay4all</span>
             <a href="contactos.html">Ajuda</a>
           </div>
         </div>
       </div>
       <div class="header__main container">
         <a href="index.html" class="brand" aria-label="Padel4um — início">${logoSVG("dark")}</a>
-        <nav class="nav">${navHtml}</nav>
+        <nav class="nav" id="main-nav">${navHtml}</nav>
         <div class="header__actions">
           <button class="icon-btn" id="search-btn" aria-label="Pesquisar">${icon("search")}</button>
           <a href="favoritos.html" class="icon-btn" aria-label="Favoritos">${icon("heart")}</a>
@@ -272,12 +299,24 @@
     // mobile nav
     const mob = document.createElement("div");
     mob.className = "mobile-nav"; mob.id = "mobile-nav";
+    const mobileNavLinks = NAV.map((n) => {
+      if (n.sub) {
+        return `<div class="mobile-nav__group">
+          <a href="${n.href}" class="mobile-nav__parent">${n.label}</a>
+          <div class="mobile-nav__children">
+            ${n.sub.map(s => `<a href="${s.href}" class="mobile-nav__child">${s.label}</a>`).join("")}
+          </div>
+        </div>`;
+      }
+      return `<a href="${n.href}">${n.label}</a>`;
+    }).join("");
+
     mob.innerHTML = `
       <div class="mobile-nav__head">
         <span class="brand">${logoSVG("light")}</span>
         <button class="icon-btn" id="menu-close" style="color:#fff">${icon("close")}</button>
       </div>
-      ${NAV.map((n) => `<a href="${n.href}">${n.label}</a>`).join("")}
+      ${mobileNavLinks}
       <a href="carrinho.html">Carrinho (<span data-cart-count>0</span>)</a>
       <a class="btn btn--accent" href="reservas.html" style="margin-top:18px;justify-content:center">Reservar campo</a>`;
     document.body.appendChild(mob);
@@ -301,7 +340,7 @@
         <div class="footer__top">
           <div class="footer__brand">
             ${logoSVG("light")}
-            <p>A loja online de padel nº1 de Angola e o teu clube no Hotel Fórum, Luanda. Fornecedor oficial Bullpadel. Joga, equipa-te e evolui connosco.</p>
+            <p>O teu clube de padel no Hotel Fórum, Luanda. Fornecedor oficial Bullpadel em Angola. Joga, equipa-te e evolui connosco.</p>
             <div class="footer__social">
               <a href="https://wa.me/244926323261" aria-label="WhatsApp" target="_blank" rel="noopener">${icon("whatsapp")}</a>
               <a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener">${icon("instagram")}</a>
@@ -309,22 +348,22 @@
             </div>
           </div>
           <div class="footer__col">
-            <h4>Loja</h4>
+            <h4>Loja de Padel</h4>
             <a href="loja.html?cat=raquetes">Raquetes</a>
-            <a href="loja.html?cat=calcado">Calçado</a>
-            <a href="loja.html?cat=textil">Têxtil</a>
-            <a href="loja.html?cat=sacos">Sacos & Mochilas</a>
+            <a href="loja.html?cat=calcado">Calçados</a>
+            <a href="loja.html?cat=textil">T-Shirts & Calções</a>
+            <a href="loja.html?cat=sacos">Pastas & Sacos</a>
             <a href="loja.html?cat=bolas">Bolas</a>
-            <a href="loja.html?sale=1">Saldos</a>
+            <a href="loja.html?cat=acessorios">Acessórios</a>
           </div>
           <div class="footer__col">
             <h4>Clube</h4>
-            <a href="reservas.html">Reservar campo</a>
-            <a href="aulas.html">Aulas de padel</a>
-            <a href="clube.html">As instalações</a>
+            <a href="reservas.html">Campos</a>
+            <a href="aulas.html">Aulas de Padel</a>
+            <a href="clube.html">As Instalações</a>
             <a href="clube.html#torneios">Torneios</a>
-            <a href="sobre.html">Sobre nós</a>
-            <a href="contactos.html">Contactos</a>
+            <a href="sobre.html">Sobre Nós</a>
+            <a href="contactos.html">Contacto</a>
           </div>
           <div class="footer__col footer__contact">
             <h4>Visita-nos</h4>
@@ -386,7 +425,6 @@
     }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
     scanReveal();
   }
-  // (re)observe any reveal elements not yet shown — call after injecting dynamic content
   function scanReveal() {
     const els = document.querySelectorAll(".reveal:not(.in)");
     if (!_io) { els.forEach((e) => e.classList.add("in")); return; }
@@ -403,10 +441,13 @@
     const badge = p.badge ? `<span class="badge badge--${p.badge}">${p.badge === "sale" ? "Promo" : p.badge === "new" ? "Novo" : "Top"}</span>` : "";
     const old = p.oldPrice ? `<span class="was">${kz(p.oldPrice)}</span>` : "";
     const catLabel = (window.PADEL.CATEGORIES.find((c) => c.id === p.category) || {}).label || "";
+    const mediaContent = p.img
+      ? `<img src="${p.img}" alt="${p.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='${art(p.art, p.accent).replace(/'/g, "&#39;")}';">`
+      : art(p.art, p.accent);
     return `<article class="product-card reveal">
       <a class="product-card__media" href="produto.html?id=${p.id}" aria-label="${p.name}">
         <div class="product-card__badges">${badge}</div>
-        ${art(p.art, p.accent)}
+        ${mediaContent}
       </a>
       <button class="product-card__fav" aria-label="Adicionar aos favoritos">${icon("heart")}</button>
       <div class="product-card__body">
