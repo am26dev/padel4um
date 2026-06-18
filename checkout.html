@@ -80,6 +80,7 @@
 
   <footer class="site-footer" id="site-footer"></footer>
 
+  <script src="assets/js/config.js"></script>
   <script src="assets/js/products.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
@@ -123,21 +124,48 @@
       assure[1].insertAdjacentHTML("afterbegin", icon("lock"));
       assure[2].insertAdjacentHTML("afterbegin", icon("refresh"));
 
-      document.getElementById("place-order").onclick = () => {
-        const form = document.getElementById("checkout-form");
-        if (!form.checkValidity()) { form.reportValidity(); return; }
-        const method = document.querySelector("input[name=pay]:checked");
-        const orderId = "P4U-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      function showSuccess(orderId, methodValue) {
         localStorage.removeItem("p4um_cart");
         document.querySelectorAll("[data-cart-count]").forEach((e) => { e.textContent = "0"; e.setAttribute("data-count", "0"); });
-        form.style.display = "none";
+        document.getElementById("checkout-form").style.display = "none";
         document.querySelector(".checkout-steps").innerHTML = '<div class="step active"><b>1</b> Dados</div><div class="step active"><b>2</b> Pagamento</div><div class="step active"><b>3</b> Confirmação</div>';
         document.getElementById("success-icon").innerHTML = `<span style="color:#07182e;font-size:36px;line-height:0">${icon("check")}</span>`;
         document.getElementById("order-id").textContent = orderId;
-        const mName = methods.find((m) => m.id === method.value).name;
-        document.getElementById("success-pay").innerHTML = `<div class="pay-opt active" style="max-width:380px;margin:0 auto"><span class="pay-opt__logo">${methods.find((m)=>m.id===method.value).logo}</span><span class="pay-opt__info"><b>${mName}</b><span>Total a pagar: ${kz(total)}</span></span></div>`;
+        const m = methods.find((x) => x.id === methodValue) || methods[0];
+        document.getElementById("success-pay").innerHTML = `<div class="pay-opt active" style="max-width:380px;margin:0 auto"><span class="pay-opt__logo">${m.logo}</span><span class="pay-opt__info"><b>${m.name}</b><span>Total a pagar: ${kz(total)}</span></span></div>`;
         document.getElementById("success").style.display = "block";
         window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("place-order").onclick = async () => {
+        const form = document.getElementById("checkout-form");
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        const method = document.querySelector("input[name=pay]:checked");
+        const btn = document.getElementById("place-order");
+        const orderRef = "P4U-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+
+        // Integração Vendus — só se o backend estiver configurado (assets/js/config.js)
+        if (window.P4UM_API) {
+          btn.disabled = true; btn.textContent = "A emitir fatura…";
+          try {
+            const payload = {
+              type: "FR", ref: orderRef,
+              client: { name: (form.first.value + " " + form.last.value).trim(), email: form.email.value, phone: form.phone.value, address: form.address.value, city: form.city.value },
+              items: items.map((it) => { const p = Cart.byId(it.id) || {}; return { id: p.vendusId, reference: p.reference, name: p.name || "Produto", qty: it.qty, price: p.price || 0 }; }),
+            };
+            const r = await fetch(window.P4UM_API.replace(/\/$/, "") + "/order.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            const data = await r.json();
+            if (!r.ok || !data.ok) throw new Error("vendus");
+            showSuccess("Fatura " + (data.number || orderRef), method.value);
+          } catch (e) {
+            btn.disabled = false; btn.textContent = "Pagar agora";
+            toast("Não foi possível emitir a fatura. Tenta novamente.");
+          }
+          return;
+        }
+
+        // Modo demo (sem backend Vendus configurado)
+        showSuccess(orderRef, method.value);
       };
     };
   </script>
