@@ -53,7 +53,7 @@
                 const p = Cart.byId(it.id); if (!p) return "";
                 const meta = [it.color, it.size].filter(Boolean).join(" · ");
                 return `<div class="cart-item" data-key="${it.key}">
-                  <a class="cart-item__img" href="produto.html?id=${p.id}">${productArt(p.art, p.accent)}</a>
+                  <a class="cart-item__img" href="produto.html?id=${p.id}"><img src="${p.img}" alt="${p.name}" /></a>
                   <div>
                     <div class="cart-item__line">${p.line}</div>
                     <a class="cart-item__title" href="produto.html?id=${p.id}">${p.name}</a>

@@ -46,7 +46,7 @@
 
           <div class="form-card">
             <h3 style="margin-bottom:6px">Método de pagamento</h3>
-            <p style="color:var(--muted);font-size:.9rem;margin-bottom:18px" id="pay-secure-note">Pagamentos processados em segurança pela <b>Pay4all</b>.</p>
+            <p style="color:var(--muted);font-size:.9rem;margin-bottom:18px" id="pay-secure-note">Pagamento 100% seguro e protegido. Escolhe o teu método:</p>
             <div class="pay-list" id="pay-list"></div>
             <div id="pay-detail" style="margin-top:18px"></div>
           </div>
@@ -70,7 +70,7 @@
         <div class="form-card text-center" style="max-width:560px;margin-inline:auto">
           <div style="width:72px;height:72px;border-radius:50%;background:var(--lime-500);display:grid;place-items:center;margin:0 auto 18px" id="success-icon"></div>
           <h2>Encomenda recebida!</h2>
-          <p style="color:var(--muted);margin-top:10px">Obrigado pela tua compra na Padel4um. Enviámos os detalhes de pagamento Pay4all para o teu email. A tua encomenda <b id="order-id"></b> está a ser preparada.</p>
+          <p style="color:var(--muted);margin-top:10px">Obrigado pela tua compra na Padel4um. Enviámos os detalhes de pagamento para o teu email. A tua encomenda <b id="order-id"></b> está a ser preparada.</p>
           <div id="success-pay" style="margin-top:18px"></div>
           <a href="loja.html" class="btn btn--accent" style="margin-top:22px">Continuar a comprar</a>
         </div>
@@ -102,11 +102,9 @@
       document.getElementById("order-total").textContent = kz(total);
 
       const methods = [
-        { id: "ekwanza-qr", logo: "é-Kwanza", name: "é-Kwanza · QR Code", desc: "Paga com a app é-Kwanza lendo um QR Code em segundos." },
-        { id: "ekwanza-ref", logo: "é-Kwanza", name: "é-Kwanza · Referência", desc: "Pagamento por referência (entidade 00525) na app é-Kwanza." },
-        { id: "mcx", logo: "MCX Express", name: "Multicaixa Express", desc: "Autoriza o pagamento na app Multicaixa Express em até 90s." },
-        { id: "card", logo: "Cartão MCX", name: "Cartão Multicaixa é-Kwanza", desc: "Paga com o teu cartão físico Multicaixa associado." },
-        { id: "ref", logo: "Referência", name: "Pagamento por Referência", desc: "Recebe uma referência para pagar em qualquer ATM ou homebanking." },
+        { id: "mcx", logo: "Multicaixa", name: "Multicaixa Express", desc: "Autoriza o pagamento na app Multicaixa Express em até 90 segundos." },
+        { id: "transfer", logo: "Transf.", name: "Transferência Bancária", desc: "Recebe o IBAN para transferir. Confirmamos a encomenda após validação." },
+        { id: "ref", logo: "Referência", name: "Pagamento por Referência", desc: "Recebe uma referência para pagar em qualquer ATM, Multicaixa ou homebanking." },
       ];
       document.getElementById("pay-list").innerHTML = methods.map((m, i) => `
         <label class="pay-opt ${i === 0 ? "active" : ""}">

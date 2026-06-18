@@ -61,11 +61,9 @@
       document.getElementById("pdp-root").innerHTML = `
         <div class="pdp">
           <div class="pdp__gallery">
-            <div class="pdp__main-img" id="main-img">${productArt(p.art, p.accent)}</div>
+            <div class="pdp__main-img" id="main-img"><img src="${p.img}" alt="${p.name}" /></div>
             <div class="pdp__thumbs">
-              <div class="pdp__thumb active">${productArt(p.art, p.accent)}</div>
-              <div class="pdp__thumb">${productArt(p.art, "#0a1f3c")}</div>
-              <div class="pdp__thumb">${productArt(p.art, "#2d6cc9")}</div>
+              <div class="pdp__thumb active"><img src="${p.img}" alt="" /></div>
             </div>
           </div>
           <div>

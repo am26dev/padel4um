@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parceiros & Marcas — Padel4um</title>
+  <meta name="description" content="As marcas e parceiros do Padel4um: Bullpadel (loja oficial), Pay4all (pagamentos), Hotel Fórum e o grupo Padel4all." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Início</a> / <span>Parceiros & Marcas</span></div>
+      <h1>Parceiros & Marcas</h1>
+      <p>Trabalhamos com as melhores marcas e parceiros para te entregar a melhor experiência de padel em Angola.</p>
+    </div>
+  </section>
+
+  <!-- MARCAS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">As marcas que vendemos</span>
+        <h2>Marcas oficiais</h2>
+        <p>Produtos 100% originais, com garantia oficial.</p>
+      </div>
+      <div class="club-cards" id="brands"></div>
+    </div>
+  </section>
+
+  <!-- PARCEIROS -->
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Quem caminha connosco</span>
+        <h2>Os nossos parceiros</h2>
+      </div>
+      <div class="club-cards" id="partners"></div>
+    </div>
+  </section>
+
+  <!-- PAY4ALL HIGHLIGHT -->
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <span class="eyebrow">Parceiro de pagamentos</span>
+          <h2 class="mt-0" style="margin-top:14px">Pagamentos com a Pay4all</h2>
+          <p style="color:var(--muted);margin-top:14px">A Pay4all é o nosso parceiro tecnológico de pagamentos, garantindo transações seguras e simples para os clientes do Padel4um. Aceitamos Multicaixa Express, transferência bancária e pagamento por referência.</p>
+          <ul class="checks" style="margin-top:18px">
+            <li><span><b>Multicaixa Express</b> — autorização em segundos</span></li>
+            <li><span><b>Transferência bancária</b> — IBAN dedicado</span></li>
+            <li><span><b>Pagamento por referência</b> — em qualquer ATM</span></li>
+          </ul>
+          <a href="loja.html" class="btn btn--accent" style="margin-top:26px">Ir à loja</a>
+        </div>
+        <div class="form-card text-center" style="display:grid;place-items:center;min-height:280px">
+          <div>
+            <div class="partner-logo" style="font-size:2.6rem;color:var(--blue-600)">Pay4all</div>
+            <p style="color:var(--muted);margin-top:8px">Tecnologia de pagamentos · Angola</p>
+            <div class="pay-badges" style="justify-content:center;margin-top:22px">
+              <span class="pay-badge" style="border:1px solid var(--line)">Multicaixa<small>Express</small></span>
+              <span class="pay-badge" style="border:1px solid var(--line)">Transferência<small>Bancária</small></span>
+              <span class="pay-badge" style="border:1px solid var(--line)">Referência<small>ATM</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="newsletter" style="background:linear-gradient(120deg,var(--blue-600),var(--navy-700))">
+        <h2 style="color:#fff">Queres ser nosso parceiro?</h2>
+        <p style="color:var(--slate-300)">Marcas, patrocinadores e empresas — vamos crescer o padel em Angola juntos.</p>
+        <a href="contactos.html" class="btn btn--accent btn--lg" style="margin-top:22px">Fala connosco</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    window.PAGE_INIT = function () {
+      const brands = [
+        { n: "Bullpadel", t: "Loja oficial", d: "Marca líder mundial de padel. Raquetes, têxtil, calçado e acessórios — fornecedor oficial do Padel4um em Angola." },
+        { n: "Hesacore", t: "Acessórios", d: "Punhos ergonómicos que reduzem lesões e melhoram o controlo. Tecnologia de pega revolucionária." },
+        { n: "Premier Padel", t: "Circuito", d: "O circuito profissional mundial de padel. Equipamento e bolas homologadas ao mais alto nível." },
+        { n: "Padel4um", t: "Merch do clube", d: "A nossa própria linha de merchandising — totes, têxtil e acessórios com a identidade do clube." },
+      ];
+      document.getElementById("brands").innerHTML = brands.map((b) => `
+        <div class="partner-card reveal">
+          <span class="tag-pill">${b.t}</span>
+          <div class="partner-logo">${b.n}</div>
+          <p>${b.d}</p>
+        </div>`).join("");
+
+      const partners = [
+        { n: "Pay4all", t: "Pagamentos", d: "Parceiro tecnológico de pagamentos. Transações seguras com Multicaixa Express, transferência e referência." },
+        { n: "Hotel Fórum", t: "Localização", d: "Acolhe as nossas instalações no coração de Luanda, em Alvalade. O lar do Padel4um." },
+        { n: "Padel4all", t: "Grupo", d: "O grupo a que pertencemos, dedicado a desenvolver o padel em Angola — do equipamento aos campos." },
+        { n: "Mondo", t: "Superfícies", d: "Fornecedor das superfícies Mondo WPT dos nossos campos, as mesmas usadas nos grandes torneios mundiais." },
+      ];
+      document.getElementById("partners").innerHTML = partners.map((b) => `
+        <div class="partner-card reveal">
+          <span class="tag-pill">${b.t}</span>
+          <div class="partner-logo">${b.n}</div>
+          <p>${b.d}</p>
+        </div>`).join("");
+
+      document.querySelectorAll(".checks li").forEach((li) => li.insertAdjacentHTML("afterbegin", icon("check")));
+      scanReveal();
+    };
+  </script>
+</body>
+</html>

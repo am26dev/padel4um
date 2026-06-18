@@ -54,7 +54,7 @@
   <script src="assets/js/app.js"></script>
   <script>
     window.PAGE_INIT = function () {
-      const { PRODUCTS, CATEGORIES, LINES } = window.PADEL;
+      const { PRODUCTS, CATEGORIES } = window.PADEL;
       const params = new URLSearchParams(location.search);
       const state = {
         cats: new Set(params.get("cat") ? [params.get("cat")] : []),
@@ -93,14 +93,6 @@
               <label class="filter-opt">
                 <input type="checkbox" data-f="cat" value="${c.id}" ${state.cats.has(c.id) ? "checked" : ""}/>
                 ${c.label}<span class="count">${countFor((p) => p.category === c.id)}</span>
-              </label>`).join("")}
-          </div>
-          <div class="filter-group">
-            <h4>Linha</h4>
-            ${LINES.map((l) => `
-              <label class="filter-opt">
-                <input type="checkbox" data-f="line" value="${l}" ${state.lines.has(l) ? "checked" : ""}/>
-                ${l}<span class="count">${countFor((p) => p.line === l)}</span>
               </label>`).join("")}
           </div>
           <div class="filter-group">
