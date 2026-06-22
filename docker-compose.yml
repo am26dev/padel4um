@@ -1,0 +1,40 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - padel4um-net
+
+  api:
+    build:
+      context: ./api
+    restart: unless-stopped
+    environment:
+      VENDUS_API_KEY: ${VENDUS_API_KEY}
+      VENDUS_BASE: ${VENDUS_BASE:-https://www.vendus.co.ao/ws/v1.1}
+      VENDUS_REGISTER_ID: ${VENDUS_REGISTER_ID:-}
+      VENDUS_DOCUMENT_TYPE: ${VENDUS_DOCUMENT_TYPE:-FR}
+      VENDUS_ALLOW_ORIGIN: ${VENDUS_ALLOW_ORIGIN:-https://www.padel4um.ao}
+    networks:
+      - padel4um-net
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - web
+      - api
+    networks:
+      - padel4um-net
+
+networks:
+  padel4um-net:
+    driver: bridge
