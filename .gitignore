@@ -2,9 +2,6 @@
 .env
 ssl/
 
-# API config (contains API key)
-api/config.php
-
 # Node
 web/node_modules/
 web/.next/

@@ -4,19 +4,17 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
-    networks:
-      - padel4um-net
-
-  api:
-    build:
-      context: ./api
-    restart: unless-stopped
     environment:
-      VENDUS_API_KEY: ${VENDUS_API_KEY}
+      VENDUS_API_KEY: ${VENDUS_API_KEY:-}
       VENDUS_BASE: ${VENDUS_BASE:-https://www.vendus.co.ao/ws/v1.1}
       VENDUS_REGISTER_ID: ${VENDUS_REGISTER_ID:-}
       VENDUS_DOCUMENT_TYPE: ${VENDUS_DOCUMENT_TYPE:-FR}
       VENDUS_ALLOW_ORIGIN: ${VENDUS_ALLOW_ORIGIN:-https://www.padel4um.ao}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     networks:
       - padel4um-net
 
@@ -31,7 +29,6 @@ services:
       - ./ssl:/etc/nginx/ssl:ro
     depends_on:
       - web
-      - api
     networks:
       - padel4um-net
 

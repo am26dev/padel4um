@@ -1,4 +1,0 @@
-# Proteger a configuração (chave da API) e ficheiros de helper
-<FilesMatch "^(config\.php|config\.sample\.php|_vendus\.php)$">
-  Require all denied
-</FilesMatch>
