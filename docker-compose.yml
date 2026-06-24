@@ -8,8 +8,14 @@ services:
       VENDUS_API_KEY: ${VENDUS_API_KEY:-}
       VENDUS_BASE: ${VENDUS_BASE:-https://www.vendus.co.ao/ws/v1.1}
       VENDUS_REGISTER_ID: ${VENDUS_REGISTER_ID:-}
+      VENDUS_STORE_ID: ${VENDUS_STORE_ID:-}
       VENDUS_DOCUMENT_TYPE: ${VENDUS_DOCUMENT_TYPE:-FR}
       VENDUS_ALLOW_ORIGIN: ${VENDUS_ALLOW_ORIGIN:-https://www.padel4um.ao}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
       interval: 30s
