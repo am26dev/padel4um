@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseConfigured, supabasePublic } from "@/lib/supabase";
+import { supabaseConfigured, supabaseAdmin, supabasePublic } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -8,43 +8,21 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: "Supabase não configurado" }, { status: 502 });
   }
 
-  const sb = supabasePublic();
+  // Categorias: JOIN directo em SQL para evitar limite de rows do PostgREST
+  // e dependência de RLS na tabela product
+  const { data: catRows } = await supabaseAdmin().rpc("get_active_categories");
 
-  // Categorias com pelo menos 1 produto activo + género disponíveis em paralelo
-  const [productCatRes, vendCatRes, genderRes] = await Promise.all([
-    // IDs de categorias que têm produtos activos (sem categoria nula ou "0")
-    sb.from("product")
-      .select("category_id")
-      .eq("status", "on")
-      .not("category_id", "is", null)
-      .neq("category_id", "0"),
+  // Géneros com produto_web visível
+  const { data: genderRows } = await supabasePublic()
+    .from("product_web")
+    .select("gender")
+    .eq("visible", true)
+    .not("gender", "is", null);
 
-    // Todas as categorias Vendus activas, por ordem
-    sb.from("vendus_category")
-      .select("id, label, sort_order")
-      .eq("active", true)
-      .order("sort_order", { ascending: true }),
+  const categories = (catRows ?? []) as { id: string; label: string }[];
 
-    // Géneros com produto_web visível
-    sb.from("product_web")
-      .select("gender")
-      .eq("visible", true)
-      .not("gender", "is", null),
-  ]);
-
-  // Conjunto de category_ids que têm produtos activos
-  const activeCatIds = new Set<string>(
-    (productCatRes.data ?? []).map((r: { category_id: string }) => r.category_id).filter(Boolean)
-  );
-
-  // Filtrar categorias Vendus para só as que têm produtos
-  const categories = (vendCatRes.data ?? [])
-    .filter((c: { id: string }) => activeCatIds.has(c.id))
-    .map((c: { id: string; label: string }) => ({ id: c.id, label: c.label }));
-
-  // Géneros
   const genderSet = new Set<string>(
-    (genderRes.data ?? []).map((r: { gender: string }) => r.gender).filter(Boolean)
+    (genderRows ?? []).map((r: { gender: string }) => r.gender).filter(Boolean)
   );
   const ALL_GENDERS = [
     { id: "homem",  label: "Homem" },
