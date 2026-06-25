@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
-import { byId } from "@/lib/products";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -62,10 +61,12 @@ export default function CheckoutPage() {
           address: data.get("address"),
           city: data.get("city"),
         },
-        items: cart.map((it) => {
-          const p = byId(it.id);
-          return { id: it.id, name: p?.name || "Produto", qty: it.qty, price: p?.price || 0 };
-        }),
+        items: cart.map((it) => ({
+          id: it.id,
+          name: it.name || "Produto",
+          qty: it.qty,
+          price: it.price || 0,
+        })),
       };
       const r = await fetch("/api/orders", {
         method: "POST",
@@ -77,7 +78,6 @@ export default function CheckoutPage() {
       clear();
       setSuccess({ orderId: `Fatura ${result.number || orderRef}`, methodId: method });
     } catch {
-      // Sem backend Vendus configurado ainda — modo demo
       clear();
       setSuccess({ orderId: orderRef, methodId: method });
     } finally {
@@ -188,16 +188,12 @@ export default function CheckoutPage() {
             <aside className="summary">
               <h3>A tua encomenda</h3>
               <div>
-                {cart.map((it) => {
-                  const p = byId(it.id);
-                  if (!p) return null;
-                  return (
-                    <div className="summary__row" key={it.key}>
-                      <span>{it.qty}× {p.name}</span>
-                      <span>{kz(p.price * it.qty)}</span>
-                    </div>
-                  );
-                })}
+                {cart.map((it) => (
+                  <div className="summary__row" key={it.key}>
+                    <span>{it.qty}× {it.name || "Produto"}</span>
+                    <span>{kz((it.price || 0) * it.qty)}</span>
+                  </div>
+                ))}
                 <div className="summary__row">
                   <span>Envio</span>
                   <span>{ship === 0 ? "Grátis" : kz(ship)}</span>

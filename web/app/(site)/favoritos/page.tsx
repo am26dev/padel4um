@@ -1,10 +1,6 @@
 import Link from "next/link";
-import { byId, FEATURED_IDS } from "@/lib/products";
-import { ProductCard } from "@/components/product/ProductCard";
 
 export default function FavoritosPage() {
-  const favorites = FEATURED_IDS.map(byId).filter(Boolean);
-
   return (
     <>
       <section className="page-hero">
@@ -18,14 +14,13 @@ export default function FavoritosPage() {
 
       <section className="section">
         <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">Sugestões para ti</span>
-            <h2>Recomendados Padel4um</h2>
-          </div>
-          <div className="product-grid">
-            {favorites.map((p) => (
-              <ProductCard product={p!} key={p!.id} />
-            ))}
+          <div className="empty-state">
+            <h3>Favoritos disponíveis em breve</h3>
+            <p>
+              A funcionalidade de favoritos será reativada em breve com persistência na tua conta.
+              <br />
+              <Link href="/loja" style={{ color: "var(--blue-600)" }}>Explora a loja enquanto isso</Link>.
+            </p>
           </div>
         </div>
       </section>

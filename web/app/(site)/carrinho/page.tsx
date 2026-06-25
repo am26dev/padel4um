@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
-import { byId } from "@/lib/products";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -45,19 +44,16 @@ export default function CarrinhoPage() {
                 <div className="cart-layout">
                   <div className="cart-list">
                     {cart.map((it) => {
-                      const p = byId(it.id);
-                      if (!p) return null;
                       const meta = [it.color, it.size].filter(Boolean).join(" · ");
                       return (
                         <div className="cart-item" key={it.key}>
-                          <Link className="cart-item__img" href={`/produto/${p.id}`}>
+                          <Link className="cart-item__img" href={`/produto/${it.id}`}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={p.img} alt={p.name} />
+                            <img src={it.img || "/assets/img/brand/favicon.svg"} alt={it.name || ""} />
                           </Link>
                           <div>
-                            <div className="cart-item__line">{p.line}</div>
-                            <Link className="cart-item__title" href={`/produto/${p.id}`}>
-                              {p.name}
+                            <Link className="cart-item__title" href={`/produto/${it.id}`}>
+                              {it.name || "Produto"}
                             </Link>
                             {meta && <div className="cart-item__meta">{meta}</div>}
                             <div className="qty qty--sm" style={{ marginTop: 10 }}>
@@ -71,7 +67,7 @@ export default function CarrinhoPage() {
                             </div>
                           </div>
                           <div className="cart-item__right">
-                            <span className="cart-item__price">{kz(p.price * it.qty)}</span>
+                            <span className="cart-item__price">{kz((it.price || 0) * it.qty)}</span>
                             <button className="cart-item__remove" onClick={() => remove(it.key)}>
                               <Icon name="trash" /> Remover
                             </button>

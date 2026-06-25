@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
-import { byId, FEATURED_IDS, NEW_IDS, PRODUCT_OF_WEEK } from "@/lib/products";
 import { CAT_IMG, CAT_ORDER } from "@/lib/site-config";
 import { HeroCarousel } from "@/components/layout/HeroCarousel";
 import { ProductCard } from "@/components/product/ProductCard";
-import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { Checks } from "@/components/ui/Checks";
 import { NewsletterForm } from "@/components/ui/NewsletterForm";
 
@@ -19,11 +17,6 @@ const SECURITY = [
 ];
 
 export default function HomePage() {
-  const w = byId(PRODUCT_OF_WEEK)!;
-  const save = w.oldPrice ? Math.round((1 - w.price / w.oldPrice) * 100) : 0;
-  const featured = FEATURED_IDS.map(byId).filter(Boolean);
-  const fresh = NEW_IDS.map(byId).filter(Boolean);
-
   return (
     <>
       <HeroCarousel />
@@ -82,8 +75,8 @@ export default function HomePage() {
             <div className="potw__art" style={{ background: "#fff" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={w.img}
-                alt={w.name}
+                src="/assets/img/products/02.jpg"
+                alt="Produto da semana"
                 style={{ maxWidth: "78%", maxHeight: "88%", objectFit: "contain", mixBlendMode: "multiply" }}
               />
             </div>
@@ -92,23 +85,19 @@ export default function HomePage() {
                 <Icon name="tag" /> Produto da semana
               </span>
               <span className="potw__line" style={{ display: "block", marginTop: 16 }}>
-                {w.brand}
+                Bullpadel
               </span>
-              <h2>{w.name}</h2>
-              <p>{w.desc}</p>
+              <h2>T-shirt Técnica Bullpadel Vermelha</h2>
+              <p>T-shirt técnica de competição Bullpadel em tecido respirável de secagem rápida. Liberdade total de movimento no court.</p>
               <div className="potw__price">
-                <span className="now">{kz(w.price)}</span>
-                {w.oldPrice && (
-                  <>
-                    <span className="was">{kz(w.oldPrice)}</span>
-                    <span className="save">-{save}%</span>
-                  </>
-                )}
+                <span className="now">{kz(28500)}</span>
               </div>
               <div className="hero__actions">
-                <AddToCartButton id={w.id} className="btn btn--accent btn--lg" />
-                <Link className="btn btn--outline-light btn--lg" href={`/produto/${w.id}`}>
-                  Ver detalhes
+                <Link className="btn btn--outline-light btn--lg" href="/loja">
+                  <Icon name="cart" /> Adicionar ao carrinho
+                </Link>
+                <Link className="btn btn--primary btn--lg" href="/loja">
+                  Ver loja
                 </Link>
               </div>
             </div>
@@ -128,9 +117,9 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="product-grid">
-            {featured.map((p) => (
-              <ProductCard product={p!} key={p!.id} />
-            ))}
+            <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>
+              <Link href="/loja" style={{ color: "var(--blue-600)" }}>Explora a loja</Link> para veres os produtos disponíveis.
+            </p>
           </div>
         </div>
       </section>
@@ -179,9 +168,9 @@ export default function HomePage() {
             <p>O têxtil e o equipamento mais recente da coleção.</p>
           </div>
           <div className="product-grid">
-            {fresh.map((p) => (
-              <ProductCard product={p!} key={p!.id} />
-            ))}
+            <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>
+              <Link href="/loja" style={{ color: "var(--blue-600)" }}>Visita a loja</Link> para veres as novidades.
+            </p>
           </div>
         </div>
       </section>

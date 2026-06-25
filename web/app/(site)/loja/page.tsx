@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CATEGORIES, PRODUCTS, type Product } from "@/lib/products";
+import { CATEGORIES, type ShopProduct } from "@/lib/products";
 import { ProductCard } from "@/components/product/ProductCard";
 
 const GENDERS = [
@@ -13,7 +13,7 @@ const GENDERS = [
   { id: "unisex", label: "Unissexo" },
 ];
 
-type SortKey = "popular" | "price-asc" | "price-desc" | "rating" | "new";
+type SortKey = "name" | "price-asc" | "price-desc" | "new";
 
 export default function LojaPage() {
   return (
@@ -30,9 +30,14 @@ function LojaContent() {
   const [genders, setGenders] = useState<Set<string>>(new Set());
   const [sale, setSale] = useState(false);
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<SortKey>("popular");
+  const [sort, setSort] = useState<SortKey>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileToggle, setMobileToggle] = useState(false);
+  const [products, setProducts] = useState<ShopProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const perPage = 24;
 
   useEffect(() => {
     setCats(params.get("cat") ? new Set([params.get("cat")!]) : new Set());
@@ -48,36 +53,37 @@ function LojaContent() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  function countFor(predicate: (p: Product) => boolean) {
-    return PRODUCTS.filter(predicate).length;
-  }
+  useEffect(() => {
+    setLoading(true);
+    const sp = new URLSearchParams();
+    sp.set("page", String(page));
+    sp.set("per_page", String(perPage));
+    if (sort) sp.set("sort", sort);
+    if (cats.size === 1) sp.set("cat", [...cats][0]);
+    if (q) sp.set("q", q);
+    if (genders.size === 1) sp.set("gender", [...genders][0]);
+    if (sale) sp.set("sale", "1");
 
-  function toggleSet(set: Set<string>, setter: (s: Set<string>) => void, v: string, on: boolean) {
-    const next = new Set(set);
-    if (on) next.add(v);
-    else next.delete(v);
-    setter(next);
-  }
-
-  const list = useMemo(() => {
-    let result = PRODUCTS.filter((p) => {
-      if (cats.size && !cats.has(p.category)) return false;
-      if (genders.size && !genders.has(p.gender)) return false;
-      if (sale && !p.oldPrice) return false;
-      if (q && !`${p.name} ${p.line} ${p.desc || ""}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    if (sort === "price-asc") result = [...result].sort((a, b) => a.price - b.price);
-    else if (sort === "price-desc") result = [...result].sort((a, b) => b.price - a.price);
-    else if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
-    else if (sort === "new") result = [...result].sort((a, b) => Number(b.isNew) - Number(a.isNew));
-    return result;
-  }, [cats, genders, sale, q, sort]);
+    fetch(`/api/products?${sp.toString()}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) {
+          setProducts(d.products || []);
+          setTotal(d.total || 0);
+        } else {
+          setProducts([]);
+        }
+      })
+      .catch(() => setProducts([]))
+      .finally(() => setLoading(false));
+  }, [cats, genders, sale, q, sort, page]);
 
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     gridRef.current?.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
-  }, [list]);
+  }, [products]);
+
+  const totalPages = Math.ceil(total / perPage);
 
   let pageTitle = "Loja Padel4um";
   let pageSub = "Equipamento oficial Bullpadel. Pagamentos seguros Pay4all — é-Kwanza & Multicaixa Express.";
@@ -127,10 +133,15 @@ function LojaContent() {
                     <input
                       type="checkbox"
                       checked={cats.has(c.id)}
-                      onChange={(e) => toggleSet(cats, setCats, c.id, e.target.checked)}
+                      onChange={(e) => {
+                        const next = new Set(cats);
+                        if (e.target.checked) next.add(c.id);
+                        else next.delete(c.id);
+                        setCats(next);
+                        setPage(1);
+                      }}
                     />
                     {c.label}
-                    <span className="count">{countFor((p) => p.category === c.id)}</span>
                   </label>
                 ))}
               </div>
@@ -141,16 +152,21 @@ function LojaContent() {
                     <input
                       type="checkbox"
                       checked={genders.has(g.id)}
-                      onChange={(e) => toggleSet(genders, setGenders, g.id, e.target.checked)}
+                      onChange={(e) => {
+                        const next = new Set(genders);
+                        if (e.target.checked) next.add(g.id);
+                        else next.delete(g.id);
+                        setGenders(next);
+                        setPage(1);
+                      }}
                     />
                     {g.label}
-                    <span className="count">{countFor((p) => p.gender === g.id)}</span>
                   </label>
                 ))}
               </div>
               <div className="filter-group">
                 <label className="filter-opt">
-                  <input type="checkbox" checked={sale} onChange={(e) => setSale(e.target.checked)} /> Só promoções
+                  <input type="checkbox" checked={sale} onChange={(e) => { setSale(e.target.checked); setPage(1); }} /> Só promoções
                 </label>
               </div>
               <button
@@ -161,6 +177,7 @@ function LojaContent() {
                   setGenders(new Set());
                   setSale(false);
                   setQ("");
+                  setPage(1);
                 }}
               >
                 Limpar filtros
@@ -169,32 +186,44 @@ function LojaContent() {
             <div>
               <div className="shop-toolbar">
                 <span className="result-count">
-                  {list.length} produto{list.length !== 1 ? "s" : ""}
+                  {loading ? "A carregar…" : `${total} produto${total !== 1 ? "s" : ""}`}
                 </span>
-                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-                  <option value="popular">Mais populares</option>
+                <select value={sort} onChange={(e) => { setSort(e.target.value as SortKey); setPage(1); }}>
+                  <option value="name">Nome</option>
                   <option value="price-asc">Preço: baixo → alto</option>
                   <option value="price-desc">Preço: alto → baixo</option>
-                  <option value="rating">Melhor avaliados</option>
                   <option value="new">Novidades</option>
                 </select>
               </div>
-              <div className="product-grid" ref={gridRef}>
-                {list.map((p) => (
-                  <ProductCard product={p} key={p.id} />
-                ))}
-              </div>
-              {list.length === 0 && (
-                <div className="empty-state">
-                  <h3>Nenhum produto encontrado</h3>
-                  <p>
-                    Tenta ajustar os filtros ou{" "}
-                    <Link href="/loja" style={{ color: "var(--blue-600)" }}>
-                      ver toda a loja
-                    </Link>
-                    .
-                  </p>
-                </div>
+              {loading ? (
+                <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>A carregar produtos…</p>
+              ) : (
+                <>
+                  <div className="product-grid" ref={gridRef}>
+                    {products.map((p) => (
+                      <ProductCard product={p} key={p.id} />
+                    ))}
+                  </div>
+                  {products.length === 0 && (
+                    <div className="empty-state">
+                      <h3>Nenhum produto encontrado</h3>
+                      <p>
+                        Tenta ajustar os filtros ou{" "}
+                        <Link href="/loja" style={{ color: "var(--blue-600)" }}>
+                          ver toda a loja
+                        </Link>
+                        .
+                      </p>
+                    </div>
+                  )}
+                  {totalPages > 1 && (
+                    <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 30 }}>
+                      <button className="btn btn--ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</button>
+                      <span style={{ padding: "8px 12px", color: "var(--muted)" }}>{page} de {totalPages}</span>
+                      <button className="btn btn--ghost" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Seguinte</button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>
