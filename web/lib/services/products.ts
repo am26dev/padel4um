@@ -24,6 +24,12 @@ export type ProductDetailResponse = {
   product: ShopProduct;
 };
 
+export type FiltersResponse = {
+  ok: boolean;
+  categories: { id: string; label: string; count?: number }[];
+  genders: { id: string; label: string }[];
+};
+
 export async function fetchProducts(params: ProductsParams = {}): Promise<ProductsResponse> {
   const sp = new URLSearchParams();
   if (params.page) sp.set("page", String(params.page));
@@ -41,6 +47,12 @@ export async function fetchProducts(params: ProductsParams = {}): Promise<Produc
 
 export async function fetchProduct(ref: string): Promise<ProductDetailResponse> {
   const res = await fetch(`/api/products/${encodeURIComponent(ref)}`);
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+export async function fetchFilters(): Promise<FiltersResponse> {
+  const res = await fetch("/api/products/filters");
   if (!res.ok) throw new Error(`API error: ${res.status}`);
   return res.json();
 }

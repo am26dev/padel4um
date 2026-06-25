@@ -1,10 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchProducts, fetchProduct, type ProductsParams } from "@/lib/services/products";
+import { fetchProducts, fetchProduct, fetchFilters, type ProductsParams } from "@/lib/services/products";
 
 export const productKeys = {
   all: ["products"] as const,
   list: (params: ProductsParams) => ["products", "list", params] as const,
   detail: (ref: string) => ["products", "detail", ref] as const,
+  filters: ["products", "filters"] as const,
 };
 
 export function useProducts(params: ProductsParams = {}) {
@@ -24,6 +25,15 @@ export function useProduct(ref: string) {
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 10,
     enabled: Boolean(ref),
+  });
+}
+
+export function useFilters() {
+  return useQuery({
+    queryKey: productKeys.filters,
+    queryFn: fetchFilters,
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 30,
   });
 }
 

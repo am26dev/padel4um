@@ -3,14 +3,23 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/products";
 import { ProductCard } from "@/components/product/ProductCard";
-import { useProducts } from "@/hooks/useProducts";
+import { useProducts, useFilters } from "@/hooks/useProducts";
 
-const GENDERS = [
+const FALLBACK_CATS = [
+  { id: "raquetes", label: "Raquetes" },
+  { id: "bolas", label: "Bolas" },
+  { id: "sacos", label: "Pastas & Sacos" },
+  { id: "tshirts", label: "T-shirts & Regatas" },
+  { id: "calcao", label: "Calção" },
+  { id: "saia", label: "Saias" },
+  { id: "calcado", label: "Calçado" },
+  { id: "acessorios", label: "Acessórios" },
+];
+
+const FALLBACK_GENDERS = [
   { id: "homem", label: "Homem" },
   { id: "mulher", label: "Mulher" },
-  { id: "junior", label: "Júnior" },
   { id: "unisex", label: "Unissexo" },
 ];
 
@@ -36,6 +45,10 @@ function LojaContent() {
   const [mobileToggle, setMobileToggle] = useState(false);
   const [page, setPage] = useState(1);
   const perPage = 24;
+
+  const { data: filterData } = useFilters();
+  const categories = filterData?.categories ?? FALLBACK_CATS;
+  const genderOpts = filterData?.genders ?? FALLBACK_GENDERS;
 
   useEffect(() => {
     setCats(params.get("cat") ? new Set([params.get("cat")!]) : new Set());
@@ -76,7 +89,7 @@ function LojaContent() {
   let pageSub = "Equipamento oficial Bullpadel. Pagamentos seguros Pay4all — é-Kwanza & Multicaixa Express.";
   let breadcrumb = "Loja";
   if (cats.size === 1) {
-    const c = CATEGORIES.find((x) => cats.has(x.id));
+    const c = categories.find((x) => cats.has(x.id));
     if (c) {
       pageTitle = c.label;
       breadcrumb = c.label;
@@ -115,7 +128,7 @@ function LojaContent() {
             <aside className={`filters ${filtersOpen ? "open" : ""}`}>
               <div className="filter-group">
                 <h4>Categorias</h4>
-                {CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <label className="filter-opt" key={c.id}>
                     <input
                       type="checkbox"
@@ -132,25 +145,27 @@ function LojaContent() {
                   </label>
                 ))}
               </div>
-              <div className="filter-group">
-                <h4>Para</h4>
-                {GENDERS.map((g) => (
-                  <label className="filter-opt" key={g.id}>
-                    <input
-                      type="checkbox"
-                      checked={genders.has(g.id)}
-                      onChange={(e) => {
-                        const next = new Set(genders);
-                        if (e.target.checked) next.add(g.id);
-                        else next.delete(g.id);
-                        setGenders(next);
-                        setPage(1);
-                      }}
-                    />
-                    {g.label}
-                  </label>
-                ))}
-              </div>
+              {genderOpts.length > 0 && (
+                <div className="filter-group">
+                  <h4>Para</h4>
+                  {genderOpts.map((g) => (
+                    <label className="filter-opt" key={g.id}>
+                      <input
+                        type="checkbox"
+                        checked={genders.has(g.id)}
+                        onChange={(e) => {
+                          const next = new Set(genders);
+                          if (e.target.checked) next.add(g.id);
+                          else next.delete(g.id);
+                          setGenders(next);
+                          setPage(1);
+                        }}
+                      />
+                      {g.label}
+                    </label>
+                  ))}
+                </div>
+              )}
               <div className="filter-group">
                 <label className="filter-opt">
                   <input type="checkbox" checked={sale} onChange={(e) => { setSale(e.target.checked); setPage(1); }} /> Só promoções
