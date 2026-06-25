@@ -1,12 +1,12 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
-import { categoryLabel, type ShopProduct, placeholderImg } from "@/lib/products";
-import { ProductCard } from "@/components/product/ProductCard";
+import { categoryLabel } from "@/lib/products";
+import { useProduct } from "@/hooks/useProducts";
 import { useCart } from "@/components/cart/CartProvider";
 
 export default function ProdutoPage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,34 +14,15 @@ export default function ProdutoPage({ params }: { params: Promise<{ id: string }
   const router = useRouter();
   const { add } = useCart();
 
-  const [product, setProduct] = useState<ShopProduct | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const { data, isLoading, isError } = useProduct(id);
+  const product = data?.product;
 
   const [color, setColor] = useState<string | undefined>();
   const [size, setSize] = useState<string | undefined>();
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<"desc" | "specs" | "ship">("desc");
 
-  useEffect(() => {
-    setLoading(true);
-    setNotFound(false);
-    fetch(`/api/products/${encodeURIComponent(id)}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.ok && d.product) {
-          setProduct(d.product);
-          setColor(d.product.colors?.[0]);
-          setSize(d.product.sizes?.[0]);
-        } else {
-          setNotFound(true);
-        }
-      })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <section className="section">
         <div className="container">
@@ -51,7 +32,7 @@ export default function ProdutoPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  if (notFound || !product) {
+  if (isError || !product) {
     return (
       <section className="section">
         <div className="container">
@@ -69,8 +50,6 @@ export default function ProdutoPage({ params }: { params: Promise<{ id: string }
   const cat = categoryLabel(product.category);
   const p = product;
 
-  const fallbackImg = placeholderImg();
-
   return (
     <section className="section">
       <div className="container">
@@ -83,7 +62,7 @@ export default function ProdutoPage({ params }: { params: Promise<{ id: string }
           <div className="pdp__gallery">
             <div className="pdp__main-img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.images?.[0] || fallbackImg} alt={p.name} />
+              <img src={p.images?.[0] || "/assets/img/brand/favicon.svg"} alt={p.name} />
             </div>
             {p.images && p.images.length > 1 && (
               <div className="pdp__thumbs">
@@ -167,47 +146,30 @@ export default function ProdutoPage({ params }: { params: Promise<{ id: string }
               </button>
             </div>
             <ul className="pdp__assure">
-              <li>
-                <Icon name="truck" /> Entrega em Luanda em 24–48h úteis
-              </li>
-              <li>
-                <Icon name="shield" /> Pagamento seguro Pay4all (é-Kwanza · Multicaixa Express)
-              </li>
-              <li>
-                <Icon name="refresh" /> 14 dias para trocas e devoluções
-              </li>
-              <li>
-                <Icon name="check" /> Produto original Bullpadel com garantia oficial
-              </li>
+              <li><Icon name="truck" /> Entrega em Luanda em 24–48h úteis</li>
+              <li><Icon name="shield" /> Pagamento seguro Pay4all (é-Kwanza · Multicaixa Express)</li>
+              <li><Icon name="refresh" /> 14 dias para trocas e devoluções</li>
+              <li><Icon name="check" /> Produto original Bullpadel com garantia oficial</li>
             </ul>
           </div>
         </div>
 
         <div className="pdp-tabs">
           <div className="pdp-tabs__nav">
-            <button className={tab === "desc" ? "active" : ""} onClick={() => setTab("desc")}>
-              Descrição
-            </button>
-            <button className={tab === "specs" ? "active" : ""} onClick={() => setTab("specs")}>
-              Especificações
-            </button>
-            <button className={tab === "ship" ? "active" : ""} onClick={() => setTab("ship")}>
-              Envio & Devoluções
-            </button>
+            <button className={tab === "desc" ? "active" : ""} onClick={() => setTab("desc")}>Descrição</button>
+            <button className={tab === "specs" ? "active" : ""} onClick={() => setTab("specs")}>Especificações</button>
+            <button className={tab === "ship" ? "active" : ""} onClick={() => setTab("ship")}>Envio & Devoluções</button>
           </div>
           <div className={`pdp-tab-panel ${tab === "desc" ? "active" : ""}`}>
             <p>{p.desc || "Produto Bullpadel original. Disponível na Padel4um, a loja de padel de referência em Angola e clube no Hotel Fórum, Luanda."}</p>
           </div>
           {tab === "specs" && (
-            <div className={`pdp-tab-panel active`}>
+            <div className="pdp-tab-panel active">
               {p.specs && Object.keys(p.specs).length > 0 ? (
                 <table className="spec-table">
                   <tbody>
                     {Object.entries(p.specs).map(([k, v]) => (
-                      <tr key={k}>
-                        <td>{k}</td>
-                        <td>{v}</td>
-                      </tr>
+                      <tr key={k}><td>{k}</td><td>{v}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -217,17 +179,9 @@ export default function ProdutoPage({ params }: { params: Promise<{ id: string }
             </div>
           )}
           <div className={`pdp-tab-panel ${tab === "ship" ? "active" : ""}`}>
-            <p>
-              <b>Entrega em Luanda.</b> Entregas em Luanda em 24–48h úteis. Para outras províncias, consulta
-              disponibilidade antes de efetuar a encomenda.
-            </p>
-            <p style={{ marginTop: 14 }}>
-              <b>Trocas e devoluções.</b> Tens 14 dias para trocar ou devolver qualquer artigo nas condições originais.
-              Reembolso garantido pelo mesmo método de pagamento Pay4all.
-            </p>
-            <p style={{ marginTop: 14 }}>
-              <b>Garantia.</b> Todos os produtos Bullpadel são originais e cobertos pela garantia oficial do fabricante.
-            </p>
+            <p><b>Entrega em Luanda.</b> Entregas em Luanda em 24–48h úteis. Para outras províncias, consulta disponibilidade antes de efetuar a encomenda.</p>
+            <p style={{ marginTop: 14 }}><b>Trocas e devoluções.</b> Tens 14 dias para trocar ou devolver qualquer artigo nas condições originais. Reembolso garantido pelo mesmo método de pagamento Pay4all.</p>
+            <p style={{ marginTop: 14 }}><b>Garantia.</b> Todos os produtos Bullpadel são originais e cobertos pela garantia oficial do fabricante.</p>
           </div>
         </div>
       </div>

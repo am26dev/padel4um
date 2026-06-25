@@ -3,8 +3,9 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CATEGORIES, type ShopProduct } from "@/lib/products";
+import { CATEGORIES } from "@/lib/products";
 import { ProductCard } from "@/components/product/ProductCard";
+import { useProducts } from "@/hooks/useProducts";
 
 const GENDERS = [
   { id: "homem", label: "Homem" },
@@ -33,9 +34,6 @@ function LojaContent() {
   const [sort, setSort] = useState<SortKey>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileToggle, setMobileToggle] = useState(false);
-  const [products, setProducts] = useState<ShopProduct[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const perPage = 24;
 
@@ -53,30 +51,19 @@ function LojaContent() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    setLoading(true);
-    const sp = new URLSearchParams();
-    sp.set("page", String(page));
-    sp.set("per_page", String(perPage));
-    if (sort) sp.set("sort", sort);
-    if (cats.size === 1) sp.set("cat", [...cats][0]);
-    if (q) sp.set("q", q);
-    if (genders.size === 1) sp.set("gender", [...genders][0]);
-    if (sale) sp.set("sale", "1");
+  const queryParams = useMemo(() => ({
+    page,
+    per_page: perPage,
+    sort,
+    cat: cats.size === 1 ? [...cats][0] : undefined,
+    q: q || undefined,
+    gender: genders.size === 1 ? [...genders][0] : undefined,
+    sale: sale || undefined,
+  }), [page, perPage, sort, cats, q, genders, sale]);
 
-    fetch(`/api/products?${sp.toString()}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.ok) {
-          setProducts(d.products || []);
-          setTotal(d.total || 0);
-        } else {
-          setProducts([]);
-        }
-      })
-      .catch(() => setProducts([]))
-      .finally(() => setLoading(false));
-  }, [cats, genders, sale, q, sort, page]);
+  const { data, isLoading, isFetching } = useProducts(queryParams);
+  const products = data?.products ?? [];
+  const total = data?.total ?? 0;
 
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -186,7 +173,8 @@ function LojaContent() {
             <div>
               <div className="shop-toolbar">
                 <span className="result-count">
-                  {loading ? "A carregar…" : `${total} produto${total !== 1 ? "s" : ""}`}
+                  {isLoading ? "A carregar…" : `${total} produto${total !== 1 ? "s" : ""}`}
+                  {isFetching && !isLoading && <span style={{ color: "var(--muted)", fontSize: ".8rem", marginLeft: 8 }}>(a atualizar…)</span>}
                 </span>
                 <select value={sort} onChange={(e) => { setSort(e.target.value as SortKey); setPage(1); }}>
                   <option value="name">Nome</option>
@@ -195,7 +183,7 @@ function LojaContent() {
                   <option value="new">Novidades</option>
                 </select>
               </div>
-              {loading ? (
+              {isLoading ? (
                 <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>A carregar produtos…</p>
               ) : (
                 <>

@@ -1,7 +1,11 @@
 -- Migration: Criar tabela product (espelho Vendus)
--- Executar no SQL Editor do Supabase Dashboard
+-- ATENÇÃO: DROP + RECREATE para limpar execuções anteriores
 
-CREATE TABLE IF NOT EXISTS public.product (
+DROP TABLE IF EXISTS public.product CASCADE;
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE TABLE public.product (
   reference TEXT PRIMARY KEY,
   vendus_id TEXT NOT NULL DEFAULT '',
   name TEXT NOT NULL DEFAULT '',
@@ -16,18 +20,12 @@ CREATE TABLE IF NOT EXISTS public.product (
 
 ALTER TABLE public.product ENABLE ROW LEVEL SECURITY;
 
--- Leitores anónimos só veem produtos com status = 'on'
 CREATE POLICY "product_select_public" ON public.product
   FOR SELECT USING (status = 'on');
 
--- Service role tem acesso total
-CREATE POLICY "product_all_service" ON public.product
-  FOR ALL USING (true);
+-- Sem policy de escrita: o service_role (admin) ignora RLS por defeito,
+-- e o anon não deve ter acesso de escrita a esta tabela.
 
--- Índice para pesquisa por nome
-CREATE INDEX IF NOT EXISTS idx_product_name ON public.product USING gin (name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_product_category ON public.product (category_id);
-CREATE INDEX IF NOT EXISTS idx_product_status ON public.product (status);
-
--- Necessário extensão pg_trgm para o índice acima
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX idx_product_name ON public.product USING gin (name gin_trgm_ops);
+CREATE INDEX idx_product_category ON public.product (category_id);
+CREATE INDEX idx_product_status ON public.product (status);

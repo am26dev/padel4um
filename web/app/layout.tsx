@@ -4,6 +4,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { RevealScanner } from "@/components/ui/RevealScanner";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -38,12 +39,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt" className={`${sora.variable} ${inter.variable}`}>
       <body>
-        <ToastProvider>
-          <CartProvider>
-            <RevealScanner />
-            {children}
-          </CartProvider>
-        </ToastProvider>
+        <QueryProvider>
+          <ToastProvider>
+            <CartProvider>
+              <RevealScanner />
+              {children}
+            </CartProvider>
+          </ToastProvider>
+        </QueryProvider>
       </body>
     </html>
   );
