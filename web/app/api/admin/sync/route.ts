@@ -5,6 +5,8 @@ import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
+const BATCH_SIZE = 500;
+
 export async function POST() {
   if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!vendusConfigured() || !supabaseConfigured()) {
@@ -13,40 +15,38 @@ export async function POST() {
 
   const sb = supabaseAdmin();
   const vendusProducts = await vendusListAll();
-
-  let inserted = 0;
-  let updated = 0;
   const now = new Date().toISOString();
 
-  for (const v of vendusProducts) {
-    const { error } = await sb.from("product").upsert(
-      {
-        reference: v.reference,
-        vendus_id: v.vendusId,
-        name: v.name,
-        price: v.price,
-        stock: v.stock,
-        category_id: v.categoryId,
-        type_id: "P",
-        status: "on",
-        synced_at: now,
-      },
-      { onConflict: "reference" }
-    );
-    const errCode = (error as { code?: string } | null)?.code;
-    if (errCode === "42P01") {
-      return NextResponse.json({ error: "tabela product não existe. Executa a migração SQL primeiro." }, { status: 500 });
-    }
-    if (!error) {
-      inserted++;
+  const rows = vendusProducts.map((v) => ({
+    reference: v.reference,
+    vendus_id: v.vendusId,
+    name: v.name,
+    price: v.price,
+    stock: v.stock,
+    category_id: v.categoryId,
+    type_id: "P",
+    status: "on",
+    synced_at: now,
+  }));
+
+  // Bulk upsert em batches para evitar payloads demasiado grandes
+  let errors = 0;
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const batch = rows.slice(i, i + BATCH_SIZE);
+    const { error } = await sb.from("product").upsert(batch, { onConflict: "reference" });
+    if (error) {
+      if ((error as { code?: string }).code === "42P01") {
+        return NextResponse.json({ error: "tabela product não existe. Executa a migração SQL primeiro." }, { status: 500 });
+      }
+      console.error("sync batch error:", error.message);
+      errors++;
     }
   }
 
   return NextResponse.json({
-    ok: true,
+    ok: errors === 0,
     total: vendusProducts.length,
-    inserted,
-    updated,
     synced_at: now,
+    ...(errors > 0 ? { errors } : {}),
   });
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { vendusUpdateProduct } from "@/lib/vendus";
 
@@ -26,7 +26,7 @@ type Body = {
 };
 
 export async function PUT(request: Request, ctx: { params: Promise<{ ref: string }> }) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { ref } = await ctx.params;
   const reference = decodeURIComponent(ref);
   const b = (await request.json().catch(() => null)) as Body | null;
@@ -88,7 +88,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ ref: string
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ ref: string }> }) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { ref } = await ctx.params;
   const reference = decodeURIComponent(ref);
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { isAdmin } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ const ALLOWED_EXT = ["jpg", "jpeg", "png", "webp"];
 
 /** Recebe uma imagem (multipart) e associa-a a um produto. */
 export async function POST(request: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
@@ -43,8 +43,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Extensão não permitida." }, { status: 400 });
   }
 
-  const path = `${reference}/${crypto.randomUUID()}.${ext}`;
   const bytes = Buffer.from(await file.arrayBuffer());
+
+  // Validar magic bytes (independente do Content-Type ou extensão declarados pelo cliente)
+  const MAGIC: Record<string, number[][]> = {
+    "image/jpeg": [[0xFF, 0xD8, 0xFF]],
+    "image/png":  [[0x89, 0x50, 0x4E, 0x47]],
+    "image/webp": [[0x52, 0x49, 0x46, 0x46]], // RIFF....WEBP
+  };
+  const sig = MAGIC[file.type];
+  const validMagic = sig?.some((magic) => magic.every((b, i) => bytes[i] === b));
+  if (!validMagic) {
+    return NextResponse.json({ error: "Conteúdo do ficheiro não corresponde ao formato declarado." }, { status: 400 });
+  }
+
+  // Para WEBP confirmar sub-tipo "WEBP" nos bytes 8-11
+  if (file.type === "image/webp" && bytes.slice(8, 12).toString("ascii") !== "WEBP") {
+    return NextResponse.json({ error: "Ficheiro WEBP inválido." }, { status: 400 });
+  }
+
+  const path = `${reference}/${crypto.randomUUID()}.${ext}`;
 
   const sb = supabaseAdmin();
   const up = await sb.storage.from(BUCKET).upload(path, bytes, { contentType: file.type, upsert: false });
@@ -63,7 +81,7 @@ export async function POST(request: Request) {
 
 /** Remove uma imagem pela URL. */
 export async function DELETE(request: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { url } = (await request.json().catch(() => ({}))) as { url?: string };
   if (!url || typeof url !== "string") return NextResponse.json({ error: "payload" }, { status: 400 });
 

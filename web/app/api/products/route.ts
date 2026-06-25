@@ -54,15 +54,24 @@ export async function GET(req: NextRequest) {
 
   const refs = (productData ?? []).map((p: { reference: string }) => p.reference);
 
-  // Buscar overlays e imagens em paralelo
-  const [webData, imgData] = await Promise.all([
+  // Buscar overlays, imagens e referências explicitamente ocultas em paralelo
+  const [webData, imgData, hiddenData] = await Promise.all([
     refs.length
       ? sb.from("product_web").select("vendus_reference, display_name, web_category, gender, sizes, colors, badge, description, specs, featured, is_new").in("vendus_reference", refs).eq("visible", true)
       : { data: [] },
     refs.length
       ? sb.from("product_image").select("vendus_reference, url, position").in("vendus_reference", refs).order("position", { ascending: true })
       : { data: [] },
+    // Produtos explicitamente marcados como invisible pelo admin (visible=false)
+    refs.length
+      ? sb.from("product_web").select("vendus_reference").in("vendus_reference", refs).eq("visible", false)
+      : { data: [] },
   ]);
+
+  // Conjunto de referências que o admin ocultou explicitamente
+  const hiddenRefs = new Set<string>(
+    ((hiddenData as { data?: { vendus_reference: string }[] }).data ?? []).map((r) => r.vendus_reference)
+  );
 
   const webMap = new Map<string, Record<string, unknown>>();
   for (const w of ((webData as { data?: Record<string, unknown>[] }).data ?? []) as Record<string, unknown>[]) {
@@ -78,7 +87,9 @@ export async function GET(req: NextRequest) {
 
   const fallbackImg = placeholderImg();
 
-  const items = (productData ?? []).map((p: { reference: string; name: string; price: number; stock: number; category_id: string }) => {
+  const items = (productData ?? [])
+    .filter((p: { reference: string }) => !hiddenRefs.has(p.reference))
+    .map((p: { reference: string; name: string; price: number; stock: number; category_id: string }) => {
     const w = webMap.get(p.reference);
     const images = imagesByRef.get(p.reference) ?? [];
     const img = images[0] || fallbackImg;

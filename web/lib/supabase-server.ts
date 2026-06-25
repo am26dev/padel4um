@@ -2,11 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export async function supabaseServer() {
+  const url = process.env.SUPABASE_URL;
+  const anon = process.env.SUPABASE_ANON_KEY;
+  if (!url || !anon) throw new Error("SUPABASE_URL e SUPABASE_ANON_KEY são obrigatórios");
+
   const cookieStore = await cookies();
 
   return createServerClient(
-    process.env.SUPABASE_URL || "",
-    process.env.SUPABASE_ANON_KEY || "",
+    url,
+    anon,
     {
       cookies: {
         getAll() {

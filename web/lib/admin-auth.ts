@@ -31,20 +31,15 @@ export async function getSessionUser(): Promise<StaffUser | null> {
   return { id: userId, email, name: staff.name, role: staff.role as "admin" | "vendedor", active: staff.active };
 }
 
-/** Verifica se há sessão válida (Supabase Auth ou legacy/bootstrap). */
-export async function isAdmin(): Promise<boolean> {
-  const user = await getSessionUser();
-  if (user) return true;
-
-  try {
-    const store = await cookies();
-    return verifySession(store.get(ADMIN_COOKIE)?.value);
-  } catch {
-    return false;
-  }
-}
-
-/** Verifica se o staff autenticado tem um dos papéis. Fallback legacy: só admin. */
+/**
+ * Verifica se o staff autenticado tem um dos papéis indicados.
+ * Fallback legacy (bootstrap via ADMIN_PASSWORD): só aceita "admin".
+ * Retorna o StaffUser se autorizado, null caso contrário.
+ *
+ * BOOTSTRAP: este fallback é temporário para o primeiro setup.
+ * Deve ser desativado assim que o 1.º admin for criado via Supabase Auth
+ * (remover ADMIN_PASSWORD e ADMIN_SESSION_SECRET das env vars ou apagar admin-auth-legacy.ts).
+ */
 export async function requireRole(...roles: string[]): Promise<StaffUser | null> {
   const user = await getSessionUser();
   if (user) {
@@ -52,6 +47,7 @@ export async function requireRole(...roles: string[]): Promise<StaffUser | null>
     return user;
   }
 
+  // Fallback bootstrap — apenas para papéis de admin.
   try {
     const store = await cookies();
     if (verifySession(store.get(ADMIN_COOKIE)?.value)) {

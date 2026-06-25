@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { vendusCategoryList } from "@/lib/vendus";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const sb = supabaseAdmin();
   const { data } = await sb.from("vendus_category").select("*").order("sort_order", { ascending: true });
@@ -15,7 +15,7 @@ export async function GET() {
 }
 
 export async function POST() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const vendusCats = await vendusCategoryList();
   if (vendusCats.length === 0) {

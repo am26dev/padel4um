@@ -1,33 +1,42 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { vendusRequest, vendusCfg } from "@/lib/vendus";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const user = await getSessionUser();
+  const user = await requireRole("admin", "vendedor");
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { id } = await ctx.params;
-
   const sb = supabaseAdmin();
 
-  // Buscar a encomenda
-  const { data: order, error: fetchError } = await sb
+  // Tenta fazer UPDATE atómico: só avança se status for 'pending'.
+  // Evita race condition de dupla confirmação (dois cliques → duas faturas Vendus).
+  const { data: locked, error: lockError } = await sb
     .from("online_order")
-    .select("*")
+    .update({ status: "processing" })
     .eq("id", id)
+    .eq("status", "pending")
+    .select("id, ref, client, items, status")
     .single();
 
-  if (fetchError || !order) {
-    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (lockError || !locked) {
+    // Verificar se já foi processada
+    const { data: existing } = await sb
+      .from("online_order")
+      .select("status, vendus_number")
+      .eq("id", id)
+      .single();
+    if (!existing) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return NextResponse.json(
+      { error: `Encomenda já foi processada (status: ${existing.status})` },
+      { status: 400 }
+    );
   }
 
-  if (order.status !== "pending") {
-    return NextResponse.json({ error: "Já foi processada (status: " + order.status + ")" }, { status: 400 });
-  }
-
+  const order = locked;
   const cfg = vendusCfg();
   const items = (order.items ?? []).map((it: Record<string, unknown>) => ({
     qty: Number(it.qty ?? 1),
@@ -52,7 +61,10 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   if (cfg.registerId) doc.register_id = cfg.registerId;
 
   const { status, data } = await vendusRequest("POST", "documents", doc);
+
   if (status >= 300) {
+    // Reverter para 'pending' para permitir nova tentativa
+    await sb.from("online_order").update({ status: "pending" }).eq("id", id);
     return NextResponse.json({ error: "Erro ao emitir fatura no Vendus", detail: data }, { status: 502 });
   }
 
@@ -74,15 +86,16 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     .eq("id", id);
 
   if (updateError) {
-    console.error("order confirm update error:", updateError.message);
-    return NextResponse.json({ error: "db_error" }, { status: 502 });
+    // Fatura emitida mas DB falhou — registar erro crítico, não reverter (evitar duplicado)
+    console.error("CRITICAL: fatura emitida no Vendus mas update DB falhou:", updateError.message, { id, vendusId });
+    return NextResponse.json({ error: "db_error", vendus_id: vendusId }, { status: 502 });
   }
 
   return NextResponse.json({ ok: true, vendus_number: vendusNumber, vendus_pdf: vendusPdf });
 }
 
 export async function PUT(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const user = await getSessionUser();
+  const user = await requireRole("admin", "vendedor");
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { id } = await ctx.params;
@@ -94,19 +107,18 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
 
   const sb = supabaseAdmin();
 
-  const { data: order } = await sb.from("online_order").select("status").eq("id", id).single();
-  if (!order || order.status !== "pending") {
-    return NextResponse.json({ error: "Só é possível cancelar encomendas pendentes." }, { status: 400 });
-  }
-
-  const { error } = await sb
+  const { data: cancelled, error } = await sb
     .from("online_order")
     .update({ status: "cancelled", seller_id: user.id, confirmed_at: new Date().toISOString() })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id")
+    .single();
 
-  if (error) {
-    console.error("order cancel error:", error.message);
-    return NextResponse.json({ error: "db_error" }, { status: 502 });
+  if (error || !cancelled) {
+    const { data: existing } = await sb.from("online_order").select("status").eq("id", id).single();
+    if (!existing) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return NextResponse.json({ error: `Só é possível cancelar encomendas pendentes (status: ${existing.status})` }, { status: 400 });
   }
 
   return NextResponse.json({ ok: true });

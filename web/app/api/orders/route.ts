@@ -2,21 +2,39 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 
+// Rate limiting em memória (por instância Next.js).
+// Suficiente para travar abuso simples; em produção multi-pod usar Redis.
+const RATE_WINDOW_MS = 60_000; // 1 minuto
+const RATE_MAX = 5; // máx 5 encomendas por IP por minuto
+const ipHits = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now > entry.resetAt) {
+    ipHits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_MAX) return false;
+  entry.count++;
+  return true;
+}
+
 const orderItemSchema = z.object({
   reference: z.string().max(50).optional(),
   id: z.string().max(50).optional(),
   name: z.string().max(200).optional(),
   qty: z.number().int().positive().optional(),
-  price: z.number().finite().optional(),
+  price: z.number().finite().nonnegative().optional(),
 });
 
 const orderPayloadSchema = z.object({
-  ref: z.string().max(20).optional(),
+  // ref ignorado — gerado pelo servidor
   paymentMethod: z.string().max(50).optional(),
   totals: z.object({
-    subtotal: z.number().finite().optional(),
-    shipping: z.number().finite().optional(),
-    total: z.number().finite().optional(),
+    subtotal: z.number().finite().nonnegative().optional(),
+    shipping: z.number().finite().nonnegative().optional(),
+    total: z.number().finite().nonnegative().optional(),
   }).optional(),
   client: z.object({
     name: z.string().max(200).optional(),
@@ -25,10 +43,23 @@ const orderPayloadSchema = z.object({
     address: z.string().max(500).optional(),
     city: z.string().max(100).optional(),
   }).optional(),
-  items: z.array(orderItemSchema).min(1),
+  items: z.array(orderItemSchema).min(1).max(100),
 });
 
 export async function POST(request: Request) {
+  // Rate limiting por IP
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+
+  if (!checkRateLimit(ip)) {
+    return NextResponse.json(
+      { error: "rate_limit", msg: "Demasiados pedidos. Tenta novamente em 1 minuto." },
+      { status: 429 }
+    );
+  }
+
   const parsed = await request.json().catch(() => null);
   if (!parsed) {
     return NextResponse.json({ error: "payload", msg: "JSON inválido." }, { status: 400 });
@@ -40,7 +71,8 @@ export async function POST(request: Request) {
   }
 
   const input = result.data;
-  const orderRef = input.ref || "P4U-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+  // Ref sempre gerado pelo servidor — nunca aceite do cliente
+  const orderRef = "P4U-" + Math.random().toString(36).slice(2, 7).toUpperCase();
 
   const { error } = await supabaseAdmin().from("online_order").insert({
     ref: orderRef,
