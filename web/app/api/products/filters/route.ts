@@ -33,5 +33,7 @@ export async function GET() {
     ? ALL_GENDERS.filter((g) => genderSet.has(g.id))
     : ALL_GENDERS;
 
-  return NextResponse.json({ ok: true, categories, genders });
+  const res = NextResponse.json({ ok: true, categories, genders });
+  res.headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+  return res;
 }

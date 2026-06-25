@@ -11,17 +11,17 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const page    = Math.max(1, Number(searchParams.get("page")) || 1);
   const perPage = Math.min(50, Math.max(1, Number(searchParams.get("per_page")) || 24));
-  const cat = searchParams.get("cat") || "";
-  const q = searchParams.get("q") || "";
-  const sort = searchParams.get("sort") || "name";
+  const cat     = searchParams.get("cat") || "";
+  const q       = searchParams.get("q") || "";
+  const sort    = searchParams.get("sort") || "name";
 
   const sb = supabasePublic();
 
   let query = sb
     .from("product")
-    .select("reference, name, price, stock, category_id", { count: "exact" })
+    .select("reference, name, price, category_id", { count: "exact" })
     .eq("status", "on");
 
   if (cat) query = query.eq("category_id", cat);
@@ -30,97 +30,83 @@ export async function GET(req: NextRequest) {
     if (safe) query = query.ilike("name", `%${safe}%`);
   }
 
-  if (sort === "price-asc") query = query.order("price", { ascending: true });
+  if (sort === "price-asc")  query = query.order("price",     { ascending: true  });
   else if (sort === "price-desc") query = query.order("price", { ascending: false });
-  else if (sort === "new") query = query.order("synced_at", { ascending: false });
-  else query = query.order("name", { ascending: true });
+  else if (sort === "new")   query = query.order("synced_at", { ascending: false });
+  else                       query = query.order("name",      { ascending: true  });
 
-  const from = (page - 1) * perPage;
-  query = query.range(from, from + perPage - 1);
+  query = query.range((page - 1) * perPage, page * perPage - 1);
 
   const { data: productData, error: productError, count: total } = await query;
 
   if (productError) {
     const msg = productError.message || "";
-    if (msg.includes("relation") || msg.includes("does not exist") || msg.includes("42P01")) {
-      return NextResponse.json({
-        ok: false,
-        error: "Tabela product não encontrada. Executa o SQL de migração primeiro.",
-        code: "missing_table",
-      }, { status: 500 });
+    if (msg.includes("42P01") || msg.includes("does not exist")) {
+      return NextResponse.json({ ok: false, error: "Tabela product não encontrada.", code: "missing_table" }, { status: 500 });
     }
     return NextResponse.json({ ok: false, error: msg }, { status: 502 });
   }
 
   const refs = (productData ?? []).map((p: { reference: string }) => p.reference);
+  if (refs.length === 0) {
+    return ok({ count: 0, total: total ?? 0, page, per_page: perPage, products: [] });
+  }
 
-  // Buscar overlays, imagens e referências explicitamente ocultas em paralelo
-  const [webData, imgData, hiddenData] = await Promise.all([
-    refs.length
-      ? sb.from("product_web").select("vendus_reference, display_name, web_category, gender, sizes, colors, badge, description, specs, featured, is_new").in("vendus_reference", refs).eq("visible", true)
-      : { data: [] },
-    refs.length
-      ? sb.from("product_image").select("vendus_reference, url, position").in("vendus_reference", refs).order("position", { ascending: true })
-      : { data: [] },
-    // Produtos explicitamente marcados como invisible pelo admin (visible=false)
-    refs.length
-      ? sb.from("product_web").select("vendus_reference").in("vendus_reference", refs).eq("visible", false)
-      : { data: [] },
+  // 2 queries em paralelo (antes eram 3):
+  // product_web: overlays + flag visible — numa só passagem
+  // product_image: só o thumbnail (position=0) por produto
+  const [webData, imgData] = await Promise.all([
+    sb.from("product_web")
+      .select("vendus_reference, display_name, web_category, badge, is_new, visible")
+      .in("vendus_reference", refs),
+    sb.from("product_image")
+      .select("vendus_reference, url")
+      .in("vendus_reference", refs)
+      .eq("position", 0),
   ]);
 
-  // Conjunto de referências que o admin ocultou explicitamente
-  const hiddenRefs = new Set<string>(
-    ((hiddenData as { data?: { vendus_reference: string }[] }).data ?? []).map((r) => r.vendus_reference)
-  );
-
-  const webMap = new Map<string, Record<string, unknown>>();
-  for (const w of ((webData as { data?: Record<string, unknown>[] }).data ?? []) as Record<string, unknown>[]) {
-    webMap.set(w.vendus_reference as string, w);
+  // Separar overlays e refs ocultos numa só iteração
+  const webMap    = new Map<string, Record<string, unknown>>();
+  const hiddenSet = new Set<string>();
+  for (const w of ((webData.data ?? []) as Record<string, unknown>[])) {
+    const ref = w.vendus_reference as string;
+    if (w.visible === false) hiddenSet.add(ref);
+    else if (w.visible === true) webMap.set(ref, w);
   }
 
-  const imagesByRef = new Map<string, string[]>();
-  for (const row of ((imgData as { data?: { vendus_reference: string; url: string }[] }).data ?? []) as { vendus_reference: string; url: string }[]) {
-    const arr = imagesByRef.get(row.vendus_reference) ?? [];
-    arr.push(row.url);
-    imagesByRef.set(row.vendus_reference, arr);
+  const imgMap = new Map<string, string>();
+  for (const r of ((imgData.data ?? []) as { vendus_reference: string; url: string }[])) {
+    imgMap.set(r.vendus_reference, r.url);
   }
 
-  const fallbackImg = placeholderImg();
+  const fallback = placeholderImg();
+  const products = (productData ?? [])
+    .filter((p: { reference: string }) => !hiddenSet.has(p.reference))
+    .map((p: { reference: string; name: string; price: number; category_id: string }) => {
+      const w = webMap.get(p.reference);
+      return {
+        id:       p.reference,
+        reference: p.reference,
+        name:     (w?.display_name as string) || p.name,
+        price:    p.price,
+        oldPrice: null,
+        category: (w?.web_category as string) || p.category_id,
+        badge:    (w?.badge as string) || null,
+        isNew:    Boolean(w?.is_new),
+        brand:    "Bullpadel",
+        img:      imgMap.get(p.reference) || fallback,
+        // Campos de detalhe — vazios na lista para não inflar o payload
+        stock: 0, gender: "unisex", sizes: [], colors: [],
+        desc: "", specs: {}, featured: false, images: [],
+      };
+    });
 
-  const items = (productData ?? [])
-    .filter((p: { reference: string }) => !hiddenRefs.has(p.reference))
-    .map((p: { reference: string; name: string; price: number; stock: number; category_id: string }) => {
-    const w = webMap.get(p.reference);
-    const images = imagesByRef.get(p.reference) ?? [];
-    const img = images[0] || fallbackImg;
-    return {
-      id: p.reference,
-      reference: p.reference,
-      name: (w?.display_name as string) || p.name,
-      price: p.price,
-      oldPrice: null,
-      stock: p.stock,
-      category: (w?.web_category as string) || "",
-      gender: (w?.gender as string) || "unisex",
-      sizes: Array.isArray(w?.sizes) ? w.sizes : [],
-      colors: Array.isArray(w?.colors) ? w.colors : [],
-      badge: (w?.badge as string) || null,
-      desc: (w?.description as string) || "",
-      specs: w?.specs && typeof w.specs === "object" ? w.specs : {},
-      featured: Boolean(w?.featured),
-      isNew: Boolean(w?.is_new),
-      brand: "Bullpadel",
-      images,
-      img,
-    };
-  });
+  return ok({ count: products.length, total: total ?? 0, page, per_page: perPage, products });
+}
 
-  return NextResponse.json({
-    ok: true,
-    count: items.length,
-    total: total ?? 0,
-    page,
-    per_page: perPage,
-    products: items,
-  });
+function ok(body: object) {
+  const res = NextResponse.json({ ok: true, ...body });
+  // Browser e CDN/proxy: serve cached por 30 s, stale+revalidate em background por 5 min
+  res.headers.set("Cache-Control", "public, s-maxage=30, stale-while-revalidate=300");
+  return res;
 }

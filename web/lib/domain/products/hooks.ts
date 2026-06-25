@@ -13,8 +13,8 @@ export function useProducts(params: ProductsParams = {}) {
   return useQuery({
     queryKey: productKeys.list(params),
     queryFn: () => fetchProducts(params),
-    staleTime: 1000 * 60 * 2,
-    gcTime: 1000 * 60 * 10,
+    staleTime: 1000 * 60 * 10,  // 10 min — sincroniza com s-maxage da API
+    gcTime:    1000 * 60 * 30,
     placeholderData: (prev) => prev,
   });
 }
@@ -33,8 +33,8 @@ export function useFilters() {
   return useQuery({
     queryKey: productKeys.filters,
     queryFn: fetchFilters,
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 30,
+    staleTime: 1000 * 60 * 60,  // 1 h — categorias raramente mudam
+    gcTime:    1000 * 60 * 60 * 4,
   });
 }
 
