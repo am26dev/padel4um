@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/admin-auth";
+import { supabaseAdmin } from "@/lib/supabase";
+
+export const dynamic = "force-dynamic";
+
+export async function PUT(request: Request, ctx: { params: Promise<{ id: string }> }) {
+  if (!(await getSessionUser())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const { id } = await ctx.params;
+  const b = await request.json().catch(() => null);
+  if (!b) return NextResponse.json({ error: "payload" }, { status: 400 });
+
+  const allowed = ["estado", "aluno", "contacto", "professor", "data", "hora", "notes"];
+  const update: Record<string, unknown> = {};
+  for (const key of allowed) {
+    if (b[key] !== undefined) update[key] = b[key];
+  }
+  if (Object.keys(update).length === 0) return NextResponse.json({ error: "nada para atualizar" }, { status: 400 });
+
+  const { error } = await supabaseAdmin().from("lesson").update(update).eq("id", id);
+  if (error) {
+    console.error("lesson update error:", error.message);
+    return NextResponse.json({ error: "db_error" }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  if (!(await getSessionUser())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const { id } = await ctx.params;
+  const { error } = await supabaseAdmin().from("lesson").delete().eq("id", id);
+  if (error) {
+    console.error("lesson delete error:", error.message);
+    return NextResponse.json({ error: "db_error" }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true });
+}

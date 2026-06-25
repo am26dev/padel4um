@@ -8,7 +8,7 @@ export const ICONS: Record<string, string> = {
   check: '<path d="M20 6L9 17l-5-5"/>',
   arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   chevR: '<path d="M9 6l6 6-6 6"/>',
-  chevL: '<path d="M15 6l-6 6 6 6"/>',
+  chevL: '<path d="M15 6l-6 6 6-6"/>',
   chevD: '<path d="M6 9l6 6 6-6"/>',
   phone:
     '<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.6A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/>',
@@ -50,6 +50,9 @@ type IconProps = {
 };
 
 export function Icon({ name, className }: IconProps) {
+  if (!(name in ICONS)) {
+    return null;
+  }
   return (
     <svg
       className={`ic ${className || ""}`}
@@ -62,7 +65,7 @@ export function Icon({ name, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: ICONS[name] || "" }}
+      dangerouslySetInnerHTML={{ __html: ICONS[name] }}
     />
   );
 }

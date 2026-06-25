@@ -25,7 +25,10 @@ export async function GET(req: NextRequest) {
     .eq("status", "on");
 
   if (cat) query = query.eq("category_id", cat);
-  if (q) query = query.ilike("name", `%${q}%`);
+  if (q) {
+    const safe = q.replace(/[%_]/g, "");
+    if (safe) query = query.ilike("name", `%${safe}%`);
+  }
 
   if (sort === "price-asc") query = query.order("price", { ascending: true });
   else if (sort === "price-desc") query = query.order("price", { ascending: false });

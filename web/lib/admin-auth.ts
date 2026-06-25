@@ -1,58 +1,64 @@
-import crypto from "crypto";
 import { cookies } from "next/headers";
+import { supabaseServer } from "./supabase-server";
+import { supabaseAdmin } from "./supabase";
+import { verifySession, ADMIN_COOKIE } from "./admin-auth-legacy";
 
-export const ADMIN_COOKIE = "p4um_admin";
-const SECRET = process.env.ADMIN_SESSION_SECRET || "";
-const PASSWORD = process.env.ADMIN_PASSWORD || "";
-const MAX_AGE = 60 * 60 * 12; // 12h
-
-export function adminConfigured() {
-  return Boolean(SECRET && PASSWORD);
-}
-
-/** Confirma a password do painel em tempo constante. */
-export function checkPassword(input: string) {
-  if (!PASSWORD) return false;
-  const a = Buffer.from(input);
-  const b = Buffer.from(PASSWORD);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
-function sign(value: string) {
-  return crypto.createHmac("sha256", SECRET).update(value).digest("hex");
-}
-
-/** Token = expiry.assinatura — sem dados sensíveis, só prova de login válido. */
-export function createSession() {
-  const exp = Date.now() + MAX_AGE * 1000;
-  const payload = String(exp);
-  return `${payload}.${sign(payload)}`;
-}
-
-export function verifySession(token: string | undefined | null): boolean {
-  if (!token || !SECRET) return false;
-  const dot = token.lastIndexOf(".");
-  if (dot < 0) return false;
-  const payload = token.slice(0, dot);
-  const sig = token.slice(dot + 1);
-  const expected = sign(payload);
-  if (sig.length !== expected.length) return false;
-  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
-  const exp = Number(payload);
-  return Number.isFinite(exp) && exp > Date.now();
-}
-
-export const cookieOptions = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  secure: true,
-  path: "/",
-  maxAge: MAX_AGE,
+export type StaffUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: "admin" | "vendedor";
+  active: boolean;
 };
 
-/** Lê o cookie de sessão e confirma se há um admin autenticado. */
-export async function isAdmin(): Promise<boolean> {
-  const store = await cookies();
-  return verifySession(store.get(ADMIN_COOKIE)?.value);
+/** Devolve o staff autenticado (id, email, name, role) ou null. */
+export async function getSessionUser(): Promise<StaffUser | null> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb.auth.getUser();
+  if (error || !data?.user) return null;
+
+  const userId = data.user.id;
+  const email = data.user.email ?? "";
+
+  const { data: staff } = await supabaseAdmin()
+    .from("staff")
+    .select("name, role, active")
+    .eq("user_id", userId)
+    .single();
+
+  if (!staff || !staff.active) return null;
+
+  return { id: userId, email, name: staff.name, role: staff.role as "admin" | "vendedor", active: staff.active };
 }
 
+/** Verifica se há sessão válida (Supabase Auth ou legacy/bootstrap). */
+export async function isAdmin(): Promise<boolean> {
+  const user = await getSessionUser();
+  if (user) return true;
+
+  try {
+    const store = await cookies();
+    return verifySession(store.get(ADMIN_COOKIE)?.value);
+  } catch {
+    return false;
+  }
+}
+
+/** Verifica se o staff autenticado tem um dos papéis. Fallback legacy: só admin. */
+export async function requireRole(...roles: string[]): Promise<StaffUser | null> {
+  const user = await getSessionUser();
+  if (user) {
+    if (!roles.includes(user.role)) return null;
+    return user;
+  }
+
+  try {
+    const store = await cookies();
+    if (verifySession(store.get(ADMIN_COOKIE)?.value)) {
+      if (!roles.includes("admin")) return null;
+      return { id: "", email: "", name: "Admin (bootstrap)", role: "admin", active: true };
+    }
+  } catch { /* ignora */ }
+
+  return null;
+}

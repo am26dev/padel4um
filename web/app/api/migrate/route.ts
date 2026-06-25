@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { requireRole } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const staff = await requireRole("admin");
+  if (!staff) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
   const results: { step: string; ok: boolean; detail?: string }[] = [];
 
   const SUPABASE_URL = process.env.SUPABASE_URL || "";

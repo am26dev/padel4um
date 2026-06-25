@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase";
+import { vendusUpdateProduct } from "@/lib/vendus";
 
 export const dynamic = "force-dynamic";
 
@@ -17,15 +18,21 @@ type Body = {
   is_new?: boolean;
   visible?: boolean;
   sort_order?: number;
+  vendusId?: string;
+  name?: string;
+  price?: number;
+  stock?: number;
+  category_id?: number;
 };
 
-/** Cria/atualiza a montra (overlay) de um produto Vendus. */
 export async function PUT(request: Request, ctx: { params: Promise<{ ref: string }> }) {
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { ref } = await ctx.params;
   const reference = decodeURIComponent(ref);
   const b = (await request.json().catch(() => null)) as Body | null;
   if (!b) return NextResponse.json({ error: "payload" }, { status: 400 });
+
+  const sb = supabaseAdmin();
 
   const row = {
     vendus_reference: reference,
@@ -43,17 +50,61 @@ export async function PUT(request: Request, ctx: { params: Promise<{ ref: string
     sort_order: b.sort_order ?? 0,
   };
 
-  const { error } = await supabaseAdmin().from("product_web").upsert(row, { onConflict: "vendus_reference" });
-  if (error) return NextResponse.json({ error: "supabase", detail: error.message }, { status: 502 });
+  const { error: overlayError } = await sb.from("product_web").upsert(row, { onConflict: "vendus_reference" });
+  if (overlayError) {
+    console.error("product overlay upsert error:", overlayError.message);
+    return NextResponse.json({ error: "db_error" }, { status: 502 });
+  }
+
+  if (b.name || b.price !== undefined || b.stock !== undefined || b.category_id !== undefined) {
+    let vendusId = b.vendusId;
+    if (!vendusId) {
+      const { data: prod } = await sb.from("product").select("vendus_id").eq("reference", reference).single();
+      vendusId = (prod as { vendus_id?: string } | null)?.vendus_id;
+    }
+    if (vendusId) {
+      const vendusOk = await vendusUpdateProduct(vendusId, {
+        title: b.name,
+        gross_price: b.price,
+        stock: b.stock,
+        category_id: b.category_id,
+      });
+      if (!vendusOk) {
+        return NextResponse.json({ error: "Erro ao atualizar no Vendus" }, { status: 502 });
+      }
+
+      const prodUpdate: Record<string, unknown> = {};
+      if (b.name) prodUpdate.name = b.name;
+      if (b.price !== undefined) prodUpdate.price = b.price;
+      if (b.stock !== undefined) prodUpdate.stock = b.stock;
+      if (Object.keys(prodUpdate).length > 0) {
+        prodUpdate.synced_at = new Date().toISOString();
+        await sb.from("product").update(prodUpdate).eq("reference", reference);
+      }
+    }
+  }
+
   return NextResponse.json({ ok: true });
 }
 
-/** Despublica (esconde) o produto da loja. */
 export async function DELETE(_req: Request, ctx: { params: Promise<{ ref: string }> }) {
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { ref } = await ctx.params;
   const reference = decodeURIComponent(ref);
-  const { error } = await supabaseAdmin().from("product_web").update({ visible: false }).eq("vendus_reference", reference);
-  if (error) return NextResponse.json({ error: "supabase", detail: error.message }, { status: 502 });
+
+  const sb = supabaseAdmin();
+
+  const { data: prod } = await sb.from("product").select("vendus_id").eq("reference", reference).single();
+  const vendusId = (prod as { vendus_id?: string } | null)?.vendus_id;
+
+  if (vendusId) {
+    await vendusUpdateProduct(vendusId, { status: "off" });
+  }
+
+  await Promise.all([
+    sb.from("product_web").update({ visible: false }).eq("vendus_reference", reference),
+    sb.from("product").update({ status: "off", synced_at: new Date().toISOString() }).eq("reference", reference),
+  ]);
+
   return NextResponse.json({ ok: true });
 }

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/admin-auth";
 import { vendusListAll, vendusConfigured } from "@/lib/vendus";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 export async function POST() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!vendusConfigured() || !supabaseConfigured()) {
     return NextResponse.json({ error: "vendus ou supabase não configurados" }, { status: 502 });
   }
