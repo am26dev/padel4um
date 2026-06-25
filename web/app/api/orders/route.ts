@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseServer } from "@/lib/supabase-server";
 
 // Rate limiting em memória (por instância Next.js).
 // Suficiente para travar abuso simples; em produção multi-pod usar Redis.
 const RATE_WINDOW_MS = 60_000; // 1 minuto
-const RATE_MAX = 5; // máx 5 encomendas por IP por minuto
+const RATE_MAX = 5; // máx 5 pedidos por IP por minuto
 const ipHits = new Map<string, { count: number; resetAt: number }>();
 
 function checkRateLimit(ip: string): boolean {
@@ -29,7 +30,6 @@ const orderItemSchema = z.object({
 });
 
 const orderPayloadSchema = z.object({
-  // ref ignorado — gerado pelo servidor
   paymentMethod: z.string().max(50).optional(),
   totals: z.object({
     subtotal: z.number().finite().nonnegative().optional(),
@@ -60,6 +60,13 @@ export async function POST(request: Request) {
     );
   }
 
+  // Identificar cliente autenticado (obrigatório)
+  const sb = await supabaseServer();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized", msg: "Sessão expirada. Inicia sessão novamente." }, { status: 401 });
+  }
+
   const parsed = await request.json().catch(() => null);
   if (!parsed) {
     return NextResponse.json({ error: "payload", msg: "JSON inválido." }, { status: 400 });
@@ -76,12 +83,14 @@ export async function POST(request: Request) {
 
   const { error } = await supabaseAdmin().from("online_order").insert({
     ref: orderRef,
+    customer_id: user.id,
     client: input.client ?? {},
     items: input.items ?? [],
     subtotal: input.totals?.subtotal ?? null,
     shipping: input.totals?.shipping ?? null,
     total: input.totals?.total ?? null,
     payment_method: input.paymentMethod ?? null,
+    payment_status: "pending",
     status: "pending",
     vendus_document_id: null,
     vendus_number: null,
@@ -92,5 +101,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "order_error" }, { status: 502 });
   }
 
-  return NextResponse.json({ ok: true, pending: true, ref: orderRef });
+  return NextResponse.json({ ok: true, pending: true, ref: orderRef, pay4all_redirect: null });
 }

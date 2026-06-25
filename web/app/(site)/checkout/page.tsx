@@ -7,12 +7,13 @@ import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useCustomerAuth } from "@/components/auth/CustomerAuthProvider";
 
 const SHIP_FREE = 200000;
 
 const METHODS = [
   { id: "mcx", logo: "Multicaixa", name: "Multicaixa Express", desc: "Autoriza o pagamento na app Multicaixa Express em até 90 segundos." },
-  { id: "transfer", logo: "Transf.", name: "Transferência Bancária", desc: "Recebe o IBAN para transferir. Confirmamos a encomenda após validação." },
+  { id: "transfer", logo: "Transf.", name: "Transferência Bancária", desc: "Recebe o IBAN para transferir. Confirmamos o pedido após validação." },
   { id: "ref", logo: "Referência", name: "Pagamento por Referência", desc: "Recebe uma referência para pagar em qualquer ATM, Multicaixa ou homebanking." },
 ];
 
@@ -20,6 +21,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const toast = useToast();
   const { cart, total, clear } = useCart();
+  const { session, loading: authLoading } = useCustomerAuth();
   const formRef = useRef<HTMLFormElement>(null);
 
   const [method, setMethod] = useState(METHODS[0].id);
@@ -28,17 +30,27 @@ export default function CheckoutPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!session) {
+      router.replace("/carrinho");
+      return;
+    }
     if (cart.length === 0 && !success) {
       router.replace("/carrinho");
-    } else {
-      setReady(true);
+      return;
     }
+    setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart.length]);
+  }, [authLoading, session, cart.length]);
 
   const sub = total;
   const ship = sub >= SHIP_FREE ? 0 : 5000;
   const grandTotal = sub + ship;
+
+  const fullName: string = (session?.user?.user_metadata?.name as string) || "";
+  const nameParts = fullName.trim().split(" ");
+  const defaultFirst = nameParts[0] || "";
+  const defaultLast = nameParts.slice(1).join(" ") || "";
 
   async function placeOrder() {
     const form = formRef.current;
@@ -47,19 +59,23 @@ export default function CheckoutPage() {
       return;
     }
     const data = new FormData(form);
-    const orderRef = "P4U-" + Math.random().toString(36).slice(2, 7).toUpperCase();
     setSubmitting(true);
 
     try {
       const payload = {
         type: "FR",
-        ref: orderRef,
+        paymentMethod: method,
         client: {
           name: `${data.get("first")} ${data.get("last")}`.trim(),
           email: data.get("email"),
           phone: data.get("phone"),
           address: data.get("address"),
           city: data.get("city"),
+        },
+        totals: {
+          subtotal: sub,
+          shipping: ship,
+          total: grandTotal,
         },
         items: cart.map((it) => ({
           id: it.id,
@@ -73,13 +89,17 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (r.status === 401) {
+        toast("Sessão expirada. Inicia sessão novamente.");
+        router.replace("/carrinho");
+        return;
+      }
       const result = await r.json();
-      if (!r.ok || !result.ok) throw new Error("vendus");
+      if (!r.ok || !result.ok) throw new Error("order_error");
       clear();
-      setSuccess({ orderId: `Fatura ${result.number || orderRef}`, methodId: method });
+      setSuccess({ orderId: result.ref, methodId: method });
     } catch {
-      clear();
-      setSuccess({ orderId: orderRef, methodId: method });
+      toast("Erro ao criar pedido. Tenta novamente.");
     } finally {
       setSubmitting(false);
     }
@@ -108,10 +128,10 @@ export default function CheckoutPage() {
                 <Icon name="check" />
               </span>
             </div>
-            <h2>Encomenda recebida!</h2>
+            <h2>Pedido recebido!</h2>
             <p style={{ color: "var(--muted)", marginTop: 10 }}>
-              Obrigado pela tua compra na Padel4um. Enviámos os detalhes de pagamento para o teu email. A tua
-              encomenda <b>{success.orderId}</b> está a ser preparada.
+              Obrigado pela tua compra na Padel4um. Enviámos os detalhes de pagamento para o teu email. O teu
+              pedido <b>{success.orderId}</b> está a ser preparado.
             </p>
             <div style={{ marginTop: 18 }}>
               <div className="pay-opt active" style={{ maxWidth: 380, margin: "0 auto" }}>
@@ -154,14 +174,14 @@ export default function CheckoutPage() {
               <div className="form-card">
                 <h3 style={{ marginBottom: 18 }}>Dados de contacto & entrega</h3>
                 <div className="form-grid">
-                  <div className="field"><label>Nome</label><input required name="first" placeholder="Primeiro nome" /></div>
-                  <div className="field"><label>Apelido</label><input required name="last" placeholder="Apelido" /></div>
-                  <div className="field"><label>Email</label><input required type="email" name="email" placeholder="email@exemplo.ao" /></div>
+                  <div className="field"><label>Nome</label><input required name="first" placeholder="Primeiro nome" defaultValue={defaultFirst} /></div>
+                  <div className="field"><label>Apelido</label><input required name="last" placeholder="Apelido" defaultValue={defaultLast} /></div>
+                  <div className="field"><label>Email</label><input required type="email" name="email" placeholder="email@exemplo.ao" defaultValue={session?.user?.email ?? ""} /></div>
                   <div className="field"><label>Telefone</label><input required name="phone" placeholder="+244 9XX XXX XXX" /></div>
                   <div className="field full"><label>Morada</label><input required name="address" placeholder="Rua, número, bairro" /></div>
                   <div className="field"><label>Cidade / Província</label><input required name="city" placeholder="Luanda" /></div>
                   <div className="field"><label>Ponto de referência</label><input name="ref" placeholder="Opcional" /></div>
-                  <div className="field full"><label>Notas da encomenda</label><textarea name="notes" placeholder="Instruções de entrega (opcional)"></textarea></div>
+                  <div className="field full"><label>Notas do pedido</label><textarea name="notes" placeholder="Instruções de entrega (opcional)"></textarea></div>
                 </div>
               </div>
 
@@ -186,7 +206,7 @@ export default function CheckoutPage() {
             </div>
 
             <aside className="summary">
-              <h3>A tua encomenda</h3>
+              <h3>O teu pedido</h3>
               <div>
                 {cart.map((it) => (
                   <div className="summary__row" key={it.key}>

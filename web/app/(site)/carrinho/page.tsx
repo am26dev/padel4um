@@ -2,17 +2,29 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useCustomerAuth } from "@/components/auth/CustomerAuthProvider";
 
 const SHIP_FREE = 200000;
 
 export default function CarrinhoPage() {
   const { cart, total, setQty, remove } = useCart();
   const toast = useToast();
+  const router = useRouter();
+  const { session, openAuthModal } = useCustomerAuth();
   const [promo, setPromo] = useState("");
+
+  function handleCheckout() {
+    if (session) {
+      router.push("/checkout");
+    } else {
+      openAuthModal();
+    }
+  }
 
   return (
     <>
@@ -111,9 +123,13 @@ export default function CarrinhoPage() {
                       <span>Total</span>
                       <span>{kz(sub + ship)}</span>
                     </div>
-                    <Link href="/checkout" className="btn btn--accent btn--block btn--lg" style={{ marginTop: 18 }}>
+                    <button
+                      className="btn btn--accent btn--block btn--lg"
+                      style={{ marginTop: 18 }}
+                      onClick={handleCheckout}
+                    >
                       <Icon name="lock" /> Finalizar compra
-                    </Link>
+                    </button>
                     <Link href="/loja" className="btn btn--ghost btn--block" style={{ marginTop: 10 }}>
                       Continuar a comprar
                     </Link>
