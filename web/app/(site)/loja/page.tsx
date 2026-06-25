@@ -7,14 +7,14 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { useProducts, useFilters } from "@/hooks/useProducts";
 
 const FALLBACK_CATS = [
-  { id: "raquetes", label: "Raquetes" },
-  { id: "bolas", label: "Bolas" },
-  { id: "sacos", label: "Pastas & Sacos" },
-  { id: "tshirts", label: "T-shirts & Regatas" },
-  { id: "calcao", label: "Calção" },
-  { id: "saia", label: "Saias" },
-  { id: "calcado", label: "Calçado" },
-  { id: "acessorios", label: "Acessórios" },
+  { id: "175355711", label: "Textil" },
+  { id: "154811055", label: "Calçado" },
+  { id: "139361345", label: "Raquetes Padel" },
+  { id: "139368235", label: "Acessórios" },
+  { id: "139500609", label: "Pastas" },
+  { id: "133308855", label: "Bolas Padel" },
+  { id: "154723593", label: "Roupa Feminina" },
+  { id: "139406290", label: "Roupa Masculina" },
 ];
 
 const FALLBACK_GENDERS = [
