@@ -4,16 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
-import { categoryLabel, type Product } from "@/lib/products";
+import { categoryLabel, type ShopProduct } from "@/lib/products";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 
-function Stars({ rating }: { rating: number }) {
-  const full = Math.round(rating);
-  return <span className="stars">{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
-}
-
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: ShopProduct }) {
   const { add } = useCart();
   const toast = useToast();
   const [fav, setFav] = useState(false);
@@ -51,15 +46,12 @@ export function ProductCard({ product }: { product: Product }) {
         <h3 className="product-card__title">
           <Link href={`/produto/${product.id}`}>{product.name}</Link>
         </h3>
-        <div className="product-card__rating">
-          <Stars rating={product.rating} /> <span>{product.rating.toFixed(1)} ({product.reviews})</span>
-        </div>
         <div className="product-card__foot">
           <div className="price">
             <span className="now">{kz(product.price)}</span>
             {product.oldPrice && <span className="was">{kz(product.oldPrice)}</span>}
           </div>
-          <button className="add-btn" aria-label="Adicionar ao carrinho" onClick={() => add(product.id, 1)}>
+          <button className="add-btn" aria-label="Adicionar ao carrinho" onClick={() => add(product.id, 1, { name: product.name, price: product.price, img: product.img })}>
             <Icon name="cart" />
           </button>
         </div>

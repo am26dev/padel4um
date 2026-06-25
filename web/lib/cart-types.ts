@@ -4,6 +4,9 @@ export type CartItem = {
   qty: number;
   color: string | null;
   size: string | null;
+  name?: string;
+  price?: number;
+  img?: string;
 };
 
 export const CART_KEY = "p4um_cart";

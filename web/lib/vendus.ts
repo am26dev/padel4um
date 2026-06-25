@@ -89,6 +89,24 @@ function mapProduct(p: VendusRawProduct, storeId: string | null): VendusProduct 
   };
 }
 
+/** Puxa TODOS os produtos de retalho (type=P) do Vendus, sem cache. Usado pelo sync. */
+export async function vendusListAll(): Promise<VendusProduct[]> {
+  const cfg = config();
+  const all: VendusProduct[] = [];
+  const perPage = 500;
+  for (let page = 1; page <= 50; page++) {
+    const { status, data } = await vendusRequest("GET", `products?per_page=${perPage}&page=${page}`);
+    if (status >= 300 || !Array.isArray(data)) break;
+    const rows = data as VendusRawProduct[];
+    for (const raw of rows) {
+      if (String(raw.type_id) !== "P") continue;
+      all.push(mapProduct(raw, cfg.storeId));
+    }
+    if (rows.length < perPage) break;
+  }
+  return all;
+}
+
 // Cache curto em memória (por instância) para não martelar o Vendus a cada visita.
 let _cache: { at: number; map: Map<string, VendusProduct> } | null = null;
 const TTL_MS = 60_000;

@@ -71,7 +71,7 @@ export default function AdminApp() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
   const [loginErr, setLoginErr] = useState("");
-  const [section, setSection] = useState<"produtos" | "encomendas">("produtos");
+  const [section, setSection] = useState<"resumo" | "produtos" | "encomendas">("produtos");
 
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loadingP, setLoadingP] = useState(false);
@@ -83,6 +83,8 @@ export default function AdminApp() {
   const [msg, setMsg] = useState("");
 
   const [orders, setOrders] = useState<Order[]>([]);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/me")
@@ -107,6 +109,25 @@ export default function AdminApp() {
     const d = await r.json();
     if (d.ok) setOrders(d.orders);
   }, []);
+
+  async function runSync() {
+    setSyncing(true);
+    setSyncMsg("");
+    try {
+      const r = await fetch("/api/admin/sync", { method: "POST" });
+      const d = await r.json();
+      if (d.ok) {
+        setSyncMsg(`Sincronizado ✓ ${d.total} produtos`);
+        await loadProducts();
+      } else {
+        setSyncMsg(`Erro: ${d.error || "desconhecido"}`);
+      }
+    } catch {
+      setSyncMsg("Erro de rede ao sincronizar.");
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   useEffect(() => {
     if (authed) {
@@ -242,6 +263,7 @@ export default function AdminApp() {
           <img className="brand-logo" src="/assets/img/brand/logo-branco.svg" alt="Padel4um" />
         </div>
         <nav className="admin-cms-nav" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <button className={section === "resumo" ? "active" : ""} onClick={() => setSection("resumo")}>Resumo</button>
           <button className={section === "produtos" ? "active" : ""} onClick={() => setSection("produtos")}>Produtos</button>
           <button className={section === "encomendas" ? "active" : ""} onClick={() => setSection("encomendas")}>Encomendas</button>
         </nav>
@@ -253,6 +275,26 @@ export default function AdminApp() {
       </aside>
 
       <main className="admin-cms-main">
+        {section === "resumo" && (
+          <>
+            <div className="admin-cms-topbar"><h1>Resumo</h1></div>
+            <div className="kpi-grid">
+              <div className="kpi"><b>{products.length}</b><span>Produtos no Vendus</span></div>
+              <div className="kpi"><b>{publishedCount}</b><span>Publicados na loja</span></div>
+              <div className="kpi"><b>{orders.length}</b><span>Encomendas registadas</span></div>
+              <div className="kpi"><b>{orders.filter((o) => o.status === "pending").length}</b><span>Encomendas pendentes</span></div>
+            </div>
+            <div className="panel">
+              <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+                <button className="btn btn--accent" onClick={runSync} disabled={syncing}>
+                  {syncing ? "A sincronizar…" : "Sincronizar com Vendus"}
+                </button>
+                {syncMsg && <span style={{ fontSize: ".88rem", color: "var(--muted)" }}>{syncMsg}</span>}
+              </div>
+            </div>
+          </>
+        )}
+
         {section === "produtos" && (
           <>
             <div className="admin-cms-topbar"><h1>Produtos</h1></div>
@@ -274,6 +316,7 @@ export default function AdminApp() {
                   <input type="checkbox" checked={onlyPub} onChange={(e) => setOnlyPub(e.target.checked)} /> Só publicados
                 </label>
                 <button className="tbtn" onClick={loadProducts}>Atualizar</button>
+                <button className="tbtn" onClick={runSync} disabled={syncing}>{syncing ? "…" : "Sync"}</button>
               </div>
 
               {loadingP ? (
