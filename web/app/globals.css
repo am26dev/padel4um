@@ -3278,33 +3278,79 @@ ul {
 @tailwind components;
 @tailwind utilities;
 
-/* ── shadcn/ui CSS variables ── */
+/* ── Variáveis-base do Tailwind (normalmente injetadas pelo @tailwind base/preflight,
+   que NÃO usamos para não resetar o CSS do site). Sem elas, utilidades de transform,
+   filtros, ring e shadow ficam inválidas — ex.: a centragem `translate-x-[-50%]` dos
+   modais não funcionava. Declaramos só os defaults, sem o reset. ── */
+*,
+::before,
+::after {
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x: ;
+  --tw-pan-y: ;
+  --tw-pinch-zoom: ;
+  --tw-scroll-snap-strict: proximity;
+  --tw-gradient-from-position: ;
+  --tw-gradient-via-position: ;
+  --tw-gradient-to-position: ;
+  --tw-ring-inset: ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur: ;
+  --tw-brightness: ;
+  --tw-contrast: ;
+  --tw-grayscale: ;
+  --tw-hue-rotate: ;
+  --tw-invert: ;
+  --tw-saturate: ;
+  --tw-sepia: ;
+  --tw-drop-shadow: ;
+  --tw-backdrop-blur: ;
+  --tw-backdrop-brightness: ;
+  --tw-backdrop-contrast: ;
+  --tw-backdrop-grayscale: ;
+  --tw-backdrop-hue-rotate: ;
+  --tw-backdrop-invert: ;
+  --tw-backdrop-opacity: ;
+  --tw-backdrop-saturate: ;
+  --tw-backdrop-sepia: ;
+}
+
+/* ── shadcn/ui CSS variables (cores reais; a config usa var(--token)) ── */
+/* Tema claro por omissão — usado pelos overlays/modais (montados no <body>,
+   fora do .admin-cms). O .admin-cms abaixo sobrepõe para o tema escuro. */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --primary: 222.2 47.4% 11.2%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 222.2 84% 4.9%;
-  --radius: 0.5rem;
-  --chart-1: 12 76% 61%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
+  --background: #ffffff;
+  --foreground: #0a1f3c;
+  --card: #ffffff;
+  --card-foreground: #0a1f3c;
+  --popover: #ffffff;
+  --popover-foreground: #0a1f3c;
+  --primary: #18509a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0a1f3c;
+  --muted: #757779;
+  --muted-foreground: #5a6b7d;
+  --accent: #f1f5f9;
+  --accent-foreground: #0a1f3c;
+  --destructive: #e23b4e;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8ef;
+  --input: #e2e8ef;
+  --ring: #18509a;
+  --radius: 0.625rem;
 }
 
 /* ── Override shadcn colours to match the brand ── */

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CATEGORIES } from "@/lib/domain/products/types";
 import { useCreateProduct } from "@/lib/domain/admin/hooks";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,8 +34,10 @@ export function AdminProductCreate({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Novo Produto</DialogTitle>
-          <DialogDescription>Criar um produto manualmente na loja.</DialogDescription>
+          <DialogTitle>Novo produto</DialogTitle>
+          <DialogDescription>
+            O produto é criado no Vendus e fica logo disponível na loja. Adiciona fotos e detalhes depois, ao editar.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-4">
@@ -48,17 +50,17 @@ export function AdminProductCreate({ open, onOpenChange }: Props) {
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome do produto" />
           </div>
           <div className="space-y-2">
-            <Label>Preço (KZ)</Label>
-            <Input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
+            <Label>Preço (Kz)</Label>
+            <Input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0" />
           </div>
           <div className="space-y-2">
             <Label>Stock inicial</Label>
             <Input type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} />
           </div>
           <div className="space-y-2 col-span-2">
-            <Label>Categoria</Label>
+            <Label>Categoria (loja)</Label>
             <select
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
               value={cat}
               onChange={(e) => setCat(e.target.value)}
             >
@@ -69,11 +71,14 @@ export function AdminProductCreate({ open, onOpenChange }: Props) {
 
         {create.isError && <p className="text-sm text-destructive">{(create.error as Error)?.message || "Erro ao criar"}</p>}
 
-        <div className="flex gap-3 mt-2">
-          <Button onClick={handleCreate} disabled={create.isPending}>
-            {create.isPending ? "A criar…" : "Criar Produto"}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={create.isPending}>
+            Cancelar
           </Button>
-        </div>
+          <Button onClick={handleCreate} disabled={create.isPending || !ref.trim() || !name.trim()}>
+            {create.isPending ? "A criar…" : "Criar produto"}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

@@ -5,7 +5,7 @@ import { CATEGORIES } from "@/lib/domain/products/types";
 import { kz } from "@/lib/money";
 import { useUpdateProduct, useDeactivateProduct, useUploadImage, useRemoveImage } from "@/lib/domain/admin/hooks";
 import type { AdminProduct } from "@/lib/domain/admin/types";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -115,6 +115,7 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
           {product.vendusCategory && <Badge variant="outline" className="self-start">{product.vendusCategory}</Badge>}
         </DialogHeader>
 
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Montra (loja online)</p>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Categoria (loja)</Label>
@@ -175,23 +176,33 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
               placeholder="Preto, Branco"
             />
           </div>
-          <div className="space-y-2">
-            <Label>Nome (Vendus)</Label>
-            <Input value={vendusName} onChange={(e) => setVendusName(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label>Preço (Vendus · KZ)</Label>
-            <Input type="number" min="0" step="0.01" value={vendusPrice} onChange={(e) => setVendusPrice(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label>Stock (Vendus)</Label>
-            <Input type="number" min="0" value={vendusStock} onChange={(e) => setVendusStock(e.target.value)} />
-          </div>
         </div>
 
         <div className="space-y-2">
           <Label>Descrição</Label>
           <Textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        </div>
+
+        <Separator />
+
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Dados Vendus (comercial) <span className="font-normal normal-case">· editar aqui escreve no Vendus</span>
+          </p>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input value={vendusName} onChange={(e) => setVendusName(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Preço (Kz)</Label>
+              <Input type="number" min="0" step="0.01" value={vendusPrice} onChange={(e) => setVendusPrice(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Stock</Label>
+              <Input type="number" min="0" value={vendusStock} onChange={(e) => setVendusStock(e.target.value)} />
+            </div>
+          </div>
         </div>
 
         <Separator />
@@ -232,16 +243,26 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
           <Input type="file" accept="image/*" className="mt-2" onChange={handleUpload} />
         </div>
 
-        <div className="flex items-center gap-3 mt-2">
-          <Button onClick={handleSave} disabled={update.isPending}>
-            {update.isPending ? "A guardar…" : "Guardar"}
-          </Button>
-          <Button variant="outline" onClick={handleDeactivate} disabled={deactivate.isPending}>
+        {(successMsg || errorMsg) && (
+          <p className={`text-sm ${errorMsg ? "text-destructive" : "text-muted-foreground"}`}>
+            {errorMsg ? `Erro: ${(errorMsg as Error).message || "Erro"}` : successMsg}
+          </p>
+        )}
+
+        <DialogFooter className="border-t border-border pt-4">
+          <Button
+            variant="outline"
+            onClick={handleDeactivate}
+            disabled={deactivate.isPending}
+            className="mr-auto text-destructive hover:text-destructive"
+          >
             {deactivate.isPending ? "A desativar…" : "Desativar produto"}
           </Button>
-          {successMsg && <span className="text-sm text-muted-foreground">{successMsg}</span>}
-          {errorMsg && <span className="text-sm text-destructive">Erro: {(errorMsg as Error).message || "Erro"}</span>}
-        </div>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Fechar</Button>
+          <Button onClick={handleSave} disabled={update.isPending}>
+            {update.isPending ? "A guardar…" : "Guardar alterações"}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
