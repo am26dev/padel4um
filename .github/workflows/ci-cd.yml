@@ -18,12 +18,12 @@ name: CI / CD
 # ---------------------------------------------------------------------------
 on:
   push:
-    branches: [main]          # em qualquer push directo para main
+    branches: [main] # em qualquer push directo para main
     paths:
-      - "web/**"              # mas APENAS se algum ficheiro dentro de web/ mudou
+      - "web/**" # mas APENAS se algum ficheiro dentro de web/ mudou
       - ".github/workflows/**" # ou se a própria pipeline mudou
   pull_request:
-    branches: [main]          # em qualquer PR que queira entrar em main
+    branches: [main] # em qualquer PR que queira entrar em main
     paths:
       - "web/**"
 
@@ -34,7 +34,7 @@ on:
 jobs:
   ci:
     name: "🔍 Verificação & Build"
-    runs-on: ubuntu-latest    # máquina virtual do GitHub (Linux, gratuita)
+    runs-on: ubuntu-latest # máquina virtual do GitHub (Linux, gratuita)
 
     # Todos os comandos 'run' abaixo correm dentro da pasta web/
     defaults:
@@ -48,10 +48,10 @@ jobs:
 
       # 2. Instala o Node.js 20 LTS e activa a cache do npm
       #    Sem cache: npm ci demora ~60s. Com cache: ~5s nas próximas vezes.
-      - name: "⚙️  Configurar Node.js 20"
+      - name: "⚙️  Configurar Node.js 24"
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: web/package-lock.json
 
@@ -83,17 +83,17 @@ jobs:
         run: npm run build
         env:
           # Variáveis públicas (incluídas no bundle do browser)
-          NEXT_PUBLIC_SUPABASE_URL:      ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           # Variáveis privadas (só no servidor — nunca expostas ao browser)
-          SUPABASE_URL:                  ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY:             ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY:     ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          VENDUS_API_KEY:                ${{ secrets.VENDUS_API_KEY }}
-          VENDUS_BASE:                   https://www.vendus.pt/ws/v1.1
-          VENDUS_ALLOW_ORIGIN:           https://www.padel4um.ao
-          ADMIN_PASSWORD:                ${{ secrets.ADMIN_PASSWORD }}
-          ADMIN_SESSION_SECRET:          ${{ secrets.ADMIN_SESSION_SECRET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VENDUS_API_KEY: ${{ secrets.VENDUS_API_KEY }}
+          VENDUS_BASE: https://www.vendus.pt/ws/v1.1
+          VENDUS_ALLOW_ORIGIN: https://www.padel4um.ao
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET }}
 
   # ---------------------------------------------------------------------------
   # JOB 2 — CD (Deploy Contínuo)
@@ -104,7 +104,7 @@ jobs:
   # ---------------------------------------------------------------------------
   deploy:
     name: "🚀 Deploy → Produção"
-    needs: ci                 # só começa se CI passar
+    needs: ci # só começa se CI passar
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
