@@ -3375,3 +3375,17 @@ ul {
   --input: rgba(255, 255, 255, 0.08);
   --ring: #1b50a0;
 }
+
+/* ── Modais (shadcn Dialog) cabem em ecrãs pequenos ── */
+@media (max-width: 640px) {
+  [role="dialog"] {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  [role="dialog"] .grid-cols-2,
+  [role="dialog"] .grid-cols-3 {
+    grid-template-columns: 1fr;
+  }
+}

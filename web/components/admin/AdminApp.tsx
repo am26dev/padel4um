@@ -24,6 +24,7 @@ export default function AdminApp() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [bootstrap, setBootstrap] = useState(false);
   const [section, setSection] = useState<Section>("produtos");
+  const [navOpen, setNavOpen] = useState(false);
 
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
@@ -81,14 +82,14 @@ export default function AdminApp() {
 
   return (
     <div className="admin-cms active">
-      <aside className="admin-cms-side">
+      <aside className={`admin-cms-side ${navOpen ? "open" : ""}`}>
         <div style={{ marginBottom: 18 }}>
           <img className="brand-logo" src="/assets/img/brand/logo-branco.svg" alt="Padel4um" />
         </div>
         <nav className="admin-cms-nav" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {navItems.filter((n) => !n.adminOnly || isAdminRole).map((n) => (
             <button key={n.key} className={section === n.key ? "active" : ""}
-              onClick={() => { setSection(n.key); if (n.key === "produtos") resetFilters(); }}>
+              onClick={() => { setSection(n.key); setNavOpen(false); if (n.key === "produtos") resetFilters(); }}>
               {n.label}
             </button>
           ))}
@@ -102,8 +103,16 @@ export default function AdminApp() {
           </button>
         </div>
       </aside>
+      {navOpen && <div className="admin-cms-backdrop" onClick={() => setNavOpen(false)} />}
 
       <main className="admin-cms-main">
+        <div className="admin-cms-mobilebar">
+          <button className="admin-cms-menu-toggle" onClick={() => setNavOpen(true)} aria-label="Abrir menu">
+            <span /><span /><span />
+          </button>
+          <span className="admin-cms-mobilebar__title">Padel4um · Admin</span>
+        </div>
+
         {section === "resumo" && <AdminResumo totalProdutos={total} />}
 
         {section === "produtos" && (

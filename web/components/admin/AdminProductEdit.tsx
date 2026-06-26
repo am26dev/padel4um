@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CATEGORIES } from "@/lib/domain/products/types";
 import { kz } from "@/lib/money";
+import { compressImage } from "@/lib/image-compress";
 import { useUpdateProduct, useDeactivateProduct, useUploadImage, useRemoveImage } from "@/lib/domain/admin/hooks";
 import type { AdminProduct } from "@/lib/domain/admin/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -90,10 +91,11 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
-    upload.mutate({ reference: product.reference, file: f }, {
+    e.target.value = "";
+    const file = await compressImage(f); // redimensiona + WebP antes de enviar
+    upload.mutate({ reference: product.reference, file }, {
       onSuccess: (d) => { if (d.url) setImages((prev) => [...prev, d.url!]); },
     });
-    e.target.value = "";
   }
 
   async function handleRemoveImage(url: string, idx: number) {
