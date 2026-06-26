@@ -3,10 +3,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
     restart: unless-stopped
     environment:
       VENDUS_API_KEY: ${VENDUS_API_KEY:-}
-      VENDUS_BASE: ${VENDUS_BASE:-https://www.vendus.co.ao/ws/v1.1}
+      VENDUS_BASE: ${VENDUS_BASE:-https://www.vendus.pt/ws/v1.1}
       VENDUS_REGISTER_ID: ${VENDUS_REGISTER_ID:-}
       VENDUS_STORE_ID: ${VENDUS_STORE_ID:-}
       VENDUS_DOCUMENT_TYPE: ${VENDUS_DOCUMENT_TYPE:-FR}

@@ -1,0 +1,97 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 20
+
+jobs:
+  ci:
+    name: CI - typecheck + lint + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - run: npx tsc --noEmit
+
+      - run: npm run lint
+
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
+  deploy:
+    name: CD - deploy to VPS
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate .env on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 72.60.131.174
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 30s
+          script: |
+            cat > /opt/padel4um/.env << 'ENVEOF'
+            VENDUS_API_KEY=${{ secrets.VENDUS_API_KEY }}
+            VENDUS_BASE=${{ secrets.VENDUS_BASE }}
+            VENDUS_REGISTER_ID=${{ secrets.VENDUS_REGISTER_ID }}
+            VENDUS_STORE_ID=${{ secrets.VENDUS_STORE_ID }}
+            VENDUS_DOCUMENT_TYPE=${{ secrets.VENDUS_DOCUMENT_TYPE }}
+            VENDUS_ALLOW_ORIGIN=${{ secrets.VENDUS_ALLOW_ORIGIN }}
+            SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+            SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+            ADMIN_SESSION_SECRET=${{ secrets.ADMIN_SESSION_SECRET }}
+            ENVEOF
+
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 72.60.131.174
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 5m
+          script: |
+            set -e
+            cd /opt/padel4um
+            git pull origin main
+            docker compose up -d --build
+            echo "Waiting for healthcheck..."
+            i=1
+            while [ $i -le 12 ]; do
+              sleep 5
+              status=$(docker inspect --format='{{.State.Health.Status}}' padel4um-web-1 2>/dev/null || echo "starting")
+              echo "  health: $status"
+              if [ "$status" = "healthy" ]; then
+                echo "OK!"
+                exit 0
+              fi
+              i=$((i + 1))
+            done
+            echo "WARNING: healthcheck did not become healthy within timeout"
+            docker logs padel4um-web-1 --tail 20
