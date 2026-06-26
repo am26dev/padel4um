@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function AdminLogin({ onLogin }: { onLogin: () => void }) {
   const [email, setEmail] = useState("");
@@ -36,27 +39,27 @@ export function AdminLogin({ onLogin }: { onLogin: () => void }) {
     <div className="admin-login-wrap">
       <form className="admin-login-card" onSubmit={handleSubmit}>
         <h2 style={{ marginBottom: 6 }}>Painel Padel4um</h2>
-        <p style={{ color: "var(--muted)", marginBottom: 20, fontSize: ".9rem" }}>
+        <p className="text-sm text-muted-foreground mb-5">
           {isBootstrap ? "Acesso temporário (password partilhada)" : "Área reservada · introduz as tuas credenciais."}
         </p>
         {!isBootstrap && (
-          <div className="field" style={{ marginBottom: 14 }}>
-            <label>Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          <div className="space-y-2 mb-3">
+            <Label>Email</Label>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
           </div>
         )}
-        <div className="field" style={{ marginBottom: 14 }}>
-          <label>Password</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus={isBootstrap} />
+        <div className="space-y-2 mb-3">
+          <Label>Password</Label>
+          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus={isBootstrap} />
         </div>
-        {err && <p style={{ color: "var(--red-500)", fontSize: ".85rem", marginBottom: 12 }}>{err}</p>}
-        <button className="btn btn--accent btn--block" type="submit" disabled={loading}>
+        {err && <p className="text-sm text-destructive mb-3">{err}</p>}
+        <Button className="w-full" type="submit" disabled={loading}>
           {loading ? "A entrar…" : "Entrar"}
-        </button>
-        <button type="button" className="tbtn" style={{ marginTop: 12, width: "100%", fontSize: ".82rem" }}
+        </Button>
+        <Button type="button" variant="link" className="w-full mt-3 text-sm"
           onClick={() => { setIsBootstrap(!isBootstrap); setErr(""); }}>
           {isBootstrap ? "Usar email + password" : "Acesso por password partilhada"}
-        </button>
+        </Button>
       </form>
     </div>
   );

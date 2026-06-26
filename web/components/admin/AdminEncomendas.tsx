@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useOrders, useConfirmOrder, useCancelOrder, useMarkOrderPaid } from "@/lib/domain/admin/hooks";
 import { kz } from "@/lib/money";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 const STATUS_LABELS: Record<string, string> = {
   pending:    "Aguarda pagamento",
@@ -14,14 +18,12 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled:  "Cancelado",
 };
 
-const STATUS_CLS: Record<string, string> = {
-  pending:    "pend",
-  paid:       "paid",
-  processing: "paid",
-  invoiced:   "ok",
-  shipped:    "ok",
-  delivered:  "ok",
-  cancelled:  "canc",
+const STATUS_VARIANT: Record<string, "secondary" | "default" | "destructive" | "outline"> = {
+  pending:    "secondary",
+  paid:       "default",
+  processing: "default",
+  invoiced:   "default",
+  cancelled:  "destructive",
 };
 
 const METHOD_LABELS: Record<string, string> = {
@@ -52,141 +54,122 @@ export function AdminEncomendas() {
         <div className="kpi"><b>{orders.filter((o) => o.status === "invoiced").length}</b><span>Faturadas</span></div>
       </div>
 
-      {/* Fluxo resumido para o vendedor */}
-      <div className="panel" style={{ background: "var(--slate-50)", border: "1px solid var(--line)", padding: "14px 18px", marginBottom: 0 }}>
-        <p style={{ fontSize: ".85rem", color: "var(--slate-600)", lineHeight: 1.6 }}>
+      <Card className="mb-2">
+        <CardContent className="py-3 text-sm text-muted-foreground">
           <b>Fluxo de encomendas:</b> Cliente faz pedido → <b>Aguarda pagamento</b> → Vendedor confirma pagamento recebido (<b>→ Pago</b>) → Vendedor emite fatura Vendus (<b>→ Faturado</b>)
-        </p>
-      </div>
+        </CardContent>
+      </Card>
 
-      <div className="panel">
-        <div style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{ padding: "9px 12px", border: "1px solid var(--line)", borderRadius: 8, fontSize: ".88rem" }}
-          >
-            <option value="">Todos os estados</option>
-            <option value="pending">Aguarda pagamento</option>
-            <option value="paid">Pago</option>
-            <option value="invoiced">Faturadas</option>
-            <option value="cancelled">Canceladas</option>
-          </select>
-        </div>
+      <Card>
+        <CardContent className="pt-4">
+          <div className="flex gap-3 mb-4">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+            >
+              <option value="">Todos os estados</option>
+              <option value="pending">Aguarda pagamento</option>
+              <option value="paid">Pago</option>
+              <option value="invoiced">Faturadas</option>
+              <option value="cancelled">Canceladas</option>
+            </select>
+          </div>
 
-        {isLoading ? (
-          <p style={{ color: "var(--muted)" }}>A carregar encomendas…</p>
-        ) : orders.length === 0 ? (
-          <p style={{ color: "var(--muted)" }}>Nenhuma encomenda encontrada.</p>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table className="cms-table">
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Ref.</th>
-                  <th>Cliente</th>
-                  <th>Método</th>
-                  <th>Total</th>
-                  <th>Estado</th>
-                  <th>Fatura</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">A carregar encomendas…</p>
+          ) : orders.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma encomenda encontrada.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Data</TableHead>
+                  <TableHead>Ref.</TableHead>
+                  <TableHead>Cliente</TableHead>
+                  <TableHead>Método</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead>Fatura</TableHead>
+                  <TableHead>Ações</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {orders.map((o) => (
-                  <tr key={o.id}>
-                    <td style={{ whiteSpace: "nowrap" }}>
+                  <TableRow key={o.id}>
+                    <TableCell className="whitespace-nowrap">
                       {new Date(o.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
-                    </td>
-                    <td style={{ fontWeight: 700 }}>{o.ref}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell className="font-bold">{o.ref}</TableCell>
+                    <TableCell>
                       <div>{o.client?.name || "—"}</div>
-                      {o.client?.phone && <div style={{ fontSize: ".8rem", color: "var(--muted)" }}>{o.client.phone}</div>}
-                      {o.client?.email && <div style={{ fontSize: ".78rem", color: "var(--muted)" }}>{o.client.email}</div>}
-                    </td>
-                    <td style={{ fontSize: ".85rem" }}>
+                      {o.client?.phone && <div className="text-xs text-muted-foreground">{o.client.phone}</div>}
+                      {o.client?.email && <div className="text-xs text-muted-foreground">{o.client.email}</div>}
+                    </TableCell>
+                    <TableCell className="text-sm">
                       {o.payment_method ? (METHOD_LABELS[o.payment_method] ?? o.payment_method) : "—"}
-                    </td>
-                    <td style={{ fontWeight: 600 }}>
+                    </TableCell>
+                    <TableCell className="font-semibold">
                       {o.total != null ? kz(o.total) : "—"}
-                    </td>
-                    <td>
-                      <span className={`badge-st ${STATUS_CLS[o.status] ?? "pend"}`}>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={STATUS_VARIANT[o.status] ?? "secondary"}>
                         {STATUS_LABELS[o.status] ?? o.status}
-                      </span>
-                    </td>
-                    <td>
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
                       {o.vendus_pdf ? (
-                        <a className="tbtn" href={o.vendus_pdf} target="_blank" rel="noreferrer">
-                          {o.vendus_number || "PDF"}
+                        <a href={o.vendus_pdf} target="_blank" rel="noreferrer">
+                          <Button variant="ghost" size="sm">{o.vendus_number || "PDF"}</Button>
                         </a>
                       ) : "—"}
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", gap: 6, flexWrap: "nowrap" }}>
-                        {/* Passo 1 — confirmar pagamento (só para pending) */}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
                         {o.status === "pending" && (
-                          <button
-                            className="tbtn tbtn--green"
-                            onClick={() => markPaid.mutate(o.id)}
-                            disabled={markPaid.isPending}
-                            title="Marcar pagamento como recebido"
-                          >
+                          <Button variant="default" size="sm" onClick={() => markPaid.mutate(o.id)} disabled={markPaid.isPending}>
                             ✓ Pago
-                          </button>
+                          </Button>
                         )}
-
-                        {/* Passo 2 — emitir fatura Vendus (só para paid) */}
                         {o.status === "paid" && (
-                          <button
-                            className="tbtn tbtn--blue"
-                            onClick={() => confirm.mutate(o.id)}
-                            disabled={confirm.isPending}
-                            title="Emitir fatura no Vendus"
-                          >
+                          <Button variant="default" size="sm" onClick={() => confirm.mutate(o.id)} disabled={confirm.isPending}>
                             Emitir fatura
-                          </button>
+                          </Button>
                         )}
-
-                        {/* Cancelar (pending ou paid) */}
                         {["pending", "paid"].includes(o.status) && (
-                          <button
-                            className="tbtn"
-                            onClick={() => cancel.mutate(o.id)}
-                            disabled={cancel.isPending}
-                            style={{ color: "var(--red-500)" }}
-                            title="Cancelar encomenda"
-                          >
+                          <Button variant="destructive" size="sm" onClick={() => cancel.mutate(o.id)} disabled={cancel.isPending}>
                             Cancelar
-                          </button>
+                          </Button>
                         )}
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
       {confirm.data?.ok && (
-        <div className="panel" style={{ border: "2px solid var(--lime-500)" }}>
-          <p>Fatura emitida ✓{confirm.data.vendus_number ? <> · <b>{confirm.data.vendus_number}</b></> : ""}
+        <Card className="border-lime-500">
+          <CardContent className="pt-4 text-sm">
+            Fatura emitida ✓{confirm.data.vendus_number ? <> · <b>{confirm.data.vendus_number}</b></> : ""}
             {confirm.data.vendus_pdf && <> · <a href={confirm.data.vendus_pdf} target="_blank" rel="noreferrer">PDF</a></>}
-          </p>
-        </div>
+          </CardContent>
+        </Card>
       )}
       {cancel.isSuccess && (
-        <div className="panel" style={{ border: "2px solid var(--orange-500)" }}>
-          <p>Encomenda cancelada ✓</p>
-        </div>
+        <Card className="border-orange-500">
+          <CardContent className="pt-4 text-sm">Encomenda cancelada ✓</CardContent>
+        </Card>
       )}
       {markPaid.isSuccess && (
-        <div className="panel" style={{ border: "2px solid var(--lime-500)" }}>
-          <p>Pagamento confirmado ✓ — Clica em &ldquo;Emitir fatura&rdquo; para faturar no Vendus.</p>
-        </div>
+        <Card className="border-lime-500">
+          <CardContent className="pt-4 text-sm">
+            Pagamento confirmado ✓ — Clica em &ldquo;Emitir fatura&rdquo; para faturar no Vendus.
+          </CardContent>
+        </Card>
       )}
     </>
   );

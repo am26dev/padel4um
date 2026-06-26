@@ -2,8 +2,16 @@
 
 import { useState } from "react";
 import { useLessons, useCreateLesson, useUpdateLesson, useDeleteLesson } from "@/lib/domain/admin/lessons/hooks";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const ESTADO_LABEL: Record<string, string> = { pending: "Pendente", confirmed: "Confirmada", done: "Realizada", cancelled: "Cancelada" };
+const ESTADO_VARIANT: Record<string, "secondary" | "default" | "destructive" | "outline"> = { pending: "secondary", confirmed: "default", done: "default", cancelled: "destructive" };
 
 export function AdminAulas() {
   const [estadoFilter, setEstadoFilter] = useState("");
@@ -35,81 +43,84 @@ export function AdminAulas() {
     <>
       <div className="admin-cms-topbar">
         <h1>Aulas</h1>
-        <button className="btn btn--accent" onClick={() => setShowCreate(true)}>+ Nova Aula</button>
+        <Button onClick={() => setShowCreate(true)}>+ Nova Aula</Button>
       </div>
 
-      {showCreate && (
-        <div className="panel" style={{ border: "2px solid var(--accent)", marginBottom: 20 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-            <h2>Nova Aula</h2>
-            <button className="tbtn" onClick={() => { setShowCreate(false); resetForm(); }}>Fechar</button>
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova Aula</DialogTitle>
+            <DialogDescription>Registar uma nova aula no clube.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2"><Label>Aluno *</Label><Input value={aluno} onChange={(e) => setAluno(e.target.value)} /></div>
+            <div className="space-y-2"><Label>Contacto</Label><Input value={contacto} onChange={(e) => setContacto(e.target.value)} /></div>
+            <div className="space-y-2"><Label>Professor</Label><Input value={professor} onChange={(e) => setProfessor(e.target.value)} /></div>
+            <div className="space-y-2"><Label>Data *</Label><Input type="date" value={data} onChange={(e) => setData(e.target.value)} /></div>
+            <div className="space-y-2"><Label>Hora *</Label><Input type="time" value={hora} onChange={(e) => setHora(e.target.value)} /></div>
+            <div className="space-y-2"><Label>Notas</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
           </div>
-          <div className="adm-grid">
-            <div className="field"><label>Aluno *</label><input value={aluno} onChange={(e) => setAluno(e.target.value)} /></div>
-            <div className="field"><label>Contacto</label><input value={contacto} onChange={(e) => setContacto(e.target.value)} /></div>
-            <div className="field"><label>Professor</label><input value={professor} onChange={(e) => setProfessor(e.target.value)} /></div>
-            <div className="field"><label>Data *</label><input type="date" value={data} onChange={(e) => setData(e.target.value)} /></div>
-            <div className="field"><label>Hora *</label><input type="time" value={hora} onChange={(e) => setHora(e.target.value)} /></div>
-            <div className="field"><label>Notas</label><input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <button className="btn btn--accent" onClick={handleCreate} disabled={create.isPending}>
-              {create.isPending ? "A criar…" : "Criar Aula"}
-            </button>
-          </div>
-        </div>
-      )}
+          <Button onClick={handleCreate} disabled={create.isPending} className="mt-2">
+            {create.isPending ? "A criar…" : "Criar Aula"}
+          </Button>
+        </DialogContent>
+      </Dialog>
 
-      <div className="panel">
-        <div style={{ marginBottom: 16 }}>
-          <select value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)}
-            style={{ padding: "9px 12px", border: "1px solid var(--line)", borderRadius: 8, fontSize: ".88rem" }}>
-            <option value="">Todos os estados</option>
-            <option value="pending">Pendentes</option>
-            <option value="confirmed">Confirmadas</option>
-            <option value="done">Realizadas</option>
-            <option value="cancelled">Canceladas</option>
-          </select>
-        </div>
+      <Card>
+        <CardContent className="pt-4">
+          <div className="mb-4">
+            <select
+              value={estadoFilter}
+              onChange={(e) => setEstadoFilter(e.target.value)}
+              className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+            >
+              <option value="">Todos os estados</option>
+              <option value="pending">Pendentes</option>
+              <option value="confirmed">Confirmadas</option>
+              <option value="done">Realizadas</option>
+              <option value="cancelled">Canceladas</option>
+            </select>
+          </div>
 
-        {isLoading ? (
-          <p>A carregar…</p>
-        ) : lessons.length === 0 ? (
-          <p style={{ color: "var(--muted)" }}>Nenhuma aula.</p>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table className="cms-table">
-              <thead><tr><th>Data</th><th>Hora</th><th>Aluno</th><th>Professor</th><th>Contacto</th><th>Estado</th><th></th></tr></thead>
-              <tbody>
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">A carregar…</p>
+          ) : lessons.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma aula.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead>Data</TableHead><TableHead>Hora</TableHead><TableHead>Aluno</TableHead><TableHead>Professor</TableHead><TableHead>Contacto</TableHead><TableHead>Estado</TableHead><TableHead></TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
                 {lessons.map((l) => (
-                  <tr key={l.id}>
-                    <td>{l.data}</td>
-                    <td>{l.hora}</td>
-                    <td>{l.aluno}</td>
-                    <td>{l.professor}</td>
-                    <td style={{ fontSize: ".85rem", color: "var(--muted)" }}>{l.contacto}</td>
-                    <td><span className={`badge-st ${l.estado === "done" || l.estado === "confirmed" ? "ok" : l.estado === "cancelled" ? "canc" : "pend"}`}>{ESTADO_LABEL[l.estado] || l.estado}</span></td>
-                    <td>
-                      <div style={{ display: "flex", gap: 6 }}>
+                  <TableRow key={l.id}>
+                    <TableCell>{l.data}</TableCell>
+                    <TableCell>{l.hora}</TableCell>
+                    <TableCell>{l.aluno}</TableCell>
+                    <TableCell>{l.professor}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{l.contacto}</TableCell>
+                    <TableCell><Badge variant={ESTADO_VARIANT[l.estado] ?? "secondary"}>{ESTADO_LABEL[l.estado] || l.estado}</Badge></TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
                         {l.estado === "pending" && (
-                          <button className="tbtn" onClick={() => update.mutate({ id: l.id, input: { estado: "confirmed" } })}>Confirmar</button>
+                          <Button size="sm" onClick={() => update.mutate({ id: l.id, input: { estado: "confirmed" } })}>Confirmar</Button>
                         )}
                         {l.estado === "confirmed" && (
-                          <button className="tbtn" onClick={() => update.mutate({ id: l.id, input: { estado: "done" } })}>Realizada</button>
+                          <Button size="sm" onClick={() => update.mutate({ id: l.id, input: { estado: "done" } })}>Realizada</Button>
                         )}
                         {l.estado !== "cancelled" && l.estado !== "done" && (
-                          <button className="tbtn" style={{ color: "var(--red-500)" }} onClick={() => update.mutate({ id: l.id, input: { estado: "cancelled" } })}>Cancelar</button>
+                          <Button size="sm" variant="destructive" onClick={() => update.mutate({ id: l.id, input: { estado: "cancelled" } })}>Cancelar</Button>
                         )}
-                        <button className="tbtn" onClick={() => { if (confirm("Eliminar?")) remove.mutate(l.id); }} style={{ color: "var(--red-500)" }}>×</button>
+                        <Button size="sm" variant="destructive" onClick={() => { if (confirm("Eliminar?")) remove.mutate(l.id); }}>×</Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }

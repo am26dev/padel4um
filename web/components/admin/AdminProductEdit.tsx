@@ -5,6 +5,14 @@ import { CATEGORIES } from "@/lib/domain/products/types";
 import { kz } from "@/lib/money";
 import { useUpdateProduct, useDeactivateProduct, useUploadImage, useRemoveImage } from "@/lib/domain/admin/hooks";
 import type { AdminProduct } from "@/lib/domain/admin/types";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 
 type Form = {
   display_name: string;
@@ -37,10 +45,11 @@ function formFrom(p: AdminProduct): Form {
 
 type Props = {
   product: AdminProduct;
-  onClose: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 };
 
-export function AdminProductEdit({ product, onClose }: Props) {
+export function AdminProductEdit({ product, open, onOpenChange }: Props) {
   const [form, setForm] = useState<Form>(() => formFrom(product));
   const [vendusName, setVendusName] = useState(product.name);
   const [vendusPrice, setVendusPrice] = useState(String(product.price ?? 0));
@@ -75,7 +84,7 @@ export function AdminProductEdit({ product, onClose }: Props) {
 
   async function handleDeactivate() {
     if (!confirm(`Desativar ${product.reference}?`)) return;
-    deactivate.mutate(product.reference, { onSuccess: onClose });
+    deactivate.mutate(product.reference, { onSuccess: () => onOpenChange(false) });
   }
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -87,115 +96,153 @@ export function AdminProductEdit({ product, onClose }: Props) {
     e.target.value = "";
   }
 
-  async function handleRemoveImage(url: string) {
+  async function handleRemoveImage(url: string, idx: number) {
     removeImg.mutate(url);
-    setImages((prev) => prev.filter((u) => u !== url));
+    setImages((prev) => prev.filter((_, i) => i !== idx));
   }
 
   const errorMsg = update.error || deactivate.error || upload.error || removeImg.error;
   const successMsg = update.isSuccess ? "Guardado ✓" : deactivate.isSuccess ? "Desativado ✓" : "";
 
   return (
-    <div className="panel">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-        <h2>Editar montra · {product.name}</h2>
-        <button className="tbtn" onClick={onClose}>Fechar</button>
-      </div>
-      <p style={{ color: "var(--muted)", fontSize: ".85rem", marginBottom: 16 }}>
-        Ref. {product.reference} · Preço {kz(product.price)} · Stock {product.stock}
-        {product.vendusCategory ? <> · <strong>Tipo:</strong> {product.vendusCategory}</> : null}
-      </p>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Editar montra · {product.name}</DialogTitle>
+          <DialogDescription>
+            Ref. {product.reference} · Preço {kz(product.price)} · Stock {product.stock}
+            {product.vendusCategory && <> · <Badge variant="outline">{product.vendusCategory}</Badge></>}
+          </DialogDescription>
+        </DialogHeader>
 
-      <div className="adm-grid">
-        <div className="field">
-          <label>Categoria (loja)</label>
-          <select value={form.web_category} onChange={(e) => setForm({ ...form, web_category: e.target.value })}>
-            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-          </select>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Categoria (loja)</Label>
+            <select
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+              value={form.web_category}
+              onChange={(e) => setForm({ ...form, web_category: e.target.value })}
+            >
+              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label>Género</Label>
+            <select
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+              value={form.gender}
+              onChange={(e) => setForm({ ...form, gender: e.target.value })}
+            >
+              <option value="unisex">Unisex</option>
+              <option value="homem">Homem</option>
+              <option value="mulher">Mulher</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label>Badge</Label>
+            <select
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+              value={form.badge}
+              onChange={(e) => setForm({ ...form, badge: e.target.value })}
+            >
+              <option value="">— nenhum —</option>
+              <option value="sale">Promoção</option>
+              <option value="new">Novo</option>
+              <option value="top">Top</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label>Nome alternativo (opcional)</Label>
+            <Input
+              value={form.display_name}
+              onChange={(e) => setForm({ ...form, display_name: e.target.value })}
+              placeholder={product.name}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Tamanhos (vírgulas)</Label>
+            <Input
+              value={form.sizes}
+              onChange={(e) => setForm({ ...form, sizes: e.target.value })}
+              placeholder="S, M, L, XL"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Cores (vírgulas)</Label>
+            <Input
+              value={form.colors}
+              onChange={(e) => setForm({ ...form, colors: e.target.value })}
+              placeholder="Preto, Branco"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Nome (Vendus)</Label>
+            <Input value={vendusName} onChange={(e) => setVendusName(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Preço (Vendus · KZ)</Label>
+            <Input type="number" min="0" step="0.01" value={vendusPrice} onChange={(e) => setVendusPrice(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Stock (Vendus)</Label>
+            <Input type="number" min="0" value={vendusStock} onChange={(e) => setVendusStock(e.target.value)} />
+          </div>
         </div>
-        <div className="field">
-          <label>Género</label>
-          <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
-            <option value="unisex">Unisex</option>
-            <option value="homem">Homem</option>
-            <option value="mulher">Mulher</option>
-          </select>
-        </div>
-        <div className="field">
-          <label>Badge</label>
-          <select value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })}>
-            <option value="">— nenhum —</option>
-            <option value="sale">Promoção</option>
-            <option value="new">Novo</option>
-            <option value="top">Top</option>
-          </select>
-        </div>
-        <div className="field">
-          <label>Nome alternativo (opcional)</label>
-          <input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} placeholder={product.name} />
-        </div>
-        <div className="field">
-          <label>Tamanhos (vírgulas)</label>
-          <input value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} placeholder="S, M, L, XL" />
-        </div>
-        <div className="field">
-          <label>Cores (vírgulas)</label>
-          <input value={form.colors} onChange={(e) => setForm({ ...form, colors: e.target.value })} placeholder="Preto, Branco" />
-        </div>
-        <div className="field">
-          <label>Nome (Vendus)</label>
-          <input value={vendusName} onChange={(e) => setVendusName(e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Preço (Vendus · KZ)</label>
-          <input type="number" min="0" step="0.01" value={vendusPrice} onChange={(e) => setVendusPrice(e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Stock (Vendus)</label>
-          <input type="number" min="0" value={vendusStock} onChange={(e) => setVendusStock(e.target.value)} />
-        </div>
-      </div>
 
-      <div className="field" style={{ marginTop: 16 }}>
-        <label>Descrição</label>
-        <textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-      </div>
-
-      <div style={{ display: "flex", gap: 22, flexWrap: "wrap", margin: "8px 0 4px" }}>
-        <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input type="checkbox" checked={form.visible} onChange={(e) => setForm({ ...form, visible: e.target.checked })} /> Visível na loja
-        </label>
-        <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Destaque
-        </label>
-        <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input type="checkbox" checked={form.is_new} onChange={(e) => setForm({ ...form, is_new: e.target.checked })} /> Novidade
-        </label>
-      </div>
-
-      <div className="field" style={{ marginTop: 14 }}>
-        <label>Fotos</label>
-        <div className="adm-thumbs">
-          {images.map((u) => (
-            <div className="adm-thumb" key={u}>
-              <img src={u} alt="" />
-              <button type="button" onClick={() => handleRemoveImage(u)}>×</button>
-            </div>
-          ))}
+        <div className="space-y-2">
+          <Label>Descrição</Label>
+          <Textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </div>
-        <input type="file" accept="image/*" style={{ marginTop: 10 }} onChange={handleUpload} />
-      </div>
 
-      <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 18 }}>
-        <button className="btn btn--accent" onClick={handleSave} disabled={update.isPending}>
-          {update.isPending ? "A guardar…" : "Guardar"}
-        </button>
-        <button className="btn btn--outline" onClick={handleDeactivate} disabled={deactivate.isPending}>
-          {deactivate.isPending ? "A desativar…" : "Desativar produto"}
-        </button>
-        {successMsg && <span style={{ fontSize: ".88rem", color: "var(--muted)" }}>{successMsg}</span>}
-        {errorMsg && <span style={{ fontSize: ".88rem", color: "var(--red-500)" }}>Erro: {(errorMsg as Error).message || "Erro"}</span>}
-      </div>
-    </div>
+        <Separator />
+
+        <div className="flex flex-wrap gap-6">
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={form.visible} onCheckedChange={(v: boolean) => setForm({ ...form, visible: v })} />
+            Visível na loja
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={form.featured} onCheckedChange={(v: boolean) => setForm({ ...form, featured: v })} />
+            Destaque
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={form.is_new} onCheckedChange={(v: boolean) => setForm({ ...form, is_new: v })} />
+            Novidade
+          </label>
+        </div>
+
+        <Separator />
+
+        <div className="space-y-2">
+          <Label>Fotos</Label>
+          <div className="flex flex-wrap gap-2">
+            {images.map((u, i) => (
+              <div key={u} className="relative size-16 rounded-md overflow-hidden border border-input group">
+                <img src={u} alt="" className="size-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage(u, i)}
+                  className="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+          <Input type="file" accept="image/*" className="mt-2" onChange={handleUpload} />
+        </div>
+
+        <div className="flex items-center gap-3 mt-2">
+          <Button onClick={handleSave} disabled={update.isPending}>
+            {update.isPending ? "A guardar…" : "Guardar"}
+          </Button>
+          <Button variant="outline" onClick={handleDeactivate} disabled={deactivate.isPending}>
+            {deactivate.isPending ? "A desativar…" : "Desativar produto"}
+          </Button>
+          {successMsg && <span className="text-sm text-muted-foreground">{successMsg}</span>}
+          {errorMsg && <span className="text-sm text-destructive">Erro: {(errorMsg as Error).message || "Erro"}</span>}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

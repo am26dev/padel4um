@@ -131,8 +131,8 @@ export default function AdminApp() {
                 onPage={setPage} onEdit={(p) => setEditing(p)}
               />
             </div>
-            {showCreate && <AdminProductCreate onClose={() => setShowCreate(false)} />}
-            {editing && <AdminProductEdit product={editing} onClose={() => setEditing(null)} />}
+            <AdminProductCreate open={showCreate} onOpenChange={setShowCreate} />
+            {editing && <AdminProductEdit product={editing} open={true} onOpenChange={(o) => { if (!o) setEditing(null); }} />}
           </>
         )}
 

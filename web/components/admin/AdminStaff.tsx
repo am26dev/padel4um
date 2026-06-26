@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import { useStaff, useCreateStaff, useDeactivateStaff } from "@/lib/domain/admin/staff/hooks";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export function AdminStaff() {
   const { data, isLoading } = useStaff();
@@ -16,9 +23,7 @@ export function AdminStaff() {
 
   const staff = data?.staff ?? [];
 
-  function resetForm() {
-    setEmail(""); setPassword(""); setName(""); setRole("vendedor");
-  }
+  function resetForm() { setEmail(""); setPassword(""); setName(""); setRole("vendedor"); }
 
   async function handleCreate() {
     if (!email || !password || !name) return;
@@ -31,80 +36,73 @@ export function AdminStaff() {
     <>
       <div className="admin-cms-topbar">
         <h1>Utilizadores</h1>
-        <button className="btn btn--accent" onClick={() => setShowCreate(true)}>+ Novo Utilizador</button>
+        <Button onClick={() => setShowCreate(true)}>+ Novo Utilizador</Button>
       </div>
 
-      {showCreate && (
-        <div className="panel" style={{ border: "2px solid var(--accent)", marginBottom: 20 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2>Novo Utilizador</h2>
-            <button className="tbtn" onClick={() => { setShowCreate(false); resetForm(); }}>Fechar</button>
-          </div>
-          <div className="adm-grid">
-            <div className="field">
-              <label>Nome *</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome completo" />
-            </div>
-            <div className="field">
-              <label>Email *</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@exemplo.com" />
-            </div>
-            <div className="field">
-              <label>Password *</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-            </div>
-            <div className="field">
-              <label>Papel</label>
-              <select value={role} onChange={(e) => setRole(e.target.value as "admin" | "vendedor")}>
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo Utilizador</DialogTitle>
+            <DialogDescription>Criar uma conta de acesso ao painel.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2 col-span-2"><Label>Nome *</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome completo" /></div>
+            <div className="space-y-2 col-span-2"><Label>Email *</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@exemplo.com" /></div>
+            <div className="space-y-2"><Label>Password *</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" /></div>
+            <div className="space-y-2">
+              <Label>Papel</Label>
+              <select
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+                value={role}
+                onChange={(e) => setRole(e.target.value as "admin" | "vendedor")}
+              >
                 <option value="vendedor">Vendedor</option>
                 <option value="admin">Administrador</option>
               </select>
             </div>
           </div>
-          {create.isError && <p style={{ color: "var(--red-500)", fontSize: ".85rem" }}>{(create.error as Error)?.message}</p>}
-          <div style={{ marginTop: 16 }}>
-            <button className="btn btn--accent" onClick={handleCreate} disabled={create.isPending}>
-              {create.isPending ? "A criar…" : "Criar Utilizador"}
-            </button>
-          </div>
-        </div>
-      )}
+          {create.isError && <p className="text-sm text-destructive">{(create.error as Error)?.message}</p>}
+          <Button onClick={handleCreate} disabled={create.isPending}>
+            {create.isPending ? "A criar…" : "Criar Utilizador"}
+          </Button>
+        </DialogContent>
+      </Dialog>
 
-      <div className="panel">
-        {isLoading ? (
-          <p style={{ color: "var(--muted)" }}>A carregar…</p>
-        ) : staff.length === 0 ? (
-          <p style={{ color: "var(--muted)" }}>Nenhum utilizador ainda.</p>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table className="cms-table">
-              <thead>
-                <tr><th>Nome</th><th>Email</th><th>Papel</th><th>Estado</th><th>Criado em</th><th></th></tr>
-              </thead>
-              <tbody>
+      <Card>
+        <CardContent className="pt-4">
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">A carregar…</p>
+          ) : staff.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum utilizador ainda.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead>Nome</TableHead><TableHead>Email</TableHead><TableHead>Papel</TableHead><TableHead>Estado</TableHead><TableHead>Criado em</TableHead><TableHead></TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
                 {staff.map((s) => (
-                  <tr key={s.user_id}>
-                    <td>{s.name}</td>
-                    <td style={{ color: "var(--muted)", fontSize: ".85rem" }}>{s.email}</td>
-                    <td><span className="role-pill">{s.role}</span></td>
-                    <td><span className={`badge-st ${s.active ? "ok" : "canc"}`}>{s.active ? "Ativo" : "Inativo"}</span></td>
-                    <td style={{ color: "var(--muted)", fontSize: ".85rem" }}>{new Date(s.created_at).toLocaleDateString("pt-PT")}</td>
-                    <td>
+                  <TableRow key={s.user_id}>
+                    <TableCell>{s.name}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{s.email}</TableCell>
+                    <TableCell><Badge variant="outline">{s.role}</Badge></TableCell>
+                    <TableCell><Badge variant={s.active ? "default" : "destructive"}>{s.active ? "Ativo" : "Inativo"}</Badge></TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{new Date(s.created_at).toLocaleDateString("pt-PT")}</TableCell>
+                    <TableCell>
                       {s.active ? (
-                        <button className="tbtn" onClick={() => deactivate.mutate(s.user_id)} disabled={deactivate.isPending}>
+                        <Button variant="destructive" size="sm" onClick={() => deactivate.mutate(s.user_id)} disabled={deactivate.isPending}>
                           Desativar
-                        </button>
+                        </Button>
                       ) : (
-                        <span style={{ color: "var(--muted)", fontSize: ".85rem" }}>—</span>
+                        <span className="text-sm text-muted-foreground">—</span>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }

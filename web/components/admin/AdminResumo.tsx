@@ -3,6 +3,8 @@
 import { useOrders, useSync } from "@/lib/domain/admin/hooks";
 import { useReservations } from "@/lib/domain/admin/reservations/hooks";
 import { useLessons } from "@/lib/domain/admin/lessons/hooks";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function AdminResumo({ totalProdutos }: { totalProdutos: number }) {
   const sync = useSync();
@@ -32,15 +34,15 @@ export function AdminResumo({ totalProdutos }: { totalProdutos: number }) {
         <div className="kpi"><b>{lessons.length}</b><span>Aulas total</span></div>
         <div className="kpi"><b>{todayLessons}</b><span>Aulas hoje</span></div>
       </div>
-      <div className="panel">
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <button className="btn btn--accent" onClick={() => sync.mutate()} disabled={sync.isPending}>
+      <Card>
+        <CardContent className="flex flex-wrap items-center gap-3 pt-6">
+          <Button onClick={() => sync.mutate()} disabled={sync.isPending}>
             {sync.isPending ? "A sincronizar…" : "Sincronizar com Vendus"}
-          </button>
-          {sync.data?.ok && <span style={{ fontSize: ".88rem", color: "var(--muted)" }}>Sincronizado ✓ {sync.data.total} produtos</span>}
-          {sync.data?.error && <span style={{ fontSize: ".88rem", color: "var(--red-500)" }}>Erro: {sync.data.error}</span>}
-        </div>
-      </div>
+          </Button>
+          {sync.data?.ok && <span className="text-sm text-muted-foreground">Sincronizado ✓ {sync.data.total} produtos</span>}
+          {sync.data?.error && <span className="text-sm text-destructive">Erro: {sync.data.error}</span>}
+        </CardContent>
+      </Card>
     </>
   );
 }

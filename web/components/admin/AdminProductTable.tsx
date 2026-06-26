@@ -2,6 +2,9 @@
 
 import type { AdminProduct } from "@/lib/domain/admin/types";
 import { kz } from "@/lib/money";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 type Props = {
   products: AdminProduct[];
@@ -15,43 +18,62 @@ type Props = {
 
 export function AdminProductTable({ products, loading, page, pages, total, onPage, onEdit }: Props) {
   if (loading) {
-    return <p style={{ color: "var(--muted)" }}>A carregar produtos…</p>;
+    return <p className="text-sm text-muted-foreground">A carregar produtos…</p>;
   }
 
   return (
     <>
-      <div style={{ overflowX: "auto" }}>
-        <table className="cms-table">
-          <thead>
-            <tr><th>Foto</th><th>Produto</th><th>Ref.</th><th>Tipo</th><th>Preço</th><th>Stock</th><th>Estado</th><th></th></tr>
-          </thead>
-          <tbody>
-            {products.map((p) => (
-              <tr key={p.reference}>
-                <td>
-                  <img className="adm-prodimg" src={p.images[0] || "/assets/img/brand/favicon.svg"} alt="" />
-                </td>
-                <td>{p.name}</td>
-                <td style={{ color: "var(--muted)", fontSize: ".8rem" }}>{p.reference}</td>
-                <td style={{ fontSize: ".8rem", color: "var(--muted)", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.vendusCategory}</td>
-                <td>{kz(p.price)}</td>
-                <td className={p.stock <= 0 ? "stock-low" : ""}>{p.stock}</td>
-                <td>
-                  <span className={`badge-st ${p.published ? "ok" : "pend"}`}>{p.published ? "Publicado" : "Por publicar"}</span>
-                </td>
-                <td><button className="tbtn" onClick={() => onEdit(p)}>Editar</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12">Foto</TableHead>
+            <TableHead>Produto</TableHead>
+            <TableHead>Ref.</TableHead>
+            <TableHead>Tipo</TableHead>
+            <TableHead>Preço</TableHead>
+            <TableHead>Stock</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead className="w-20"></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {products.map((p) => (
+            <TableRow key={p.reference}>
+              <TableCell>
+                <img
+                  className="size-10 rounded object-cover"
+                  src={p.images[0] || "/assets/img/brand/favicon.svg"}
+                  alt=""
+                />
+              </TableCell>
+              <TableCell className="font-medium">{p.name}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{p.reference}</TableCell>
+              <TableCell className="text-xs text-muted-foreground max-w-[140px] truncate">{p.vendusCategory}</TableCell>
+              <TableCell>{kz(p.price)}</TableCell>
+              <TableCell className={p.stock <= 0 ? "text-destructive" : ""}>{p.stock}</TableCell>
+              <TableCell>
+                <Badge variant={p.published ? "default" : "secondary"}>
+                  {p.published ? "Publicado" : "Por publicar"}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Button variant="ghost" size="sm" onClick={() => onEdit(p)}>Editar</Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       {pages > 1 && (
-        <div style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center", marginTop: 16 }}>
-          <button className="tbtn" disabled={page <= 1} onClick={() => onPage(page - 1)}>‹ Anterior</button>
-          <span style={{ fontSize: ".88rem", color: "var(--muted)" }}>
+        <div className="flex items-center justify-center gap-2 mt-4">
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            ‹ Anterior
+          </Button>
+          <span className="text-sm text-muted-foreground">
             Página {page} de {pages} ({total} produtos)
           </span>
-          <button className="tbtn" disabled={page >= pages} onClick={() => onPage(page + 1)}>Seguinte ›</button>
+          <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            Seguinte ›
+          </Button>
         </div>
       )}
     </>
