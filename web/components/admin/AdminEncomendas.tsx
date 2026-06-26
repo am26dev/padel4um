@@ -185,7 +185,7 @@ export function AdminEncomendas() {
       )}
       {markPaid.isSuccess && (
         <div className="panel" style={{ border: "2px solid var(--lime-500)" }}>
-          <p>Pagamento confirmado ✓ — Clica em "Emitir fatura" para faturar no Vendus.</p>
+          <p>Pagamento confirmado ✓ — Clica em &ldquo;Emitir fatura&rdquo; para faturar no Vendus.</p>
         </div>
       )}
     </>
