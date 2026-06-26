@@ -111,8 +111,8 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
           <DialogTitle>Editar montra · {product.name}</DialogTitle>
           <DialogDescription>
             Ref. {product.reference} · Preço {kz(product.price)} · Stock {product.stock}
-            {product.vendusCategory && <> · <Badge variant="outline">{product.vendusCategory}</Badge></>}
           </DialogDescription>
+          {product.vendusCategory && <Badge variant="outline" className="self-start">{product.vendusCategory}</Badge>}
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-4">
