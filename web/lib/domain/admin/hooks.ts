@@ -10,6 +10,7 @@ import {
   fetchOrders,
   confirmOrder,
   cancelOrder,
+  markOrderPaid,
 } from "./service";
 import type { AdminProductsParams, CreateProductInput, UpdateProductInput } from "./types";
 
@@ -113,6 +114,14 @@ export function useCancelOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => cancelOrder(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.orders() }),
+  });
+}
+
+export function useMarkOrderPaid() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => markOrderPaid(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.orders() }),
   });
 }

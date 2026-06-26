@@ -89,3 +89,12 @@ export async function cancelOrder(id: string): Promise<{ ok: boolean; error?: st
   });
   return res.json();
 }
+
+export async function markOrderPaid(id: string): Promise<{ ok: boolean; error?: string }> {
+  const res = await fetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "mark_paid" }),
+  });
+  return res.json();
+}

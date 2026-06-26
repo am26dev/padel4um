@@ -169,7 +169,7 @@ export default function CheckoutPage() {
             <div className="step active"><b>2</b> Pagamento</div>
             <div className="step"><b>3</b> Confirmação</div>
           </div>
-          <form className="cart-layout" ref={formRef} onSubmit={(e) => e.preventDefault()}>
+          <form className="cart-layout checkout-layout" ref={formRef} onSubmit={(e) => e.preventDefault()}>
             <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
               <div className="form-card">
                 <h3 style={{ marginBottom: 18 }}>Dados de contacto & entrega</h3>

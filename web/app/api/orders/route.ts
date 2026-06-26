@@ -3,6 +3,22 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export async function GET() {
+  const sb = await supabaseServer();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
+  const { data: orders, error } = await supabaseAdmin()
+    .from("online_order")
+    .select("id, ref, status, payment_method, payment_status, total, items, client, created_at, vendus_pdf, vendus_number")
+    .eq("customer_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) return NextResponse.json({ error: "db_error" }, { status: 502 });
+  return NextResponse.json({ ok: true, orders: orders ?? [] });
+}
+
 // Rate limiting em memória (por instância Next.js).
 // Suficiente para travar abuso simples; em produção multi-pod usar Redis.
 const RATE_WINDOW_MS = 60_000; // 1 minuto

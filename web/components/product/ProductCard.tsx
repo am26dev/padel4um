@@ -1,18 +1,26 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
 import { categoryLabel, type ShopProduct } from "@/lib/products";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useFavorites } from "@/components/favorites/FavoritesProvider";
 
 export function ProductCard({ product }: { product: ShopProduct }) {
   const { add } = useCart();
   const toast = useToast();
-  const [fav, setFav] = useState(false);
+  const { isFavorite, toggle } = useFavorites();
   const cat = categoryLabel(product.category);
+  const fav = isFavorite(product.id);
+
+  function handleFav(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggle({ id: product.id, name: product.name, price: product.price, img: product.img, brand: product.brand, category: product.category });
+    toast(fav ? "Removido dos favoritos" : "Adicionado aos favoritos");
+  }
 
   return (
     <article className="product-card reveal">
@@ -28,13 +36,9 @@ export function ProductCard({ product }: { product: ShopProduct }) {
         <img src={product.img} alt={product.name} loading="lazy" />
       </Link>
       <button
-        className="product-card__fav"
-        aria-label="Favorito"
-        style={fav ? { color: "#e23b4e" } : undefined}
-        onClick={() => {
-          setFav(true);
-          toast("Adicionado aos favoritos");
-        }}
+        className={`product-card__fav ${fav ? "active" : ""}`}
+        aria-label={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        onClick={handleFav}
       >
         <Icon name="heart" />
       </button>

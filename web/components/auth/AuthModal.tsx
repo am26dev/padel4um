@@ -47,21 +47,30 @@ export function AuthModal() {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
-    const { error } = await supabaseBrowser.auth.signUp({
-      email,
-      password,
-      options: { data: { name } },
+
+    // Criar utilizador server-side (email já confirmado via service role)
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password }),
     });
-    setSubmitting(false);
-    if (error) {
-      const msg = error.message.toLowerCase();
-      if (msg.includes("already") || msg.includes("registered")) {
-        setError("Email já registado. Usa o separador Entrar.");
-      } else {
-        setError(error.message);
-      }
+    const result = await res.json();
+
+    if (!res.ok) {
+      setSubmitting(false);
+      setError(res.status === 409 ? "Email já registado. Usa o separador Entrar." : (result.error ?? "Erro ao criar conta."));
       return;
     }
+
+    // Login imediato (email já confirmado)
+    const { error: signInErr } = await supabaseBrowser.auth.signInWithPassword({ email, password });
+    setSubmitting(false);
+    if (signInErr) {
+      setError("Conta criada. Usa o separador Entrar para iniciar sessão.");
+      setTab("login");
+      return;
+    }
+
     closeAuthModal();
     router.push("/checkout");
   }

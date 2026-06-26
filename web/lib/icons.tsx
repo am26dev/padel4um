@@ -38,6 +38,7 @@ export const ICONS: Record<string, string> = {
   tag: '<path d="M3 12l9-9 9 9-9 9z"/><circle cx="9" cy="9" r="1.5"/>',
   box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   handshake: '<path d="M12 7l3-2 6 4-4 5-2-2-4 3-4-3-3 2-2-4 6-4 3 2"/>',
+  home: '<path d="M3 12l9-9 9 9"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/>',
 };
 
 export function iconHtml(name: string, cls?: string) {

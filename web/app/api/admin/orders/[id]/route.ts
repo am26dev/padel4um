@@ -12,13 +12,13 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const sb = supabaseAdmin();
 
-  // Tenta fazer UPDATE atómico: só avança se status for 'pending'.
+  // Tenta fazer UPDATE atómico: só avança se status for 'paid' (pagamento já confirmado).
   // Evita race condition de dupla confirmação (dois cliques → duas faturas Vendus).
   const { data: locked, error: lockError } = await sb
     .from("online_order")
     .update({ status: "processing" })
     .eq("id", id)
-    .eq("status", "pending")
+    .eq("status", "paid")
     .select("id, ref, client, items, status")
     .single();
 
@@ -101,24 +101,44 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
   const { id } = await ctx.params;
   const body = await request.json().catch(() => null) as { action?: string } | null;
 
-  if (!body || body.action !== "cancel") {
-    return NextResponse.json({ error: 'Ação inválida. Use { action: "cancel" }' }, { status: 400 });
+  if (!body || !["cancel", "mark_paid"].includes(body.action ?? "")) {
+    return NextResponse.json({ error: 'Ação inválida. Use { action: "cancel" } ou { action: "mark_paid" }' }, { status: 400 });
   }
 
   const sb = supabaseAdmin();
 
+  // ── Confirmar pagamento (pending → paid) ──────────────────────────────────
+  if (body.action === "mark_paid") {
+    const { data: updated, error } = await sb
+      .from("online_order")
+      .update({ status: "paid", payment_status: "confirmed", seller_id: user.id })
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id")
+      .single();
+
+    if (error || !updated) {
+      const { data: existing } = await sb.from("online_order").select("status").eq("id", id).single();
+      if (!existing) return NextResponse.json({ error: "not_found" }, { status: 404 });
+      return NextResponse.json({ error: `Só é possível confirmar pagamento de encomendas pendentes (status: ${existing.status})` }, { status: 400 });
+    }
+
+    return NextResponse.json({ ok: true });
+  }
+
+  // ── Cancelar (pending ou paid → cancelled) ────────────────────────────────
   const { data: cancelled, error } = await sb
     .from("online_order")
     .update({ status: "cancelled", seller_id: user.id, confirmed_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("status", "pending")
+    .in("status", ["pending", "paid"])
     .select("id")
     .single();
 
   if (error || !cancelled) {
     const { data: existing } = await sb.from("online_order").select("status").eq("id", id).single();
     if (!existing) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    return NextResponse.json({ error: `Só é possível cancelar encomendas pendentes (status: ${existing.status})` }, { status: 400 });
+    return NextResponse.json({ error: `Não é possível cancelar uma encomenda com status "${existing.status}"` }, { status: 400 });
   }
 
   return NextResponse.json({ ok: true });

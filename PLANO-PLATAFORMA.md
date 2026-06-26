@@ -14,6 +14,7 @@ um **painel próprio** onde administradores e vendedores cadastram produtos, tra
 e gerem a loja. O catálogo é **dinâmico a 100%** — vem do Vendus; as fotos e descrições são
 acrescentadas no admin de forma gradual, com **conteúdo provisório** enquanto não existirem.
 
+
 Pontos a resolver:
 1. Lista de produtos do admin (~1882) sem **paginação/pesquisa/filtros**.
 2. Não dá para **criar** produtos novos no admin; **editar/eliminar** não funcionam.
