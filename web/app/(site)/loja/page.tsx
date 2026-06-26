@@ -81,7 +81,10 @@ function LojaContent() {
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     gridRef.current?.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
-  }, [products]);
+  // Dependência: 'data' (referência estável do TanStack Query).
+  // Usar 'products' causaria re-runs em loop porque data?.products ?? []
+  // cria um novo [] em cada render quando data ainda não chegou.
+  }, [data]);
 
   const totalPages = Math.ceil(total / perPage);
 
