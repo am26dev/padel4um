@@ -2395,10 +2395,22 @@ ul {
   }
 }
 @media (max-width: 480px) {
-  .product-grid,
-  .product-grid--3,
   .cat-grid {
     grid-template-columns: 1fr;
+  }
+  .product-grid,
+  .product-grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .product-card__body {
+    padding: 10px 12px 12px;
+  }
+  .product-card__title {
+    font-size: 0.85rem;
+  }
+  .product-card__line {
+    font-size: 0.7rem;
   }
   .hero__price .now {
     font-size: 1.6rem;
