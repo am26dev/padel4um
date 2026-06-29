@@ -26,11 +26,19 @@ type Body = {
 };
 
 export async function PUT(request: Request, ctx: { params: Promise<{ ref: string }> }) {
-  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const user = await requireRole("admin", "vendedor");
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { ref } = await ctx.params;
   const reference = decodeURIComponent(ref);
   const b = (await request.json().catch(() => null)) as Body | null;
   if (!b) return NextResponse.json({ error: "payload" }, { status: 400 });
+
+  // Campos comerciais (nome/preço/stock/categoria) escrevem no Vendus — admin-only.
+  // Vendedor só pode editar a montra (overlay): display_name, descrição, imagens, etc.
+  const touchesVendusCore = b.name !== undefined || b.price !== undefined || b.stock !== undefined || b.category_id !== undefined;
+  if (touchesVendusCore && user.role !== "admin") {
+    return NextResponse.json({ error: "Apenas admin pode editar dados comerciais (Vendus)." }, { status: 403 });
+  }
 
   const sb = supabaseAdmin();
 
@@ -88,7 +96,8 @@ export async function PUT(request: Request, ctx: { params: Promise<{ ref: string
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ ref: string }> }) {
-  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Desativar produto no Vendus é admin-only.
+  if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { ref } = await ctx.params;
   const reference = decodeURIComponent(ref);
 

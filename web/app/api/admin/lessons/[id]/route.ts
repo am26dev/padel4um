@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 
 export async function PUT(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
   const b = await request.json().catch(() => null);
   if (!b) return NextResponse.json({ error: "payload" }, { status: 400 });
@@ -26,7 +26,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
   const { error } = await supabaseAdmin().from("lesson").delete().eq("id", id);
   if (error) {

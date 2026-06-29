@@ -3329,7 +3329,8 @@ ul {
 
 /* ── shadcn/ui CSS variables (cores reais; a config usa var(--token)) ── */
 /* Tema claro por omissão — usado pelos overlays/modais (montados no <body>,
-   fora do .admin-cms). O .admin-cms abaixo sobrepõe para o tema escuro. */
+   fora do .admin-cms) e também pelo conteúdo do admin (.admin-cms abaixo
+   repete os mesmos valores claros; só a sidebar fica escura, em admin.css). */
 :root {
   --background: #ffffff;
   --foreground: #0a1f3c;
@@ -3354,26 +3355,28 @@ ul {
 }
 
 /* ── Override shadcn colours to match the brand ── */
+/* Conteúdo do painel admin em tema claro; a sidebar (admin.css .admin-cms-side)
+   fica escura de propósito — padrão sidebar-escura + conteúdo-claro. */
 .admin-cms {
-  --background: var(--navy-950, #07182e);
-  --foreground: #f8fafc;
-  --card: var(--navy-900, #0a1f3c);
-  --card-foreground: #f8fafc;
-  --popover: var(--navy-900, #0a1f3c);
-  --popover-foreground: #f8fafc;
-  --primary: #1b50a0;
+  --background: #f5f8fb;
+  --foreground: #0a1f3c;
+  --card: #ffffff;
+  --card-foreground: #0a1f3c;
+  --popover: #ffffff;
+  --popover-foreground: #0a1f3c;
+  --primary: #18509a;
   --primary-foreground: #ffffff;
-  --secondary: var(--navy-800, #0e2a4f);
-  --secondary-foreground: #f8fafc;
-  --muted: var(--navy-800, #0e2a4f);
-  --muted-foreground: #94a3b8;
-  --accent: #1b50a0;
-  --accent-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0a1f3c;
+  --muted: #f1f5f9;
+  --muted-foreground: #5a6b7d;
+  --accent: #f1f5f9;
+  --accent-foreground: #0a1f3c;
   --destructive: #e23b4e;
   --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.08);
-  --ring: #1b50a0;
+  --border: #e2e8ef;
+  --input: #e2e8ef;
+  --ring: #18509a;
 }
 
 /* ── Modais (shadcn Dialog) cabem em ecrãs pequenos ── */

@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 type Props = {
   products: AdminProduct[];
   loading: boolean;
+  error?: boolean;
+  onRetry?: () => void;
   page: number;
   pages: number;
   total: number;
@@ -16,9 +18,19 @@ type Props = {
   onEdit: (p: AdminProduct) => void;
 };
 
-export function AdminProductTable({ products, loading, page, pages, total, onPage, onEdit }: Props) {
+export function AdminProductTable({ products, loading, error, onRetry, page, pages, total, onPage, onEdit }: Props) {
   if (loading) {
     return <p className="text-sm text-muted-foreground">A carregar produtos…</p>;
+  }
+  if (error) {
+    return (
+      <div className="text-sm text-destructive flex items-center gap-3">
+        Erro ao carregar produtos.
+        {onRetry && (
+          <Button variant="outline" size="sm" onClick={onRetry}>Tentar novamente</Button>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -42,7 +54,7 @@ export function AdminProductTable({ products, loading, page, pages, total, onPag
               <TableCell>
                 <img
                   className="size-10 rounded object-cover"
-                  src={p.images[0] || "/assets/img/brand/favicon.svg"}
+                  src={p.images[0] || p.vendusImage || "/assets/img/brand/favicon.svg"}
                   alt=""
                 />
               </TableCell>

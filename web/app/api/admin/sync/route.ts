@@ -24,6 +24,7 @@ export async function POST() {
     price: v.price,
     stock: v.stock,
     category_id: v.categoryId,
+    vendus_image_url: v.image,
     type_id: "P",
     status: "on",
     synced_at: now,

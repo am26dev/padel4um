@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useOrders, useConfirmOrder, useCancelOrder, useMarkOrderPaid } from "@/lib/domain/admin/hooks";
+import type { Order } from "@/lib/domain/admin/types";
 import { kz } from "@/lib/money";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AdminEncomendaDetalhe } from "./AdminEncomendaDetalhe";
 
-const STATUS_LABELS: Record<string, string> = {
+export const STATUS_LABELS: Record<string, string> = {
   pending:    "Aguarda pagamento",
   paid:       "Pagamento confirmado",
   processing: "Em processamento",
@@ -18,7 +20,7 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled:  "Cancelado",
 };
 
-const STATUS_VARIANT: Record<string, "secondary" | "default" | "destructive" | "outline"> = {
+export const STATUS_VARIANT: Record<string, "secondary" | "default" | "destructive" | "outline"> = {
   pending:    "secondary",
   paid:       "default",
   processing: "default",
@@ -26,7 +28,7 @@ const STATUS_VARIANT: Record<string, "secondary" | "default" | "destructive" | "
   cancelled:  "destructive",
 };
 
-const METHOD_LABELS: Record<string, string> = {
+export const METHOD_LABELS: Record<string, string> = {
   mcx:      "Multicaixa Express",
   transfer: "Transferência",
   ref:      "Referência ATM",
@@ -34,6 +36,7 @@ const METHOD_LABELS: Record<string, string> = {
 
 export function AdminEncomendas() {
   const [statusFilter, setStatusFilter] = useState("");
+  const [selected, setSelected] = useState<Order | null>(null);
   const { data, isLoading } = useOrders(statusFilter || undefined);
   const confirm   = useConfirmOrder();
   const cancel    = useCancelOrder();
@@ -126,6 +129,9 @@ export function AdminEncomendas() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setSelected(o)}>
+                          Ver
+                        </Button>
                         {o.status === "pending" && (
                           <Button variant="default" size="sm" onClick={() => markPaid.mutate(o.id)} disabled={markPaid.isPending}>
                             ✓ Pago
@@ -171,6 +177,11 @@ export function AdminEncomendas() {
           </CardContent>
         </Card>
       )}
+
+      <AdminEncomendaDetalhe
+        order={selected ? orders.find((o) => o.id === selected.id) ?? selected : null}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

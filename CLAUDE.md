@@ -91,8 +91,21 @@ A API Vendus é de produção: **emite faturas fiscais reais**. Regras:
   `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`
 - Confirmar sempre que `.env`/`.env.local` **não** entram (`git check-ignore`).
 
+## Documentação viva (obrigatório)
+
+- Antes de mexer numa área do admin/loja, lê `web/docs/FEATURES.md` (o que está confirmado a
+  funcionar) e `web/docs/PENDING.md` (em curso / por começar / bloqueios conhecidos).
+- Depois de concluir e **verificar** uma funcionalidade (contra a base/produção real, não só
+  "o código existe"), atualiza os dois: remove/mover de `PENDING.md` para `FEATURES.md`,
+  com data. Isto é regra permanente, não um passo de uma tarefa específica — repete-se sempre.
+- Nunca marcar algo como "FEITO" só por o código existir: já aconteceu o `DEV-LOG.md` listar
+  Staff/Reservas/Aulas como prontos quando as tabelas nem existiam na Supabase de produção.
+  Confirma sempre com leitura real (ex.: `list_tables`/`list_migrations`/`execute_sql`, ou um
+  teste manual ponta-a-ponta) antes de atualizar `FEATURES.md`.
+
 ## Referências
 
 - `PLANO-PLATAFORMA.md` — plano de execução (loja dinâmica + admin/CRM + segurança).
+- `web/docs/FEATURES.md` / `web/docs/PENDING.md` — estado real verificado vs. pendências (ver "Documentação viva" acima).
 - `web/docs/DEV-LOG.md` — estado detalhado por área.
 - `EBOOK-VPS-DOMINIO.md` — como pôr no ar (VPS/Docker/DNS), com os erros reais já cometidos.

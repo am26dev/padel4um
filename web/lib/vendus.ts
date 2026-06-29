@@ -54,6 +54,7 @@ export type VendusRawProduct = {
   stock?: number | string;
   category_id?: number | string;
   stock_store?: { store?: string; store_id?: number | string; qty?: number | string }[];
+  images?: { xs?: string; m?: string };
 };
 
 export type VendusProduct = {
@@ -63,6 +64,7 @@ export type VendusProduct = {
   price: number;
   stock: number;
   categoryId: string;
+  image: string | null;
 };
 
 /** Stock disponível: se houver loja ONLINE configurada usa-a; senão soma as lojas (mín. 0). */
@@ -86,6 +88,7 @@ function mapProduct(p: VendusRawProduct, storeId: string | null): VendusProduct 
     price: Number(p.gross_price ?? 0),
     stock: availableStock(p, storeId),
     categoryId: String(p.category_id ?? ""),
+    image: p.images?.m || p.images?.xs || null,
   };
 }
 

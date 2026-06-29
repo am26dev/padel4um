@@ -17,7 +17,8 @@ export async function GET(request: Request) {
     .order("created_at", { ascending: false })
     .limit(200);
 
-  if (statusFilter && ["pending", "invoiced", "confirmed", "cancelled", "demo"].includes(statusFilter)) {
+  const VALID_STATUSES = ["pending", "paid", "processing", "invoiced", "shipped", "delivered", "cancelled"];
+  if (statusFilter && VALID_STATUSES.includes(statusFilter)) {
     query = query.eq("status", statusFilter);
   }
 

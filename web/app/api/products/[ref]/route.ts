@@ -39,6 +39,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ ref: string }>
   const name = (w?.display_name as string) || (p?.name as string) || v?.name || "";
   const price = v?.price ?? Number(p?.price ?? 0);
   const stock = v?.stock ?? Number(p?.stock ?? 0);
+  // Prioridade: fotos carregadas manualmente (product_image) > foto da própria Vendus > placeholder.
+  const vendusImg = v?.image || (p?.vendus_image_url as string | null) || null;
+  const galleryImages = images.length ? images : (vendusImg ? [vendusImg] : [fallbackImg]);
 
   return NextResponse.json({
     ok: true,
@@ -57,8 +60,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ ref: string }>
       specs: w?.specs && typeof w.specs === "object" ? w.specs : {},
       isNew: Boolean(w?.is_new),
       brand: "Bullpadel",
-      images: images.length ? images : [fallbackImg],
-      img: images[0] || fallbackImg,
+      images: galleryImages,
+      img: galleryImages[0],
     },
   });
 }

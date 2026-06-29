@@ -228,7 +228,18 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
 
         <div className="space-y-2">
           <Label>Fotos</Label>
+          {images.length === 0 && product.vendusImage && (
+            <p className="text-xs text-muted-foreground">
+              Sem foto carregada aqui — a loja está a mostrar a foto da própria Vendus abaixo.
+              Só precisas de carregar uma foto se quiseres substituí-la.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
+            {images.length === 0 && product.vendusImage && (
+              <div className="relative size-16 rounded-md overflow-hidden border border-dashed border-input">
+                <img src={product.vendusImage} alt="" className="size-full object-cover" />
+              </div>
+            )}
             {images.map((u, i) => (
               <div key={u} className="relative size-16 rounded-md overflow-hidden border border-input group">
                 <img src={u} alt="" className="size-full object-cover" />
@@ -242,7 +253,8 @@ export function AdminProductEdit({ product, open, onOpenChange }: Props) {
               </div>
             ))}
           </div>
-          <Input type="file" accept="image/*" className="mt-2" onChange={handleUpload} />
+          <Input type="file" accept="image/*" className="mt-2" onChange={handleUpload} disabled={upload.isPending} />
+          {upload.isPending && <p className="text-sm text-muted-foreground">A enviar imagem…</p>}
         </div>
 
         {(successMsg || errorMsg) && (

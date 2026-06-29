@@ -35,8 +35,8 @@ export default function AdminApp() {
   const [showCreate, setShowCreate] = useState(false);
 
   const params = { page, per_page: 30, q: q || undefined, cat: cat || undefined, type: type || undefined, status: statusFilter !== "all" ? statusFilter : undefined };
-  const { data: productsData, isLoading: loadingP } = useAdminProducts(params);
-  const { data: vendusCats } = useVendusCategories();
+  const { data: productsData, isLoading: loadingP, isError: errorP, refetch: refetchP } = useAdminProducts(params, authed === true);
+  const { data: vendusCats } = useVendusCategories(authed === true);
   const products = productsData?.products ?? [];
   const total = productsData?.total ?? 0;
   const pages = productsData?.pages ?? 0;
@@ -62,7 +62,7 @@ export default function AdminApp() {
   function resetFilters() { setQ(""); setCat(""); setType(""); setStatusFilter("all"); setPage(1); }
   function handleFilterChange(setter: (v: string) => void, val: string) { setter(val); setPage(1); }
 
-  const isAdminRole = user?.role === "admin";
+  const isAdminRole = user?.role === "admin" || bootstrap;
   const userName = user?.name || (bootstrap ? "Admin (bootstrap)" : "Administrador");
   const userRole = user?.role || (bootstrap ? "admin" : null);
 
@@ -75,8 +75,8 @@ export default function AdminApp() {
     { key: "resumo", label: "Resumo" },
     { key: "produtos", label: "Produtos" },
     { key: "encomendas", label: "Encomendas" },
-    { key: "reservas", label: "Reservas" },
-    { key: "aulas", label: "Aulas" },
+    { key: "reservas", label: "Reservas", adminOnly: true },
+    { key: "aulas", label: "Aulas", adminOnly: true },
     { key: "utilizadores", label: "Utilizadores", adminOnly: true },
   ];
 
@@ -135,7 +135,7 @@ export default function AdminApp() {
                 syncing={sync.isPending}
               />
               <AdminProductTable
-                products={products} loading={loadingP}
+                products={products} loading={loadingP} error={errorP} onRetry={() => refetchP()}
                 page={page} pages={pages} total={total}
                 onPage={setPage} onEdit={(p) => setEditing(p)}
               />
@@ -147,8 +147,8 @@ export default function AdminApp() {
 
         {section === "encomendas" && <AdminEncomendas />}
         {section === "utilizadores" && isAdminRole && <AdminStaff />}
-        {section === "reservas" && <AdminReservas />}
-        {section === "aulas" && <AdminAulas />}
+        {section === "reservas" && isAdminRole && <AdminReservas />}
+        {section === "aulas" && isAdminRole && <AdminAulas />}
       </main>
     </div>
   );

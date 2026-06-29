@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
 
   let query = sb
     .from("product")
-    .select("reference, name, price, category_id", { count: "exact" })
+    .select("reference, name, price, category_id, vendus_image_url", { count: "exact" })
     .eq("status", "on");
 
   if (cat) query = query.eq("category_id", cat);
@@ -87,7 +87,7 @@ export async function GET(req: NextRequest) {
   const fallback = placeholderImg();
   const products = (productData ?? [])
     .filter((p: { reference: string }) => !hiddenSet.has(p.reference))
-    .map((p: { reference: string; name: string; price: number; category_id: string }) => {
+    .map((p: { reference: string; name: string; price: number; category_id: string; vendus_image_url: string | null }) => {
       const w = webMap.get(p.reference);
       return {
         id:        p.reference,
@@ -99,7 +99,8 @@ export async function GET(req: NextRequest) {
         badge:     (w?.badge as string) || null,
         isNew:     Boolean(w?.is_new),
         brand:     "Bullpadel",
-        img:       imgMap.get(p.reference) || fallback,
+        // Prioridade: foto carregada manualmente (product_image) > foto da própria Vendus > placeholder.
+        img:       imgMap.get(p.reference) || p.vendus_image_url || fallback,
         // Campos de detalhe — omitidos na lista para não inflar o payload
         stock: 0, gender: "unisex", sizes: [], colors: [],
         desc: "", specs: {}, featured: false, images: [],

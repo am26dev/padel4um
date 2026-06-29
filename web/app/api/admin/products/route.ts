@@ -101,6 +101,7 @@ export async function GET(request: Request) {
       categoryId: v.category_id,
       vendusCategory: vendusCatMap.get(String(v.category_id ?? "")) || "",
       published: Boolean((w?.visible as boolean | undefined)),
+      vendusImage: (v.vendus_image_url as string | null) ?? null,
       overlay: w
         ? {
             display_name: (w.display_name as string | null) ?? null,
@@ -125,7 +126,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!(await requireRole("admin", "vendedor"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Criar produto novo no Vendus é admin-only — vendedor só gere a montra de produtos existentes.
+  if (!(await requireRole("admin"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const b = await request.json().catch(() => null);
   if (!b) return NextResponse.json({ error: "payload" }, { status: 400 });

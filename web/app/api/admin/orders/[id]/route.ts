@@ -45,11 +45,12 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     reference: it.reference as string | undefined,
   }));
 
+  const clientEmail = order.client?.email || "";
   const doc: Record<string, unknown> = {
     type: "FR",
     client: {
       name: order.client?.name || "Consumidor Final",
-      email: order.client?.email || "",
+      email: clientEmail,
       mobile: order.client?.phone || "",
       address: order.client?.address || "",
       city: order.client?.city || "",
@@ -57,8 +58,16 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     },
     items,
     notes: `Encomenda online · padel4um.ao · ${order.ref || id}`,
+    // pdf_url: devolve um link descarregável real (não exige Basic auth), ao contrário de
+    // construir manualmente documents/{id}.pdf — ver docs.vendus.pt/ws/v1.1/documents.doc
+    output: "pdf_url",
   };
   if (cfg.registerId) doc.register_id = cfg.registerId;
+  // Pedir ao Vendus para enviar a fatura por email ao cliente, se tivermos o email.
+  if (clientEmail) {
+    doc.send_email = "yes";
+    doc.billing_email = clientEmail;
+  }
 
   const { status, data } = await vendusRequest("POST", "documents", doc);
 
@@ -68,10 +77,16 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     return NextResponse.json({ error: "Erro ao emitir fatura no Vendus", detail: data }, { status: 502 });
   }
 
-  const result = data as { number?: string; id?: string } | null;
+  const result = data as { number?: string; id?: string; output?: string; pdf_url?: string } | null;
   const vendusId = result?.id ?? null;
   const vendusNumber = result?.number ?? result?.id ?? null;
-  const vendusPdf = vendusId ? `${cfg.base.replace(/\/$/, "")}/documents/${vendusId}.pdf` : null;
+  // O Vendus devolve o link em `output` (quando output:"pdf_url" foi pedido) — com fallback
+  // para `pdf_url` (nome alternativo visto na doc) e, por último, o link construído manualmente
+  // (exige Basic auth para abrir; serve de último recurso).
+  const vendusPdf =
+    result?.output ||
+    result?.pdf_url ||
+    (vendusId ? `${cfg.base.replace(/\/$/, "")}/documents/${vendusId}.pdf` : null);
 
   const { error: updateError } = await sb
     .from("online_order")
@@ -80,7 +95,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       vendus_document_id: vendusId,
       vendus_number: vendusNumber,
       vendus_pdf: vendusPdf,
-      seller_id: user.id,
+      seller_id: user.id || null,
       confirmed_at: new Date().toISOString(),
     })
     .eq("id", id);
@@ -111,7 +126,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
   if (body.action === "mark_paid") {
     const { data: updated, error } = await sb
       .from("online_order")
-      .update({ status: "paid", payment_status: "confirmed", seller_id: user.id })
+      .update({ status: "paid", payment_status: "confirmed", seller_id: user.id || null })
       .eq("id", id)
       .eq("status", "pending")
       .select("id")
@@ -129,7 +144,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
   // ── Cancelar (pending ou paid → cancelled) ────────────────────────────────
   const { data: cancelled, error } = await sb
     .from("online_order")
-    .update({ status: "cancelled", seller_id: user.id, confirmed_at: new Date().toISOString() })
+    .update({ status: "cancelled", seller_id: user.id || null, confirmed_at: new Date().toISOString() })
     .eq("id", id)
     .in("status", ["pending", "paid"])
     .select("id")

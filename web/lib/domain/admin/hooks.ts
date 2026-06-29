@@ -20,10 +20,11 @@ export const adminKeys = {
   orders: (status?: string) => ["admin", "orders", status ?? "all"] as const,
 };
 
-export function useAdminProducts(params: AdminProductsParams = {}) {
+export function useAdminProducts(params: AdminProductsParams = {}, enabled = true) {
   return useQuery({
     queryKey: adminKeys.products(params),
     queryFn: () => fetchAdminProducts(params),
+    enabled,
     staleTime: 1000 * 30,
     gcTime: 1000 * 60 * 5,
     placeholderData: (prev) => prev,
@@ -32,10 +33,11 @@ export function useAdminProducts(params: AdminProductsParams = {}) {
   });
 }
 
-export function useOrders(status?: string) {
+export function useOrders(status?: string, enabled = true) {
   return useQuery({
     queryKey: adminKeys.orders(status),
     queryFn: () => fetchOrders(status),
+    enabled,
     staleTime: 1000 * 30,
     gcTime: 1000 * 60 * 5,
   });
@@ -83,13 +85,14 @@ export function useRemoveImage() {
   });
 }
 
-export function useVendusCategories() {
+export function useVendusCategories(enabled = true) {
   return useQuery({
     queryKey: ["admin", "vendus-categories"],
     queryFn: async () => {
       const r = await fetch("/api/admin/categories");
       return r.json();
     },
+    enabled,
     staleTime: 1000 * 60 * 5,
   });
 }

@@ -22,8 +22,8 @@ const nextConfig = {
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               // Estilos inline do Next.js
               "style-src 'self' 'unsafe-inline'",
-              // Imagens: próprio domínio + Supabase Storage + data URIs
-              "img-src 'self' data: blob: https://*.supabase.co",
+              // Imagens: próprio domínio + Supabase Storage + fotos de produto da Vendus + data URIs
+              "img-src 'self' data: blob: https://*.supabase.co https://www.vendus.pt https://www.vendus.co.ao",
               // Fontes
               "font-src 'self' data:",
               // API calls: Supabase + Vendus

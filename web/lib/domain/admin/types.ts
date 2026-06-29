@@ -22,6 +22,7 @@ export type AdminProduct = {
   published: boolean;
   overlay: Overlay | null;
   images: string[];
+  vendusImage: string | null;
 };
 
 export type AdminProductsResponse = {
