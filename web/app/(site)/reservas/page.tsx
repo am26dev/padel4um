@@ -1,21 +1,19 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useCustomerAuth } from "@/components/auth/CustomerAuthProvider";
 
 const COURTS = [
   { id: "Campo 1", c: "Azul · Mondo WPT" },
   { id: "Campo 2", c: "Vermelho · Mondo WPT" },
 ];
 
-const PRICE_DAY = 6000;
-const PRICE_PEAK = 8000;
-const UNAVAILABLE = ["10:00", "18:00", "19:00"];
-
-const SLOTS = Array.from({ length: 14 }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
+const SLOTS = Array.from({ length: 15 }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
+const STORAGE_KEY = "padel4um_pending_reserva";
 
 function today() {
   return new Date().toISOString().split("T")[0];
@@ -23,6 +21,7 @@ function today() {
 
 export default function ReservasPage() {
   const toast = useToast();
+  const { session, openAuthModal } = useCustomerAuth();
   const formRef = useRef<HTMLFormElement>(null);
 
   const [court, setCourt] = useState(COURTS[0].id);
@@ -30,36 +29,127 @@ export default function ReservasPage() {
   const [duration, setDuration] = useState(90);
   const [time, setTime] = useState("");
   const [rent, setRent] = useState(false);
-  const [confirmed, setConfirmed] = useState<{ ref: string; court: string; date: string; time: string; price: number } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Controlled fields — necessário para restaurar após login
+  const [nome, setNome] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [email, setEmail] = useState("");
+  const [nivel, setNivel] = useState("Iniciante");
+
+  const [occupied, setOccupied] = useState<string[]>([]);
+  const [prices, setPrices] = useState({ offpeak: 10000, peak: 25000 });
+  const [confirmed, setConfirmed] = useState<{
+    ref: string; court: string; date: string; time: string; price: number;
+  } | null>(null);
+
+  // Após login: restaurar dados guardados em sessionStorage
+  useEffect(() => {
+    if (!session) return;
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw);
+      sessionStorage.removeItem(STORAGE_KEY);
+      if (saved.court) setCourt(saved.court);
+      if (saved.date) setDate(saved.date);
+      if (saved.time) setTime(saved.time);
+      if (saved.duration) setDuration(saved.duration);
+      if (saved.rent !== undefined) setRent(saved.rent);
+      if (saved.nome) setNome(saved.nome);
+      if (saved.telefone) setTelefone(saved.telefone);
+      if (saved.email) setEmail(saved.email);
+      if (saved.nivel) setNivel(saved.nivel);
+      toast("Dados recuperados! Confirma a reserva.");
+    } catch {}
+  }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Carregar preços
+  useEffect(() => {
+    fetch("/api/court-settings")
+      .then((r) => r.json())
+      .then((d) => setPrices({ offpeak: d.offpeak ?? 10000, peak: d.peak ?? 25000 }))
+      .catch(() => {});
+  }, []);
+
+  // Carregar slots ocupados ao mudar data/campo
+  useEffect(() => {
+    if (!date) return;
+    setTime("");
+    setOccupied([]);
+    fetch(`/api/reservations?data=${date}&campo=${encodeURIComponent(court)}`)
+      .then((r) => r.json())
+      .then((d) => setOccupied(d.occupied ?? []))
+      .catch(() => {});
+  }, [date, court]);
 
   function isPeak() {
     if (!time) return false;
-    const h = parseInt(time, 10);
-    const wd = new Date(date).getDay();
-    return h >= 17 || wd === 0 || wd === 6;
+    return parseInt(time, 10) >= 17;
   }
 
   const price = useMemo(() => {
     if (!time) return 0;
-    let base = isPeak() ? PRICE_PEAK : PRICE_DAY;
-    if (duration === 60) base = Math.round(base * 0.7);
-    if (rent) base += 3000;
-    return base;
+    const base = isPeak() ? prices.peak : prices.offpeak;
+    const adjusted = duration === 60 ? Math.round(base * 0.7) : base;
+    return adjusted + (rent ? 1500 : 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [time, date, duration, rent]);
+  }, [time, duration, rent, prices]);
 
-  function confirm() {
-    if (!time) {
-      toast("Escolhe uma hora disponível.");
+  async function confirm() {
+    if (!time) { toast("Escolhe uma hora disponível."); return; }
+    if (!formRef.current?.checkValidity()) { formRef.current?.reportValidity(); return; }
+
+    // Guardar dados e pedir login
+    if (!session) {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ court, date, time, duration, rent, nome, telefone, email, nivel })
+      );
+      openAuthModal();
       return;
     }
-    if (!formRef.current?.checkValidity()) {
-      formRef.current?.reportValidity();
-      return;
+
+    setSubmitting(true);
+    try {
+      const r = await fetch("/api/reservations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          nome,
+          contacto: telefone,
+          email: email || undefined,
+          data: date,
+          hora: time,
+          campo: court,
+          nivel,
+          raquetes: rent ? "true" : "false",
+          duracao: String(duration),
+        }),
+      });
+
+      const d = await r.json();
+
+      if (r.status === 409) {
+        toast(d.message ?? "Horário já reservado. Escolhe outro.");
+        setOccupied((prev) => [...prev, time]);
+        setTime("");
+        return;
+      }
+      if (!r.ok) {
+        toast("Erro ao registar reserva. Tenta novamente ou reserva por WhatsApp.");
+        return;
+      }
+
+      setConfirmed({ ref: d.ref, court, date, time, price });
+    } catch {
+      toast("Sem ligação. Tenta novamente.");
+    } finally {
+      setSubmitting(false);
     }
-    const ref = "RES-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-    toast(`Reserva ${ref} confirmada para ${court}, ${time}!`);
-    setConfirmed({ ref, court, date, time, price });
   }
 
   return (
@@ -82,8 +172,8 @@ export default function ReservasPage() {
               <div className="court-grid">
                 {COURTS.map((c) => (
                   <div
-                    className={`court-opt ${court === c.id ? "active" : ""}`}
                     key={c.id}
+                    className={`court-opt ${court === c.id ? "active" : ""}`}
                     onClick={() => setCourt(c.id)}
                   >
                     <b>{c.id}</b>
@@ -96,7 +186,13 @@ export default function ReservasPage() {
               <div className="form-grid">
                 <div className="field">
                   <label>Dia</label>
-                  <input type="date" required min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
+                  <input
+                    type="date"
+                    required
+                    min={today()}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
                 </div>
                 <div className="field">
                   <label>Duração</label>
@@ -110,27 +206,59 @@ export default function ReservasPage() {
               <h3 style={{ margin: "28px 0 14px" }}>3. Hora</h3>
               <div className="slot-grid">
                 {SLOTS.map((s) => {
-                  const disabled = UNAVAILABLE.includes(s);
+                  const isOccupied = occupied.includes(s);
                   return (
                     <div
                       key={s}
-                      className={`slot ${disabled ? "disabled" : ""} ${time === s ? "active" : ""}`}
-                      onClick={() => !disabled && setTime(s)}
+                      className={`slot ${isOccupied ? "disabled" : ""} ${time === s ? "active" : ""}`}
+                      onClick={() => !isOccupied && setTime(s)}
                     >
                       {s}
                     </div>
                   );
                 })}
               </div>
+              <p style={{ fontSize: ".8rem", color: "var(--muted)", marginTop: 8 }}>
+                Normal: {kz(prices.offpeak)}/h (6h–16h) · Peak: {kz(prices.peak)}/h (17h–22h)
+              </p>
 
               <h3 style={{ margin: "28px 0 14px" }}>4. Os teus dados</h3>
               <div className="form-grid">
-                <div className="field"><label>Nome</label><input required placeholder="Nome completo" /></div>
-                <div className="field"><label>Telefone</label><input required placeholder="+244 9XX XXX XXX" /></div>
-                <div className="field full"><label>Email</label><input type="email" placeholder="email@exemplo.ao" /></div>
+                <div className="field">
+                  <label>Nome</label>
+                  <input
+                    required
+                    placeholder="Nome completo"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label>Telefone</label>
+                  <input
+                    required
+                    placeholder="+244 9XX XXX XXX"
+                    value={telefone}
+                    onChange={(e) => setTelefone(e.target.value)}
+                  />
+                </div>
+                <div className="field full">
+                  <label>
+                    Email{" "}
+                    <span style={{ color: "var(--muted)", fontWeight: 400 }}>
+                      (opcional — para receber confirmação)
+                    </span>
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="email@exemplo.ao"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
                 <div className="field full">
                   <label>Nível de jogo</label>
-                  <select>
+                  <select value={nivel} onChange={(e) => setNivel(e.target.value)}>
                     <option>Iniciante</option>
                     <option>Intermédio</option>
                     <option>Avançado</option>
@@ -145,7 +273,7 @@ export default function ReservasPage() {
                       checked={rent}
                       onChange={(e) => setRent(e.target.checked)}
                     />{" "}
-                    Quero alugar raquetes (+1.500 Kz cada)
+                    Quero alugar raquetes (+1.500 Kz)
                   </label>
                 </div>
               </div>
@@ -156,29 +284,27 @@ export default function ReservasPage() {
                 <div className="text-center">
                   <div
                     style={{
-                      width: 64,
-                      height: 64,
-                      borderRadius: "50%",
-                      background: "var(--lime-500)",
-                      display: "grid",
-                      placeItems: "center",
-                      margin: "0 auto 14px",
-                      color: "#07182e",
-                      fontSize: 30,
+                      width: 64, height: 64, borderRadius: "50%",
+                      background: "var(--lime-500)", display: "grid",
+                      placeItems: "center", margin: "0 auto 14px",
+                      color: "#07182e", fontSize: 30,
                     }}
                   >
                     <Icon name="check" />
                   </div>
-                  <h3>Reserva confirmada!</h3>
+                  <h3>Reserva registada!</h3>
                   <p style={{ color: "var(--muted)", marginTop: 8 }}>
                     Referência <b>{confirmed.ref}</b>
                   </p>
                   <div style={{ textAlign: "left", marginTop: 18 }}>
                     <div className="summary__row"><span>Campo</span><span>{confirmed.court}</span></div>
                     <div className="summary__row"><span>Data</span><span>{new Date(confirmed.date).toLocaleDateString("pt-PT")}</span></div>
-                    <div className="summary__row"><span>Hora</span><span>{confirmed.time}</span></div>
-                    <div className="summary__row total"><span>Total</span><span>{kz(confirmed.price)}</span></div>
+                    <div className="summary__row"><span>Hora</span><span>{confirmed.time}h</span></div>
+                    <div className="summary__row total"><span>Total estimado</span><span>{kz(confirmed.price)}</span></div>
                   </div>
+                  <p style={{ fontSize: ".8rem", color: "var(--muted)", marginTop: 12 }}>
+                    Pagamento no clube. Apresenta a referência na receção.
+                  </p>
                   <Link href="/clube" className="btn btn--ghost btn--block" style={{ marginTop: 18 }}>
                     Voltar ao clube
                   </Link>
@@ -188,12 +314,22 @@ export default function ReservasPage() {
                   <h3>Resumo da reserva</h3>
                   <div className="summary__row"><span>Campo</span><span>{court}</span></div>
                   <div className="summary__row"><span>Data</span><span>{date ? new Date(date).toLocaleDateString("pt-PT") : "—"}</span></div>
-                  <div className="summary__row"><span>Hora</span><span>{time || "—"}</span></div>
+                  <div className="summary__row"><span>Hora</span><span>{time ? `${time}h` : "—"}</span></div>
                   <div className="summary__row"><span>Duração</span><span>{duration} min</span></div>
-                  <div className="summary__row total"><span>Total</span><span>{time ? kz(price) : "—"}</span></div>
-                  <button className="btn btn--accent btn--block btn--lg" style={{ marginTop: 18 }} onClick={confirm}>
-                    Confirmar reserva
+                  <div className="summary__row total"><span>Total estimado</span><span>{time ? kz(price) : "—"}</span></div>
+                  <button
+                    className="btn btn--accent btn--block btn--lg"
+                    style={{ marginTop: 18 }}
+                    onClick={confirm}
+                    disabled={submitting}
+                  >
+                    {submitting ? "A confirmar…" : "Confirmar reserva"}
                   </button>
+                  {!session && (
+                    <p style={{ fontSize: ".8rem", color: "var(--muted)", marginTop: 10, textAlign: "center" }}>
+                      Será pedido o login ao confirmar.
+                    </p>
+                  )}
                   <a
                     href="https://wa.me/244926323261"
                     target="_blank"
@@ -204,7 +340,7 @@ export default function ReservasPage() {
                     Reservar por WhatsApp
                   </a>
                   <p style={{ fontSize: ".8rem", color: "var(--muted)", marginTop: 14, textAlign: "center" }}>
-                    Pagamento no clube ou via Pay4all
+                    Pagamento no clube (Multicaixa / transferência)
                   </p>
                 </>
               )}

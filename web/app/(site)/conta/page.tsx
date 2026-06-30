@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -10,6 +10,14 @@ import { Icon } from "@/lib/icons";
 export default function ContaPage() {
   const router = useRouter();
   const { session, loading } = useCustomerAuth();
+
+  // Redirecionar admins/vendedores para o painel
+  useEffect(() => {
+    fetch("/api/admin/me")
+      .then((r) => r.json())
+      .then((d) => { if (d.authed) router.replace("/admin"); })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [tab, setTab]           = useState<"login" | "register">("login");
   const [name, setName]         = useState("");
@@ -104,6 +112,9 @@ export default function ContaPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <Link href="/conta/pedidos" className="btn btn--ghost btn--block" style={{ justifyContent: "flex-start", gap: 10 }}>
                   <Icon name="cart" /> Os meus pedidos
+                </Link>
+                <Link href="/conta/reservas" className="btn btn--ghost btn--block" style={{ justifyContent: "flex-start", gap: 10 }}>
+                  <Icon name="cal" /> As minhas reservas de campo
                 </Link>
                 <Link href="/favoritos" className="btn btn--ghost btn--block" style={{ justifyContent: "flex-start", gap: 10 }}>
                   <Icon name="heart" /> Lista de desejos

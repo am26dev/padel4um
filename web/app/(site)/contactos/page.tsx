@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -16,14 +16,37 @@ const INFO = [
 export default function ContactosPage() {
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const [loading, setLoading] = useState(false);
 
-  function submit() {
+  async function submit() {
     if (!formRef.current?.checkValidity()) {
       formRef.current?.reportValidity();
       return;
     }
-    toast("Mensagem enviada! Respondemos o mais breve possível.");
-    formRef.current.reset();
+    const fd = new FormData(formRef.current);
+    setLoading(true);
+    try {
+      const r = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: fd.get("nome"),
+          email: fd.get("email"),
+          assunto: fd.get("assunto"),
+          mensagem: fd.get("mensagem"),
+        }),
+      });
+      if (r.ok) {
+        toast("Mensagem enviada! Respondemos o mais breve possível.");
+        formRef.current.reset();
+      } else {
+        toast("Erro ao enviar. Tenta via WhatsApp.");
+      }
+    } catch {
+      toast("Sem ligação. Tenta novamente.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -44,11 +67,17 @@ export default function ContactosPage() {
             <form className="form-card" ref={formRef} onSubmit={(e) => e.preventDefault()}>
               <h3 style={{ marginBottom: 18 }}>Envia-nos uma mensagem</h3>
               <div className="form-grid">
-                <div className="field"><label>Nome</label><input required placeholder="Nome" /></div>
-                <div className="field"><label>Email</label><input type="email" required placeholder="email@exemplo.ao" /></div>
+                <div className="field">
+                  <label>Nome</label>
+                  <input name="nome" required placeholder="Nome" />
+                </div>
+                <div className="field">
+                  <label>Email</label>
+                  <input name="email" type="email" required placeholder="email@exemplo.ao" />
+                </div>
                 <div className="field full">
                   <label>Assunto</label>
-                  <select>
+                  <select name="assunto">
                     <option>Loja / Encomendas</option>
                     <option>Reserva de campo</option>
                     <option>Aulas</option>
@@ -56,10 +85,19 @@ export default function ContactosPage() {
                     <option>Outro</option>
                   </select>
                 </div>
-                <div className="field full"><label>Mensagem</label><textarea required placeholder="Como podemos ajudar?"></textarea></div>
+                <div className="field full">
+                  <label>Mensagem</label>
+                  <textarea name="mensagem" required placeholder="Como podemos ajudar?" />
+                </div>
               </div>
-              <button type="button" className="btn btn--accent btn--lg" style={{ marginTop: 18 }} onClick={submit}>
-                Enviar mensagem
+              <button
+                type="button"
+                className="btn btn--accent btn--lg"
+                style={{ marginTop: 18 }}
+                onClick={submit}
+                disabled={loading}
+              >
+                {loading ? "A enviar…" : "Enviar mensagem"}
               </button>
             </form>
 
@@ -83,11 +121,20 @@ export default function ContactosPage() {
                     </li>
                   ))}
                 </ul>
-                <a href="https://wa.me/244926323261" target="_blank" rel="noopener" className="btn btn--accent btn--block" style={{ marginTop: 18 }}>
+                <a
+                  href="https://wa.me/244926323261"
+                  target="_blank"
+                  rel="noopener"
+                  className="btn btn--accent btn--block"
+                  style={{ marginTop: 18 }}
+                >
                   <Icon name="whatsapp" /> Falar no WhatsApp
                 </a>
               </div>
-              <div className="split__media" style={{ aspectRatio: "16/10", boxShadow: "none", border: "1px solid var(--line)" }}>
+              <div
+                className="split__media"
+                style={{ aspectRatio: "16/10", boxShadow: "none", border: "1px solid var(--line)" }}
+              >
                 <iframe
                   title="Mapa Padel4um"
                   width="100%"

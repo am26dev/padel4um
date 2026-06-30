@@ -1,11 +1,12 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRef } from "react";
 import { Icon } from "@/lib/icons";
 import { Checks } from "@/components/ui/Checks";
 import { CourtArt } from "@/components/ui/CourtArt";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useCustomerAuth } from "@/components/auth/CustomerAuthProvider";
 
 const LEVELS = [
   { t: "Iniciante", c: "#c8f031", d: "Nunca jogaste ou estás a começar. Aprende as regras, a posição, o serviço e os primeiros golpes.", f: ["Fundamentos técnicos", "Regras e pontuação", "Coordenação e movimento"] },
@@ -28,17 +29,88 @@ const ASSURE = [
   { ic: "cal", t: "Campos Mondo WPT profissionais" },
 ];
 
+const STORAGE_KEY = "padel4um_pending_aula";
+
 export default function AulasPage() {
   const toast = useToast();
+  const { session, openAuthModal } = useCustomerAuth();
   const formRef = useRef<HTMLFormElement>(null);
+  const [loading, setLoading] = useState(false);
 
-  function submit() {
+  // Campos controlados para restaurar após login
+  const [nome, setNome] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [email, setEmail] = useState("");
+  const [nivel, setNivel] = useState("Iniciante");
+  const [formato, setFormato] = useState("Aula individual");
+  const [data, setData] = useState("");
+  const [periodo, setPeriodo] = useState("Manhã (08–12h)");
+  const [mensagem, setMensagem] = useState("");
+
+  // Após login: restaurar dados guardados
+  useEffect(() => {
+    if (!session) return;
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw);
+      sessionStorage.removeItem(STORAGE_KEY);
+      if (saved.nome) setNome(saved.nome);
+      if (saved.telefone) setTelefone(saved.telefone);
+      if (saved.email) setEmail(saved.email);
+      if (saved.nivel) setNivel(saved.nivel);
+      if (saved.formato) setFormato(saved.formato);
+      if (saved.data) setData(saved.data);
+      if (saved.periodo) setPeriodo(saved.periodo);
+      if (saved.mensagem) setMensagem(saved.mensagem);
+      toast("Dados recuperados! Confirma o pedido de marcação.");
+    } catch {}
+  }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function submit() {
     if (!formRef.current?.checkValidity()) {
       formRef.current?.reportValidity();
       return;
     }
-    toast("Pedido de marcação enviado! Entramos em contacto em breve.");
-    formRef.current.reset();
+
+    // Guardar e pedir login se não autenticado
+    if (!session) {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ nome, telefone, email, nivel, formato, data, periodo, mensagem })
+      );
+      openAuthModal();
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const r = await fetch("/api/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aluno: nome,
+          contacto: telefone,
+          email: email || undefined,
+          data: data || undefined,
+          nivel,
+          formato,
+          periodo,
+          mensagem: mensagem || undefined,
+        }),
+      });
+      if (r.ok) {
+        toast("Pedido de marcação enviado! Entramos em contacto em breve.");
+        formRef.current.reset();
+        setNome(""); setTelefone(""); setEmail(""); setMensagem(""); setData("");
+      } else {
+        toast("Erro ao enviar. Tenta pelo WhatsApp.");
+      }
+    } catch {
+      toast("Sem ligação. Tenta novamente.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -100,7 +172,11 @@ export default function AulasPage() {
           </div>
           <div className="club-cards">
             {FORMATS.map((p) => (
-              <div className="club-card reveal" style={p.featured ? { border: "2px solid var(--blue-600)" } : undefined} key={p.t}>
+              <div
+                className="club-card reveal"
+                style={p.featured ? { border: "2px solid var(--blue-600)" } : undefined}
+                key={p.t}
+              >
                 {p.featured && (
                   <span className="badge badge--top" style={{ marginBottom: 12, display: "inline-block" }}>
                     Recomendado
@@ -160,12 +236,21 @@ export default function AulasPage() {
             <form className="form-card" ref={formRef} onSubmit={(e) => e.preventDefault()}>
               <h3 style={{ marginBottom: 18 }}>Marca a tua aula</h3>
               <div className="form-grid">
-                <div className="field"><label>Nome</label><input required placeholder="Nome completo" /></div>
-                <div className="field"><label>Telefone</label><input required placeholder="+244 9XX XXX XXX" /></div>
-                <div className="field full"><label>Email</label><input type="email" placeholder="email@exemplo.ao" /></div>
+                <div className="field">
+                  <label>Nome</label>
+                  <input required placeholder="Nome completo" value={nome} onChange={(e) => setNome(e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>Telefone</label>
+                  <input required placeholder="+244 9XX XXX XXX" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+                </div>
+                <div className="field full">
+                  <label>Email <span style={{ color: "var(--muted)", fontWeight: 400 }}>(opcional)</span></label>
+                  <input type="email" placeholder="email@exemplo.ao" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
                 <div className="field">
                   <label>Nível</label>
-                  <select>
+                  <select value={nivel} onChange={(e) => setNivel(e.target.value)}>
                     <option>Iniciante</option>
                     <option>Intermédio</option>
                     <option>Avançado</option>
@@ -175,27 +260,44 @@ export default function AulasPage() {
                 </div>
                 <div className="field">
                   <label>Formato</label>
-                  <select>
+                  <select value={formato} onChange={(e) => setFormato(e.target.value)}>
                     <option>Aula individual</option>
                     <option>Aula de grupo</option>
                     <option>Aula de casal</option>
                     <option>Clínica intensiva</option>
                   </select>
                 </div>
-                <div className="field"><label>Dia preferido</label><input type="date" /></div>
+                <div className="field">
+                  <label>Dia preferido</label>
+                  <input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+                </div>
                 <div className="field">
                   <label>Período</label>
-                  <select>
+                  <select value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
                     <option>Manhã (08–12h)</option>
                     <option>Tarde (12–17h)</option>
                     <option>Noite (17–22h)</option>
                   </select>
                 </div>
-                <div className="field full"><label>Mensagem</label><textarea placeholder="Conta-nos os teus objetivos (opcional)"></textarea></div>
+                <div className="field full">
+                  <label>Mensagem</label>
+                  <textarea placeholder="Conta-nos os teus objetivos (opcional)" value={mensagem} onChange={(e) => setMensagem(e.target.value)} />
+                </div>
               </div>
-              <button type="button" className="btn btn--accent btn--lg" style={{ marginTop: 18 }} onClick={submit}>
-                Pedir marcação
+              <button
+                type="button"
+                className="btn btn--accent btn--lg"
+                style={{ marginTop: 18 }}
+                onClick={submit}
+                disabled={loading}
+              >
+                {loading ? "A enviar…" : "Pedir marcação"}
               </button>
+              {!session && (
+                <p style={{ fontSize: ".8rem", color: "var(--muted)", marginTop: 10 }}>
+                  Será pedido o login ao enviar.
+                </p>
+              )}
             </form>
             <aside className="summary">
               <h3>Porquê o Padel4um?</h3>
@@ -207,7 +309,13 @@ export default function AulasPage() {
                   </li>
                 ))}
               </ul>
-              <a href="https://wa.me/244926323261" target="_blank" rel="noopener" className="btn btn--ghost btn--block" style={{ marginTop: 16 }}>
+              <a
+                href="https://wa.me/244926323261"
+                target="_blank"
+                rel="noopener"
+                className="btn btn--ghost btn--block"
+                style={{ marginTop: 16 }}
+              >
                 Falar no WhatsApp
               </a>
             </aside>

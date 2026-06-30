@@ -72,8 +72,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const { status, data } = await vendusRequest("POST", "documents", doc);
 
   if (status >= 300) {
-    // Reverter para 'pending' para permitir nova tentativa
-    await sb.from("online_order").update({ status: "pending" }).eq("id", id);
+    // Reverter para 'paid' (pagamento já confirmado) para permitir nova tentativa sem perder o estado
+    await sb.from("online_order").update({ status: "paid" }).eq("id", id);
     return NextResponse.json({ error: "Erro ao emitir fatura no Vendus", detail: data }, { status: 502 });
   }
 

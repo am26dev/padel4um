@@ -14,8 +14,9 @@ import { AdminEncomendas } from "./AdminEncomendas";
 import { AdminStaff } from "./AdminStaff";
 import { AdminReservas } from "./AdminReservas";
 import { AdminAulas } from "./AdminAulas";
+import { AdminSettings } from "./AdminSettings";
 
-type Section = "resumo" | "produtos" | "encomendas" | "utilizadores" | "reservas" | "aulas";
+type Section = "resumo" | "produtos" | "encomendas" | "utilizadores" | "reservas" | "aulas" | "configuracoes";
 
 type AdminUser = { id: string; email: string; name: string; role: "admin" | "vendedor" };
 
@@ -75,9 +76,10 @@ export default function AdminApp() {
     { key: "resumo", label: "Resumo" },
     { key: "produtos", label: "Produtos" },
     { key: "encomendas", label: "Encomendas" },
-    { key: "reservas", label: "Reservas", adminOnly: true },
-    { key: "aulas", label: "Aulas", adminOnly: true },
+    { key: "reservas", label: "Reservas" },
+    { key: "aulas", label: "Aulas" },
     { key: "utilizadores", label: "Utilizadores", adminOnly: true },
+    { key: "configuracoes", label: "Configurações", adminOnly: true },
   ];
 
   return (
@@ -147,8 +149,9 @@ export default function AdminApp() {
 
         {section === "encomendas" && <AdminEncomendas />}
         {section === "utilizadores" && isAdminRole && <AdminStaff />}
-        {section === "reservas" && isAdminRole && <AdminReservas />}
-        {section === "aulas" && isAdminRole && <AdminAulas />}
+        {section === "reservas" && <AdminReservas />}
+        {section === "aulas" && <AdminAulas />}
+        {section === "configuracoes" && isAdminRole && <AdminSettings />}
       </main>
     </div>
   );
