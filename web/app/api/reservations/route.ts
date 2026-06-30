@@ -84,12 +84,13 @@ export async function POST(request: Request) {
 
   const ref = `RES-${inserted.id.slice(-6).toUpperCase()}`;
 
-  if (email) {
+  // Só envia email para endereço verificado pelo JWT — nunca para email do body (evita spam/spoof)
+  if (userEmail) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
       await resend.emails.send({
         from: process.env.RESEND_FROM_EMAIL ?? "Padel4um <noreply@padel4um.ao>",
-        to: email,
+        to: userEmail,
         subject: `Reserva ${ref} — Padel4um`,
         text: `Olá ${nome},\n\nA tua reserva foi registada!\n\nReferência: ${ref}\nCampo: ${campo}\nData: ${data}\nHora: ${hora}h\n\nPagamento no clube (Multicaixa ou transferência).\nQuestões: WhatsApp +244 926 323 261\n\nPadel4um`,
       });
