@@ -1,4 +1,4 @@
-import { supabaseAdmin, supabasePublic } from "@/lib/supabase";
+import { supabaseAdmin, supabaseConfigured, supabasePublic } from "@/lib/supabase";
 import { placeholderImg } from "./types";
 import type { ShopProduct } from "./types";
 
@@ -77,6 +77,7 @@ export async function attachProductOverlay(rows: ProductRow[]): Promise<ShopProd
  * Devolve no máximo 1 produto com overlay, ou null se não houver nenhum.
  */
 export async function getFeaturedProduct(): Promise<ShopProduct | null> {
+  if (!supabaseConfigured()) return null;
   const sb = supabasePublic();
   const adm = supabaseAdmin();
 
@@ -110,6 +111,7 @@ export async function getFeaturedProduct(): Promise<ShopProduct | null> {
  * Usa o helper partilhado para overlay/imagem.
  */
 export async function getNewestProducts(limit = 4): Promise<ShopProduct[]> {
+  if (!supabaseConfigured()) return [];
   const sb = supabasePublic();
 
   const { data } = await sb
