@@ -28,7 +28,16 @@ export function RevealScanner() {
 
   useEffect(() => {
     const id = requestAnimationFrame(scanReveal);
-    return () => cancelAnimationFrame(id);
+
+    // Conteúdo carregado depois do mount (fetch client-side, ex. grids de /servicos, /loja)
+    // não existe ainda quando o scan inicial corre — sem isto fica preso em opacity:0.
+    const mo = new MutationObserver(() => scanReveal());
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      cancelAnimationFrame(id);
+      mo.disconnect();
+    };
   }, [pathname]);
 
   return null;

@@ -6,7 +6,7 @@ import { CourtArt } from "@/components/ui/CourtArt";
 const SERVICES = [
   { i: "cal", t: "Reserva de campos", d: "Marca o teu campo online em segundos, à hora que te der mais jeito.", a: "/reservas", al: "Reservar" },
   { i: "grad", t: "Aulas de padel", d: "Para todos os níveis, do iniciante ao competição, com treinadores certificados.", a: "/aulas", al: "Marcar aula" },
-  { i: "box", t: "Aluguer de material", d: "Não tens raquete? Aluga no clube e joga já. Bolas incluídas.", a: "/reservas", al: "Saber mais" },
+  { i: "box", t: "Aluguer de material", d: "Não tens raquete? Aluga no clube e joga já. Bolas incluídas.", a: "/servicos#aluguer", al: "Saber mais" },
   { i: "star", t: "Torneios & ligas", d: "Competições regulares e americanas para toda a comunidade.", a: "/clube#torneios", al: "Ver eventos" },
   { i: "headset", t: "Coaching personalizado", d: "Planos de treino individuais para acelerar a tua evolução.", a: "/aulas", al: "Saber mais" },
   { i: "cart", t: "Loja no local", d: "Equipamento Bullpadel disponível no clube e online com entrega.", a: "/loja", al: "Ver loja" },

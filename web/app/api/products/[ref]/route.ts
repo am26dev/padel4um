@@ -26,6 +26,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ ref: string }>
   }
 
   const p = productRes.data as Record<string, unknown> | null;
+  const typeId = v?.typeId || (p?.type_id as string) || "P";
+  // Serviços não são "comprar-e-levar" — vivem em /servicos, não no fluxo de carrinho/checkout.
+  if (typeId === "S") {
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
 
   // Get web overlay
   const webRes = await sb.from("product_web").select("*").eq("vendus_reference", reference).eq("visible", true).maybeSingle();
@@ -56,9 +61,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ ref: string }>
       sizes: Array.isArray(w?.sizes) ? w.sizes : [],
       colors: Array.isArray(w?.colors) ? w.colors : [],
       badge: (w?.badge as string) || null,
-      desc: (w?.description as string) || "",
+      // Prioridade: descrição escrita à mão no admin (overlay) > descrição vinda do Vendus.
+      desc: (w?.description as string) || v?.description || (p?.description as string) || "",
       specs: w?.specs && typeof w.specs === "object" ? w.specs : {},
       isNew: Boolean(w?.is_new),
+      isService: typeId === "S",
       brand: "Bullpadel",
       images: galleryImages,
       img: galleryImages[0],

@@ -65,6 +65,9 @@ export type VendusProduct = {
   stock: number;
   categoryId: string;
   image: string | null;
+  /** "P" = produto de retalho, "S" = serviço (aluguer de campo, aulas, …). */
+  typeId: string;
+  description: string;
 };
 
 /** Stock disponível: se houver loja ONLINE configurada usa-a; senão soma as lojas (mín. 0). */
@@ -89,10 +92,12 @@ function mapProduct(p: VendusRawProduct, storeId: string | null): VendusProduct 
     stock: availableStock(p, storeId),
     categoryId: String(p.category_id ?? ""),
     image: p.images?.m || p.images?.xs || null,
+    typeId: String(p.type_id ?? "P").trim() || "P",
+    description: (p.description ?? "").trim(),
   };
 }
 
-/** Puxa TODOS os produtos de retalho (type=P) do Vendus, sem cache. Usado pelo sync. */
+/** Puxa TODOS os produtos (retalho "P" + serviços "S") do Vendus, sem cache. Usado pelo sync. */
 export async function vendusListAll(): Promise<VendusProduct[]> {
   const cfg = config();
   const all: VendusProduct[] = [];
@@ -102,7 +107,8 @@ export async function vendusListAll(): Promise<VendusProduct[]> {
     if (status >= 300 || !Array.isArray(data)) break;
     const rows = data as VendusRawProduct[];
     for (const raw of rows) {
-      if (String(raw.type_id) !== "P") continue;
+      const t = String(raw.type_id ?? "");
+      if (t !== "P" && t !== "S") continue;
       all.push(mapProduct(raw, cfg.storeId));
     }
     if (rows.length < perPage) break;
@@ -114,21 +120,20 @@ export async function vendusListAll(): Promise<VendusProduct[]> {
 let _cache: { at: number; map: Map<string, VendusProduct> } | null = null;
 const TTL_MS = 60_000;
 
-/** Lista produtos de retalho (type=P) do Vendus, indexados por reference, com cache de 60s. */
+/** Lista produtos (retalho "P" + serviços "S") do Vendus, indexados por reference, com cache de 60s. */
 export async function vendusProductsByRef(force = false): Promise<Map<string, VendusProduct>> {
   if (!force && _cache && Date.now() - _cache.at < TTL_MS) return _cache.map;
 
   const cfg = config();
   const map = new Map<string, VendusProduct>();
-  // O Vendus não permite filtrar produto-vs-serviço na query (o campo `type` é estrutural).
-  // Buscamos todos e ficamos só com os de retalho (type_id === "P").
   const perPage = 500;
   for (let page = 1; page <= 6; page++) {
     const { status, data } = await vendusRequest("GET", `products?per_page=${perPage}&page=${page}`);
     if (status >= 300 || !Array.isArray(data)) break;
     const rows = data as VendusRawProduct[];
     for (const raw of rows) {
-      if (String(raw.type_id) !== "P") continue;
+      const t = String(raw.type_id ?? "");
+      if (t !== "P" && t !== "S") continue;
       const mapped = mapProduct(raw, cfg.storeId);
       if (mapped.reference) map.set(mapped.reference, mapped);
     }

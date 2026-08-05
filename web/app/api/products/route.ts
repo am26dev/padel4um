@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { vendusConfigured } from "@/lib/vendus";
-import { supabaseConfigured, supabasePublic, supabaseAdmin } from "@/lib/supabase";
-import { placeholderImg } from "@/lib/products";
+import { supabaseConfigured, supabasePublic } from "@/lib/supabase";
+import { attachProductOverlay } from "@/lib/domain/products/query";
 
 export const dynamic = "force-dynamic";
 
@@ -18,14 +18,15 @@ export async function GET(req: NextRequest) {
   const sort    = searchParams.get("sort") || "name";
 
   // Cliente público para product (RLS garante só status='on')
-  const sb  = supabasePublic();
-  // Cliente admin para product_web e product_image (lê visible=false para esconder; vê imagens de todos os produtos)
-  const adm = supabaseAdmin();
+  const sb = supabasePublic();
 
   let query = sb
     .from("product")
-    .select("reference, name, price, category_id, vendus_image_url", { count: "exact" })
-    .eq("status", "on");
+    .select("reference, name, price, category_id, vendus_image_url, stock, type_id", { count: "exact" })
+    .eq("status", "on")
+    // A loja só mostra produtos de retalho com stock. Serviços (type_id="S") vivem em /servicos.
+    .eq("type_id", "P")
+    .gt("stock", 0);
 
   if (cat) query = query.eq("category_id", cat);
   if (q) {
@@ -50,62 +51,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: msg }, { status: 502 });
   }
 
-  const refs = (productData ?? []).map((p: { reference: string }) => p.reference);
-  if (refs.length === 0) {
-    return ok({ count: 0, total: total ?? 0, page, per_page: perPage, products: [] });
-  }
-
-  // Admin client — vê product_web incluindo visible=false (para esconder) e todas as imagens
-  const [webData, imgData] = await Promise.all([
-    adm.from("product_web")
-      .select("vendus_reference, display_name, web_category, badge, is_new, visible")
-      .in("vendus_reference", refs),
-    adm.from("product_image")
-      .select("vendus_reference, url")
-      .in("vendus_reference", refs)
-      .eq("position", 0),
-  ]);
-
-  // Separar overlays visíveis e refs explicitamente ocultos numa só iteração
-  const webMap    = new Map<string, Record<string, unknown>>();
-  const hiddenSet = new Set<string>();
-  for (const w of ((webData.data ?? []) as Record<string, unknown>[])) {
-    const ref = w.vendus_reference as string;
-    if (w.visible === false) {
-      hiddenSet.add(ref);
-    } else {
-      // visible=true ou visible=null → mostrar com overlay se existir
-      webMap.set(ref, w);
-    }
-  }
-
-  const imgMap = new Map<string, string>();
-  for (const r of ((imgData.data ?? []) as { vendus_reference: string; url: string }[])) {
-    imgMap.set(r.vendus_reference, r.url);
-  }
-
-  const fallback = placeholderImg();
-  const products = (productData ?? [])
-    .filter((p: { reference: string }) => !hiddenSet.has(p.reference))
-    .map((p: { reference: string; name: string; price: number; category_id: string; vendus_image_url: string | null }) => {
-      const w = webMap.get(p.reference);
-      return {
-        id:        p.reference,
-        reference: p.reference,
-        name:      (w?.display_name as string) || p.name,
-        price:     p.price,
-        oldPrice:  null,
-        category:  (w?.web_category as string) || p.category_id,
-        badge:     (w?.badge as string) || null,
-        isNew:     Boolean(w?.is_new),
-        brand:     "Bullpadel",
-        // Prioridade: foto carregada manualmente (product_image) > foto da própria Vendus > placeholder.
-        img:       imgMap.get(p.reference) || p.vendus_image_url || fallback,
-        // Campos de detalhe — omitidos na lista para não inflar o payload
-        stock: 0, gender: "unisex", sizes: [], colors: [],
-        desc: "", specs: {}, featured: false, images: [],
-      };
-    });
+  const products = await attachProductOverlay(productData ?? []);
 
   return ok({ count: products.length, total: total ?? 0, page, per_page: perPage, products });
 }

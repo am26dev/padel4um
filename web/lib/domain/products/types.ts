@@ -27,6 +27,7 @@ export type ShopProduct = {
   specs: Record<string, string>;
   featured: boolean;
   isNew: boolean;
+  isService: boolean;
   brand: string;
   images: string[];
   img: string;

@@ -6,12 +6,70 @@
 >
 > Última verificação: 29 Junho 2026.
 
+## Reservas e Aulas — formulários desativados (2026-08-05)
+
+- **Decisão do negócio**: reservas de campo e marcações de aula passaram a ser geridas por
+  outra plataforma (fora do nosso acesso). `/reservas` e `/aulas` continuam a existir e a
+  aparecer na navegação, mas o formulário interativo (data/hora/login/gravação em
+  `reservation`/`lesson` via Supabase) foi removido — as páginas mostram agora a informação
+  relevante (campos, preços em tempo real via `/api/court-settings`, formatos de aula,
+  horário) e um CTA "Reservar/Marcar por WhatsApp" (`wa.me/244933233556`, mensagem
+  pré-preenchida) + "Ligar para a loja" (`tel:+244933233556`).
+- Backend (`/api/reservations`, `/api/lessons`, tabelas `reservation`/`lesson`, gestão no
+  admin) **não foi tocado** — fica pronto para reativar o formulário no futuro se a decisão
+  mudar; é só reverter os dois ficheiros de página.
+- Verificado: `tsc`/`lint`/`build` verdes; testado com Playwright — sem erros de consola,
+  links WhatsApp corretos (`https://wa.me/244933233556?text=...`), preços dinâmicos a
+  carregar em `/reservas`.
+
+## Infra de desenvolvimento
+
+- **Fix (2026-08-05)**: `tailwind.config.ts` usava `require("tailwindcss-animate")` — no Node
+  24 (usado localmente), ficheiros `.ts` com `import`/`export` são carregados como ESM nativo,
+  onde `require` não existe, causando `ReferenceError: require is not defined` e crash do
+  `npm run dev` sempre que uma página com Tailwind (ex. `/admin`) compilava CSS. Trocado por
+  `import tailwindcssAnimate from "tailwindcss-animate"` no topo do ficheiro. Confirmado:
+  `tsc`/`lint`/`build` verdes e `/admin`, `/loja`, `/aulas`, `/clube` a compilar sem erro.
+
 ## Loja pública
 
 - Catálogo dinâmico (Vendus ⨝ Supabase `product_web`/`product_image`), filtros, pesquisa,
   carrinho, favoritos — em produção em `https://www.padel4um.ao`.
 - Checkout cria `online_order` em `pending`, sem emitir fatura (correto, por desenho).
 - Conta de cliente (Supabase Auth), histórico de pedidos.
+- **Loja = só produtos de retalho com stock.** `/api/products` filtra `type_id='P'` +
+  `stock > 0`; `/api/products/[ref]` devolve 404 se a referência for um serviço (`type_id='S'`)
+  — o fluxo de carrinho/checkout nunca serve um serviço, mesmo por link direto. Confirmado em
+  `2026-08-05`: `ÁGUA CHELA 1.5L` (retalho, stock 0) e todos os `type_id='S'` deixaram de
+  aparecer em `/api/products`.
+- Descrição do produto: o campo `description` do Vendus é lido, gravado em `product.description`
+  no sync, e usado como *fallback* da descrição na página de detalhe quando não há overlay
+  manual em `product_web.description` (prioridade: overlay admin > Vendus > vazio).
+
+## Serviços (`/servicos`) — novo, 2026-08-05
+
+- Área pública dedicada aos serviços Vendus (`type_id="S"`), separada da loja. Três secções:
+  "Reservar campo" e "Aulas de padel" ligam para os fluxos já existentes (`/reservas`,
+  `/aulas`, sem alterações); "Aluguer de material" é um catálogo novo (`GET /api/services`,
+  33 itens reais — raquetes e equipamento, categorias Vendus `175355397`/`139361345`) com
+  card por item (nome, foto, preço, descrição da Vendus) e CTA "Pedir por WhatsApp"
+  pré-preenchido (sem backend de reservas — mesmo padrão já usado em `/reservas`/`/aulas`).
+- **Curadoria deliberada**: categorias Vendus "Serviço" (14 itens B2B — construção/montagem/
+  transporte de campos, ex. `CONSTRUÇÃO BASE PARA CAMPO PADEL 21X11M` 15.000.000 Kz),
+  "Presente" e "Torneio" ficam **fora** da área pública — são faturados diretamente na Vendus
+  pela equipa, nunca aparecem ao cliente final.
+- Nav "Serviços" (`web/lib/site-config.ts`) passou a apontar para `/servicos`; link "Aluguer
+  de material" em `/clube` corrigido (apontava para `/reservas` sem secção própria).
+- Confirmado com `npm run dev` + Playwright: `/api/services` devolve 33 itens; `/servicos`
+  renderiza as 3 secções e os links WhatsApp com a mensagem correta; `/loja` sem erros de
+  consola e sem nenhum item `type_id='S'`.
+- **Fix lateral (bug pré-existente, não só desta área)**: `RevealScanner` (animação
+  scroll-reveal usada em toda a loja/clube/reservas/aulas) só via elementos `.reveal`
+  presentes no DOM no primeiro paint — cards carregados depois via `fetch` client-side
+  (como o grid de `/servicos`) ficavam presos em `opacity:0` para sempre, mesmo ao fazer
+  scroll. Corrigido com `MutationObserver` em `components/ui/RevealScanner.tsx` a re-escanear
+  sempre que o DOM muda. Afeta potencialmente qualquer página com conteúdo assíncrono — vale a
+  pena verificar `/loja` visualmente também.
 
 ## Infraestrutura / Deploy
 

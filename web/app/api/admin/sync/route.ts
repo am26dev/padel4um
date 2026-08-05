@@ -17,7 +17,12 @@ export async function POST() {
   const vendusProducts = await vendusListAll();
   const now = new Date().toISOString();
 
-  const rows = vendusProducts.map((v) => ({
+  // Dedup por reference: o Vendus já teve referências duplicadas no catálogo, o que faz o
+  // upsert em lote falhar ("cannot affect row a second time") se caírem no mesmo batch.
+  const dedup = new Map<string, (typeof vendusProducts)[number]>();
+  for (const v of vendusProducts) if (v.reference) dedup.set(v.reference, v);
+
+  const rows = [...dedup.values()].map((v) => ({
     reference: v.reference,
     vendus_id: v.vendusId,
     name: v.name,
@@ -25,7 +30,8 @@ export async function POST() {
     stock: v.stock,
     category_id: v.categoryId,
     vendus_image_url: v.image,
-    type_id: "P",
+    type_id: v.typeId,
+    description: v.description,
     status: "on",
     synced_at: now,
   }));
@@ -46,7 +52,7 @@ export async function POST() {
 
   return NextResponse.json({
     ok: errors === 0,
-    total: vendusProducts.length,
+    total: rows.length,
     synced_at: now,
     ...(errors > 0 ? { errors } : {}),
   });
