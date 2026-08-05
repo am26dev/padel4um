@@ -15,16 +15,6 @@ export type HeroSlide = {
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    tag: "Clube Padel4um · Hotel Fórum, Luanda",
-    accent: "green",
-    bg: PHO + "comunidade.jpg",
-    titleLine1: "Bem-vindo ao",
-    titleLine2Em: "Padel4um",
-    text: "Muito mais do que uma loja — o ponto de encontro da comunidade de padel de Angola. Joga, equipa-te e evolui connosco.",
-    primary: { label: "Reservar campo", href: "/reservas" },
-    secondary: { label: "Conhecer o clube", href: "/clube" },
-  },
-  {
     tag: "Loja oficial Bullpadel em Angola",
     accent: "blue",
     bg: PHO + "loja-raquetes.jpg",
@@ -35,14 +25,14 @@ export const HERO_SLIDES: HeroSlide[] = [
     secondary: { label: "Produto da semana", href: "#produto-semana" },
   },
   {
-    tag: "Aulas para todos os níveis",
+    tag: "Clube Padel4um · Hotel Fórum, Luanda",
     accent: "green",
-    bg: PHO + "jogo.jpg",
-    titleLine1: "Joga e",
-    titleLine2Em: "evolui connosco",
-    text: "Do iniciante ao competição. Aulas individuais e de grupo com treinadores certificados nos nossos campos Mondo WPT.",
-    primary: { label: "Marcar aula", href: "/aulas" },
-    secondary: { label: "Ver serviços", href: "/aulas" },
+    bg: PHO + "comunidade.jpg",
+    titleLine1: "Bem-vindo ao",
+    titleLine2Em: "Padel4um",
+    text: "2 campos Mondo WPT, aulas com treinadores certificados e uma comunidade de padel a crescer em Luanda. Joga e evolui connosco.",
+    primary: { label: "Reservar campo", href: "/reservas" },
+    secondary: { label: "Marcar aula", href: "/aulas" },
   },
   {
     tag: "Nova coleção têxtil",
@@ -70,15 +60,7 @@ export const NAV: NavItem[] = [
     ],
   },
   { label: "Campos", href: "/clube" },
-  {
-    label: "Serviços",
-    href: "/aulas",
-    children: [
-      { label: "Aulas de padel", href: "/aulas" },
-      { label: "Reservar campo", href: "/reservas" },
-      { label: "Torneios & eventos", href: "/clube#torneios" },
-    ],
-  },
+  { label: "Serviços", href: "/servicos" },
   { label: "Parceiros & Marcas", href: "/parceiros" },
   { label: "Sobre nós", href: "/sobre" },
   { label: "Contacto", href: "/contactos" },

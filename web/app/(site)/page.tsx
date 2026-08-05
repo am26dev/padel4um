@@ -1,22 +1,18 @@
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
-import { kz } from "@/lib/money";
 import { CAT_IMG, CAT_ORDER } from "@/lib/site-config";
 import { HeroCarousel } from "@/components/layout/HeroCarousel";
-import { ProductCard } from "@/components/product/ProductCard";
+import { ProductGrid } from "@/components/product/ProductGrid";
 import { Checks } from "@/components/ui/Checks";
 import { NewsletterForm } from "@/components/ui/NewsletterForm";
+import { getFeaturedProduct, getNewestProducts } from "@/lib/domain/products/query";
 
-const SECURITY = [
-  { i: "lock", t: "Encriptação SSL 256-bit", d: "Todos os dados trafegam cifrados de ponta a ponta. Os teus dados nunca ficam expostos." },
-  { i: "shield", t: "Pagamentos protegidos", d: "Transações processadas em ambiente seguro: Multicaixa Express, transferência e referência." },
-  { i: "card", t: "Antifraude", d: "Verificação em cada transação para proteger contra utilização indevida." },
-  { i: "refresh", t: "Garantia de devolução", d: "14 dias para trocar ou devolver. Compras sem risco." },
-  { i: "truck", t: "Entrega rastreável", d: "Acompanha a tua encomenda até à porta, em toda a Angola." },
-  { i: "headset", t: "Apoio humano dedicado", d: "Equipa real para te ajudar antes, durante e depois da compra." },
-];
+export default async function HomePage() {
+  const [featured, newest] = await Promise.all([
+    getFeaturedProduct(),
+    getNewestProducts(4),
+  ]);
 
-export default function HomePage() {
   return (
     <>
       <HeroCarousel />
@@ -69,60 +65,57 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section section--soft" id="produto-semana">
-        <div className="container">
-          <div className="potw reveal">
-            <div className="potw__art" style={{ background: "#fff" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/img/products/02.jpg"
-                alt="Produto da semana"
-                style={{ maxWidth: "78%", maxHeight: "88%", objectFit: "contain", mixBlendMode: "multiply" }}
-              />
-            </div>
-            <div className="potw__body">
-              <span className="potw__tag">
-                <Icon name="tag" /> Produto da semana
-              </span>
-              <span className="potw__line" style={{ display: "block", marginTop: 16 }}>
-                Bullpadel
-              </span>
-              <h2>T-shirt Técnica Bullpadel Vermelha</h2>
-              <p>T-shirt técnica de competição Bullpadel em tecido respirável de secagem rápida. Liberdade total de movimento no court.</p>
-              <div className="potw__price">
-                <span className="now">{kz(28500)}</span>
+      {featured && (
+        <section className="section section--soft" id="produto-semana">
+          <div className="container">
+            <div className="potw reveal">
+              <div className="potw__art" style={{ background: "#fff" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={featured.img}
+                  alt={featured.name}
+                  style={{ maxWidth: "78%", maxHeight: "88%", objectFit: "contain", mixBlendMode: "multiply" }}
+                />
               </div>
-              <div className="hero__actions">
-                <Link className="btn btn--outline-light btn--lg" href="/loja">
-                  <Icon name="cart" /> Adicionar ao carrinho
-                </Link>
-                <Link className="btn btn--primary btn--lg" href="/loja">
-                  Ver loja
-                </Link>
+              <div className="potw__body">
+                <span className="potw__tag">
+                  <Icon name="tag" /> Produto da semana
+                </span>
+                <span className="potw__line" style={{ display: "block", marginTop: 16 }}>
+                  {featured.brand}
+                </span>
+                <h2>{featured.name}</h2>
+                <p>{featured.desc || "Produto em destaque na loja Padel4um."}</p>
+                <div className="potw__price">
+                  <span className="now">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA", minimumFractionDigits: 0 }).format(featured.price)}</span>
+                </div>
+                <div className="hero__actions">
+                  <Link className="btn btn--primary btn--lg" href={`/produto/${featured.id}`}>
+                    Ver produto
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="section">
-        <div className="container">
-          <div className="shop-toolbar">
-            <div className="section-head" style={{ marginBottom: 0 }}>
-              <span className="eyebrow">Mais vendidos</span>
-              <h2>Escolhidos pela comunidade</h2>
+      {newest.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="shop-toolbar">
+              <div className="section-head" style={{ marginBottom: 0 }}>
+                <span className="eyebrow">Acabaram de chegar</span>
+                <h2>Novidades Bullpadel</h2>
+              </div>
+              <Link href="/loja" className="btn btn--ghost">
+                Ver toda a loja
+              </Link>
             </div>
-            <Link href="/loja" className="btn btn--ghost">
-              Ver toda a loja
-            </Link>
+            <ProductGrid products={newest} />
           </div>
-          <div className="product-grid">
-            <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>
-              <Link href="/loja" style={{ color: "var(--blue-600)" }}>Explora a loja</Link> para veres os produtos disponíveis.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="section section--navy">
         <div className="container">
@@ -136,11 +129,11 @@ export default function HomePage() {
               <h2>Muito mais do que uma loja</h2>
               <p style={{ color: "var(--slate-300)", marginTop: 14 }}>
                 No Hotel Fórum, em Luanda, somos um ponto de encontro da comunidade de padel. 2 campos exteriores com
-                superfície profissional Mondo WPT, balneários e o ambiente certo para jogar e evoluir.
+                superfície profissional Mondo WPT, balneários e o ambiente certo para jogar e evoluires.
               </p>
               <Checks
                 items={[
-                  <><b>Reserva online</b> de campos em poucos segundos</>,
+                  <><b>Reserva o teu campo</b> — confirmamos por WhatsApp</>,
                   <><b>Aulas para todos os níveis</b>, do iniciante ao competição</>,
                   <><b>Torneios e eventos</b> para a comunidade</>,
                   <><b>Balneários masculino e feminino</b> equipados</>,
@@ -161,47 +154,6 @@ export default function HomePage() {
       </section>
 
       <section className="section">
-        <div className="container">
-          <div className="section-head center">
-            <span className="eyebrow">Acabaram de chegar</span>
-            <h2>Novidades Bullpadel</h2>
-            <p>O têxtil e o equipamento mais recente da coleção.</p>
-          </div>
-          <div className="product-grid">
-            <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>
-              <Link href="/loja" style={{ color: "var(--blue-600)" }}>Visita a loja</Link> para veres as novidades.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="community reveal">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/photos/comunidade.jpg" alt="Comunidade Padel4um em Luanda" loading="lazy" />
-            <div>
-              <span className="eyebrow" style={{ color: "var(--lime-500)", justifyContent: "center" }}>
-                A nossa comunidade
-              </span>
-              <h2 style={{ color: "#fff", fontSize: "clamp(1.8rem,3.5vw,2.8rem)", marginTop: 14 }}>
-                Junta-te à maior comunidade
-                <br />
-                de padel de Angola
-              </h2>
-              <p style={{ color: "var(--slate-300)", maxWidth: 560, margin: "14px auto 0" }}>
-                Jogadores de todos os níveis encontram-se no Padel4um. Vem jogar, aprender e fazer parte.
-              </p>
-              <div className="hero__actions" style={{ justifyContent: "center", marginTop: 26 }}>
-                <Link href="/reservas" className="btn btn--accent btn--lg">Reservar campo</Link>
-                <Link href="/aulas" className="btn btn--outline-light btn--lg">Marcar aula</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--soft">
         <div className="container">
           <p
             className="text-center"
@@ -254,25 +206,6 @@ export default function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/assets/img/hero/hero-players.jpg" alt="Aulas de padel no Padel4um, Luanda" loading="lazy" />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--navy">
-        <div className="container">
-          <div className="section-head center">
-            <span className="eyebrow">Compra com confiança</span>
-            <h2>Os melhores critérios de segurança</h2>
-            <p>A tua compra protegida em cada etapa.</p>
-          </div>
-          <div className="sec-grid">
-            {SECURITY.map((s) => (
-              <div className="sec-card reveal" key={s.t}>
-                <div className="sec-card__icon"><Icon name={s.i} /></div>
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
