@@ -132,7 +132,7 @@ export default function ContactosPage() {
                 style={{ aspectRatio: "16/10", boxShadow: "none", border: "1px solid var(--line)" }}
               >
                 <iframe
-                  title="Mapa Padel4um"
+                  title="Mapa da loja PADEL4U"
                   width="100%"
                   height="100%"
                   style={{ border: 0, display: "block" }}

@@ -88,9 +88,9 @@ export function Header() {
         </div>
 
         <div className="header__main container">
-          <Link href="/" className="brand" aria-label="PADEL4ALL — início da loja">
+          <Link href="/" className="brand" aria-label="PADEL4U — início da loja">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/brand/padel4all.png" alt="PADEL4ALL" className="brand-logo" />
+            <img src="/assets/img/brand/padel4u.png" alt="PADEL4U by EMSFITNESS" className="brand-logo" />
           </Link>
 
           <nav className="nav" id="main-nav" aria-label="Menu da loja">
@@ -149,9 +149,9 @@ export function Header() {
       {/* Drawer de navegação mobile */}
       <div className={`mobile-nav ${mobileOpen ? "open" : ""}`} aria-modal="true" role="dialog" aria-label="Menu de navegação">
         <div className="mobile-nav__head">
-          <Link href="/" className="brand" aria-label="PADEL4ALL — início da loja">
+          <Link href="/" className="brand" aria-label="PADEL4U — início da loja">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/brand/padel4all.png" alt="PADEL4ALL" className="brand-logo" />
+            <img src="/assets/img/brand/padel4u.png" alt="PADEL4U by EMSFITNESS" className="brand-logo" />
           </Link>
           <button className="icon-btn" style={{ color: "#fff" }} onClick={() => setMobileOpen(false)} aria-label="Fechar menu">
             <Icon name="close" />

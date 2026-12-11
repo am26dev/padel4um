@@ -130,7 +130,7 @@ export default function CheckoutPage() {
             </div>
             <h2>Pedido recebido!</h2>
             <p style={{ color: "var(--muted)", marginTop: 10 }}>
-              Obrigado pela tua compra na Padel4um. Enviámos os detalhes de pagamento para o teu email. O teu
+              Obrigado pela tua compra na PADEL4U. Enviámos os detalhes de pagamento para o teu email. O teu
               pedido <b>{success.orderId}</b> está a ser preparado.
             </p>
             <div style={{ marginTop: 18 }}>
