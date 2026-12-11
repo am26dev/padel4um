@@ -42,8 +42,8 @@
   --accent: var(--yellow); /* amarelo como acento principal */
 
   /* Type */
-  --font-display: var(--font-sora), "Segoe UI", system-ui, sans-serif;
-  --font-body: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-poppins), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-roboto), "Segoe UI", system-ui, sans-serif;
 
   /* Radius & shadow */
   --r-sm: 8px;
@@ -3390,5 +3390,132 @@ ul {
   [role="dialog"] .grid-cols-2,
   [role="dialog"] .grid-cols-3 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* PADEL4ALL storefront */
+.storefront {
+  --navy-950: #102d46;
+  --navy-900: #143959;
+  --navy-800: #1b486e;
+  --navy-700: #25577f;
+  --blue-600: #2b659b;
+  --blue-500: #4381bd;
+  --blue-400: #70a8de;
+  --yellow: #acd2f5;
+  --accent: #acd2f5;
+  --header-h: 168px;
+  --maxw: 1210px;
+}
+
+.storefront .topbar {
+  background: #3976af;
+  color: #fff;
+}
+
+.storefront .topbar a,
+.storefront .topbar__promo {
+  color: #fff;
+}
+
+.storefront .topbar__promo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.storefront .hero__tag {
+  color: #d3e9ff;
+  background: rgba(43, 101, 155, 0.35);
+  border-color: rgba(172, 210, 245, 0.45);
+}
+
+.storefront .hero h1 em {
+  color: #acd2f5;
+}
+
+.storefront .topbar a:hover {
+  text-decoration: underline;
+}
+
+.storefront .header__main {
+  height: 100px;
+  justify-content: space-between;
+}
+
+.storefront .header__main .brand-logo {
+  height: 50px;
+}
+
+.storefront .footer__brand .brand-logo {
+  height: 52px;
+  max-width: 190px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.storefront .mobile-nav__head .brand {
+  background: #fff;
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+}
+
+.storefront .btn--accent {
+  background: var(--blue-600);
+  color: #fff;
+}
+
+.storefront .btn--accent:hover {
+  background: var(--navy-900);
+}
+
+.storefront #categorias {
+  scroll-margin-top: var(--header-h);
+}
+
+@media (min-width: 981px) {
+  .storefront .topbar .container {
+    height: 51px;
+  }
+
+  .storefront .header__main {
+    height: 117px;
+  }
+
+  .storefront .header__main .brand-logo {
+    height: 53px;
+  }
+}
+
+@media (max-width: 600px) {
+  .storefront .feature-strip .container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .storefront .feature {
+    padding: 12px 0;
+    gap: 8px;
+  }
+
+  .storefront .feature__icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+
+  .storefront {
+    --header-h: 100px;
+  }
+
+  .storefront .header__main {
+    height: 72px;
+    gap: 8px;
+  }
+
+  .storefront .header__main .brand-logo {
+    height: 38px;
+    max-width: 132px;
+    object-fit: contain;
   }
 }

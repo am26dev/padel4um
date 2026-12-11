@@ -113,9 +113,6 @@ export default function ContaPage() {
                 <Link href="/conta/pedidos" className="btn btn--ghost btn--block" style={{ justifyContent: "flex-start", gap: 10 }}>
                   <Icon name="cart" /> Os meus pedidos
                 </Link>
-                <Link href="/conta/reservas" className="btn btn--ghost btn--block" style={{ justifyContent: "flex-start", gap: 10 }}>
-                  <Icon name="cal" /> As minhas reservas de campo
-                </Link>
                 <Link href="/favoritos" className="btn btn--ghost btn--block" style={{ justifyContent: "flex-start", gap: 10 }}>
                   <Icon name="heart" /> Lista de desejos
                 </Link>

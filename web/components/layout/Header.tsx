@@ -36,12 +36,12 @@ export function Header() {
 
   function isActive(href: string) {
     const clean = href.split("?")[0].split("#")[0];
-    return clean === pathname || (clean === "/" && pathname === "/");
+    return clean === pathname || (clean === "/loja" && pathname === "/");
   }
 
   function isActiveBot(href: string) {
     if (href === "/") return pathname === "/";
-    return pathname.startsWith(href);
+    return pathname === href || pathname.startsWith(href + "/");
   }
 
   function handleDropdownClick(e: React.MouseEvent, idx: number) {
@@ -83,18 +83,17 @@ export function Header() {
               <span className="topbar__promo">
                 <Icon name="lock" /> Pagamento seguro
               </span>
-              <Link href="/contactos">Ajuda</Link>
             </div>
           </div>
         </div>
 
         <div className="header__main container">
-          <Link href="/" className="brand" aria-label="Padel4um — início">
+          <Link href="/" className="brand" aria-label="PADEL4ALL — início da loja">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/brand/logo-preto.svg" alt="Padel4um — Padel Fórum" className="brand-logo" />
+            <img src="/assets/img/brand/padel4all.png" alt="PADEL4ALL" className="brand-logo" />
           </Link>
 
-          <nav className="nav" id="main-nav">
+          <nav className="nav" id="main-nav" aria-label="Menu da loja">
             {NAV.map((n, idx) =>
               n.children ? (
                 <div className={`has-dropdown ${openDropdown === idx ? "open" : ""}`} key={n.label}>
@@ -150,9 +149,9 @@ export function Header() {
       {/* Drawer de navegação mobile */}
       <div className={`mobile-nav ${mobileOpen ? "open" : ""}`} aria-modal="true" role="dialog" aria-label="Menu de navegação">
         <div className="mobile-nav__head">
-          <Link href="/" className="brand" aria-label="Padel4um — início">
+          <Link href="/" className="brand" aria-label="PADEL4ALL — início da loja">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/brand/logo-branco.svg" alt="Padel4um" className="brand-logo" />
+            <img src="/assets/img/brand/padel4all.png" alt="PADEL4ALL" className="brand-logo" />
           </Link>
           <button className="icon-btn" style={{ color: "#fff" }} onClick={() => setMobileOpen(false)} aria-label="Fechar menu">
             <Icon name="close" />
@@ -200,12 +199,6 @@ export function Header() {
             );
           })}
         </nav>
-
-        <div className="mobile-nav__cta">
-          <Link className="btn btn--accent btn--block" href="/reservas" onClick={() => setMobileOpen(false)}>
-            <Icon name="cal" /> Reservar campo
-          </Link>
-        </div>
 
         <div className="mobile-nav__contact">
           <a href="tel:+244933233556"><Icon name="phone" /> +244 933 233 556</a>

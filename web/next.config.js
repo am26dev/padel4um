@@ -1,8 +1,24 @@
+const institutionalSite = "https://react.padel4all.ao";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
   images: {
     unoptimized: true,
+  },
+  async redirects() {
+    return [
+      ["/sobre", "/sobre-nos"],
+      ["/clube", "/clube"],
+      ["/servicos", "/servicos/venda-e-instalacao"],
+      ["/parceiros", "/sobre-nos"],
+      ["/reservas", "/portfolio/hotel-forum"],
+      ["/aulas", "/contacto"],
+    ].map(([source, path]) => ({
+      source,
+      destination: institutionalSite + path,
+      permanent: false,
+    }));
   },
   async headers() {
     return [

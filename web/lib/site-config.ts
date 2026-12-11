@@ -18,39 +18,30 @@ export const HERO_SLIDES: HeroSlide[] = [
     tag: "Loja oficial Bullpadel em Angola",
     accent: "blue",
     bg: PHO + "loja-raquetes.jpg",
-    titleLine1: "Equipa-te com a",
+    titleLine1: "Loja de Padel",
     titleLine2Em: "Bullpadel",
     text: "Raquetes, têxtil, calçado e acessórios da marca de referência. Produtos originais, entregues em toda a Angola.",
     primary: { label: "Ver loja", href: "/loja" },
-    secondary: { label: "Produto da semana", href: "#produto-semana" },
-  },
-  {
-    tag: "Clube Padel4um · Hotel Fórum, Luanda",
-    accent: "green",
-    bg: PHO + "comunidade.jpg",
-    titleLine1: "Bem-vindo ao",
-    titleLine2Em: "Padel4um",
-    text: "2 campos Mondo WPT, aulas com treinadores certificados e uma comunidade de padel a crescer em Luanda. Joga e evolui connosco.",
-    primary: { label: "Reservar campo", href: "/reservas" },
-    secondary: { label: "Marcar aula", href: "/aulas" },
+    secondary: { label: "Ver categorias", href: "#categorias" },
   },
   {
     tag: "Nova coleção têxtil",
-    accent: "green",
+    accent: "blue",
     bg: PHO + "treino.jpg",
     titleLine1: "Estilo dentro e",
     titleLine2Em: "fora do court",
-    text: "T-shirts, regatas, saias e calções Bullpadel. Conforto técnico para jogar e representar o teu clube.",
+    text: "T-shirts, regatas, saias e calções Bullpadel. Conforto técnico para jogar e treinar.",
     primary: { label: "Ver têxtil", href: "/loja?cat=tshirts" },
-    secondary: { label: "Ver saldos", href: "/loja?sale=1" },
+    secondary: { label: "Ver catálogo", href: "/loja" },
   },
 ];
 
 export type NavChild = { label: string; href: string; strong?: boolean };
 export type NavItem = { label: string; href: string; children?: NavChild[] };
 
+export const PADEL4ALL_URL = "https://react.padel4all.ao";
+
 export const NAV: NavItem[] = [
-  { label: "Padel4um", href: "/" },
   {
     label: "Loja de Padel",
     href: "/loja",
@@ -59,11 +50,8 @@ export const NAV: NavItem[] = [
       { label: "Ver toda a loja", href: "/loja", strong: true },
     ],
   },
-  { label: "Campos", href: "/clube" },
-  { label: "Serviços", href: "/servicos" },
-  { label: "Parceiros & Marcas", href: "/parceiros" },
-  { label: "Sobre nós", href: "/sobre" },
-  { label: "Contacto", href: "/contactos" },
+  { label: "Apoio à compra", href: "/contactos" },
+  { label: "Padel4All", href: PADEL4ALL_URL },
 ];
 
 export const CAT_IMG: Record<string, string> = {

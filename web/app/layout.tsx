@@ -1,43 +1,43 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, Inter } from "next/font/google";
+import { Poppins, Roboto } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { RevealScanner } from "@/components/ui/RevealScanner";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 
-const sora = Sora({
+const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-sora",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-poppins",
   display: "swap",
 });
 
-const inter = Inter({
+const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Padel4um — A loja online de padel nº1 de Angola | Clube & Bullpadel",
+  title: "Loja de Padel | PADEL4ALL Angola",
   description:
-    "Loja online de padel em Angola e Clube Padel4um no Hotel Fórum, Luanda. Raquetes, têxtil e acessórios Bullpadel, reserva de campos e aulas. Pagamento seguro.",
-  icons: { icon: "/assets/img/favicon.svg" },
+    "Loja online de padel da PADEL4ALL em Angola, operada pela Padel4um. Compra raquetes, vestuário e acessórios Bullpadel.",
+  icons: { icon: "/assets/img/brand/padel4all-icon.png" },
   openGraph: {
-    title: "Padel4um — A melhor loja de padel de Angola",
+    title: "Loja de Padel | PADEL4ALL Angola",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a1f3c",
+  themeColor: "#143959",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt" className={`${sora.variable} ${inter.variable}`}>
+    <html lang="pt-AO" className={`${poppins.variable} ${roboto.variable}`}>
       <body>
         <QueryProvider>
           <ToastProvider>
