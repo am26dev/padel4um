@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
+import { PADEL4ALL_URL } from "@/lib/site-config";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -10,19 +11,13 @@ export function Footer() {
         <div className="footer__top">
           <div className="footer__brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/brand/logo-branco.svg" alt="Padel4um — Padel Fórum" className="brand-logo" />
-            <p>
-              A loja online de padel nº1 de Angola e o teu clube no Hotel Fórum, Luanda. Loja oficial Bullpadel. Joga,
-              equipa-te e evolui connosco.
-            </p>
+            <img src="/assets/img/brand/padel4all-footer.png" alt="PADEL4ALL" className="brand-logo" />
+            <p>Loja de padel da Padel4All, operada pela Padel4um. Raquetes, vestuário e acessórios Bullpadel.</p>
             <div className="footer__social">
-              <a href="https://wa.me/244926323261" aria-label="WhatsApp" target="_blank" rel="noopener">
-                <Icon name="whatsapp" />
-              </a>
-              <a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener">
+              <a href="https://www.instagram.com/padel4all_angola/" aria-label="Instagram" target="_blank" rel="noopener">
                 <Icon name="instagram" />
               </a>
-              <a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener">
+              <a href="https://www.facebook.com/people/Padel-4-All-Angola/61586647751980/" aria-label="Facebook" target="_blank" rel="noopener">
                 <Icon name="facebook" />
               </a>
             </div>
@@ -33,16 +28,13 @@ export function Footer() {
             <Link href="/loja?cat=tshirts">T-shirts & Regatas</Link>
             <Link href="/loja?cat=saia">Saias</Link>
             <Link href="/loja?cat=sacos">Pastas & Sacos</Link>
-            <Link href="/loja?sale=1">Saldos</Link>
+            <Link href="/loja">Todo o catálogo</Link>
           </div>
           <div className="footer__col">
-            <h4>Clube</h4>
-            <Link href="/reservas">Reservar campo</Link>
-            <Link href="/aulas">Aulas de padel</Link>
-            <Link href="/clube">Os campos</Link>
-            <Link href="/parceiros">Parceiros & Marcas</Link>
-            <Link href="/sobre">Sobre nós</Link>
-            <Link href="/contactos">Contactos</Link>
+            <h4>Apoio à compra</h4>
+            <Link href="/conta/pedidos">As minhas encomendas</Link>
+            <Link href="/contactos">Contactos da loja</Link>
+            <a href={PADEL4ALL_URL}>Site Padel4All</a>
           </div>
           <div className="footer__col footer__contact">
             <h4>Visita-nos</h4>
@@ -52,9 +44,6 @@ export function Footer() {
               </li>
               <li>
                 <Icon name="phone" /> +244 933 233 556 · +244 933 233 555
-              </li>
-              <li>
-                <Icon name="whatsapp" /> Reservas: +244 926 323 261
               </li>
               <li>
                 <Icon name="mail" /> padel4um@padel4all.ao
@@ -84,9 +73,6 @@ export function Footer() {
         <div className="footer__bottom">
           <span>© {year} Padel4um — Grupo Padel4all. Todos os direitos reservados.</span>
           <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-            <Link href="/parceiros">Parceiros & Marcas</Link>
-            <a href="#">Termos & Condições</a>
-            <a href="#">Privacidade</a>
             <Link href="/admin">Área reservada</Link>
           </span>
         </div>

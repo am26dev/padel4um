@@ -8,7 +8,6 @@ import { useToast } from "@/components/ui/ToastProvider";
 const INFO = [
   { ic: "pin", title: "Morada", lines: ["Hotel Fórum, Travessa Ho Chi Minh,", "Alvalade — Luanda, Angola"] },
   { ic: "phone", title: "Telefone", lines: ["+244 933 233 556 · +244 933 233 555"] },
-  { ic: "whatsapp", title: "WhatsApp (reservas)", lines: ["+244 926 323 261"] },
   { ic: "mail", title: "Email", lines: ["padel4um@padel4all.ao"] },
   { ic: "clock", title: "Horário", lines: ["Seg–Sáb · 08:00 – 22:00"] },
 ];
@@ -40,7 +39,7 @@ export default function ContactosPage() {
         toast("Mensagem enviada! Respondemos o mais breve possível.");
         formRef.current.reset();
       } else {
-        toast("Erro ao enviar. Tenta via WhatsApp.");
+        toast("Erro ao enviar. Tenta por e-mail.");
       }
     } catch {
       toast("Sem ligação. Tenta novamente.");
@@ -56,7 +55,7 @@ export default function ContactosPage() {
           <div className="breadcrumb">
             <Link href="/">Início</Link> / <span>Contactos</span>
           </div>
-          <h1>Fala connosco</h1>
+          <h1>Apoio à compra</h1>
           <p>Estamos no Hotel Fórum, em Luanda. Passa por cá, liga ou envia-nos uma mensagem.</p>
         </div>
       </section>
@@ -79,9 +78,8 @@ export default function ContactosPage() {
                   <label>Assunto</label>
                   <select name="assunto">
                     <option>Loja / Encomendas</option>
-                    <option>Reserva de campo</option>
-                    <option>Aulas</option>
-                    <option>Torneios & eventos</option>
+                    <option>Pagamento e entrega</option>
+                    <option>Trocas e devoluções</option>
                     <option>Outro</option>
                   </select>
                 </div>
@@ -122,13 +120,11 @@ export default function ContactosPage() {
                   ))}
                 </ul>
                 <a
-                  href="https://wa.me/244926323261"
-                  target="_blank"
-                  rel="noopener"
+                  href="mailto:padel4um@padel4all.ao"
                   className="btn btn--accent btn--block"
                   style={{ marginTop: 18 }}
                 >
-                  <Icon name="whatsapp" /> Falar no WhatsApp
+                  <Icon name="mail" /> Enviar e-mail
                 </a>
               </div>
               <div

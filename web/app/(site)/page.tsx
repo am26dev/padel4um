@@ -3,8 +3,6 @@ import { Icon } from "@/lib/icons";
 import { CAT_IMG, CAT_ORDER } from "@/lib/site-config";
 import { HeroCarousel } from "@/components/layout/HeroCarousel";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { Checks } from "@/components/ui/Checks";
-import { NewsletterForm } from "@/components/ui/NewsletterForm";
 import { getFeaturedProduct, getNewestProducts } from "@/lib/domain/products/query";
 
 export default async function HomePage() {
@@ -38,12 +36,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" id="categorias">
         <div className="container">
           <div className="section-head center">
             <span className="eyebrow">Explora por categoria</span>
             <h2>Tudo para o teu jogo</h2>
-            <p>Da raquete ao têxtil — equipamento Bullpadel e merch do clube.</p>
+            <p>Raquetes, vestuário e acessórios Bullpadel.</p>
           </div>
           <div className="cat-grid">
             {CAT_ORDER.map((id) => {
@@ -117,42 +115,6 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="section section--navy">
-        <div className="container">
-          <div className="split">
-            <div className="photo-media reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/img/photos/jogo.jpg" alt="Jogo de padel no Padel4um, Luanda" loading="lazy" />
-            </div>
-            <div className="reveal">
-              <span className="eyebrow">Clube Padel4um</span>
-              <h2>Muito mais do que uma loja</h2>
-              <p style={{ color: "var(--slate-300)", marginTop: 14 }}>
-                No Hotel Fórum, em Luanda, somos um ponto de encontro da comunidade de padel. 2 campos exteriores com
-                superfície profissional Mondo WPT, balneários e o ambiente certo para jogar e evoluires.
-              </p>
-              <Checks
-                items={[
-                  <><b>Reserva o teu campo</b> — confirmamos por WhatsApp</>,
-                  <><b>Aulas para todos os níveis</b>, do iniciante ao competição</>,
-                  <><b>Torneios e eventos</b> para a comunidade</>,
-                  <><b>Balneários masculino e feminino</b> equipados</>,
-                ]}
-              />
-              <div className="stat-row">
-                <div className="stat"><b>2</b><span>Campos Mondo WPT</span></div>
-                <div className="stat"><b>+500</b><span>Jogadores</span></div>
-                <div className="stat"><b>7</b><span>Dias por semana</span></div>
-              </div>
-              <div className="hero__actions" style={{ marginTop: 30 }}>
-                <Link href="/reservas" className="btn btn--accent">Reservar campo</Link>
-                <Link href="/clube" className="btn btn--outline-light">Conhecer o clube</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <p
@@ -167,55 +129,10 @@ export default async function HomePage() {
               marginBottom: 26,
             }}
           >
-            Marcas & parceiros oficiais
+            Marcas de padel
           </p>
           <div className="brand-strip">
             <span>BULLPADEL</span><span>HESACORE</span><span>PREMIER&nbsp;PADEL</span><span>FIP</span>
-          </div>
-          <p className="text-center" style={{ marginTop: 26 }}>
-            <Link href="/parceiros" className="btn btn--ghost">Ver todos os parceiros & marcas</Link>
-          </p>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="split">
-            <div className="reveal">
-              <span className="eyebrow">Aulas de Padel</span>
-              <h2>Aprende com os melhores treinadores</h2>
-              <p style={{ color: "var(--muted)", marginTop: 14 }}>
-                Do iniciante ao avançado. Aulas individuais e de grupo com treinadores certificados. Evolui o teu
-                jogo no Padel4um.
-              </p>
-              <Checks
-                style={{ marginTop: 22 }}
-                items={[
-                  <><b>Iniciantes</b> — aprende as bases do padel</>,
-                  <><b>Intermédio</b> — melhora a técnica e táctica</>,
-                  <><b>Avançado</b> — treino de competição</>,
-                  <><b>Aulas para crianças</b> — a partir dos 6 anos</>,
-                ]}
-              />
-              <div className="hero__actions" style={{ marginTop: 30 }}>
-                <Link href="/aulas" className="btn btn--primary">Marcar aula</Link>
-                <Link href="/aulas#niveis" className="btn btn--ghost">Ver todos os níveis</Link>
-              </div>
-            </div>
-            <div className="split__media reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/img/hero/hero-players.jpg" alt="Aulas de padel no Padel4um, Luanda" loading="lazy" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="newsletter reveal">
-            <h2>-10% na tua primeira compra</h2>
-            <p>Subscreve e recebe novidades, promoções e dicas de jogo do Padel4um.</p>
-            <NewsletterForm />
           </div>
         </div>
       </section>

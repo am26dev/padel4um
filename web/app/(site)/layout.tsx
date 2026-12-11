@@ -10,10 +10,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <CustomerAuthProvider>
       <FavoritesProvider>
         <SearchProvider>
-          <Header />
-          {children}
-          <Footer />
-          <AuthModal />
+          <div className="storefront">
+            <Header />
+            {children}
+            <Footer />
+            <AuthModal />
+          </div>
         </SearchProvider>
       </FavoritesProvider>
     </CustomerAuthProvider>
