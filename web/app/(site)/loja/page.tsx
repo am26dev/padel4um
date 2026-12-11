@@ -88,7 +88,7 @@ function LojaContent() {
 
   const totalPages = Math.ceil(total / perPage);
 
-  let pageTitle = "Loja Padel4um";
+  let pageTitle = "Loja PADEL4U";
   let pageSub = "Equipamento oficial Bullpadel. Pagamentos seguros Pay4all — é-Kwanza & Multicaixa Express.";
   let breadcrumb = "Loja";
   if (cats.size === 1) {

@@ -245,7 +245,7 @@ export default function ProdutoPage({
           <div className={`pdp-tab-panel ${tab === "desc" ? "active" : ""}`}>
             <p>
               {p.desc ||
-                "Produto Bullpadel original. Disponível na Padel4um, a loja de padel de referência em Angola e clube no Hotel Fórum, Luanda."}
+                "Produto Bullpadel original. Disponível na loja online PADEL4U."}
             </p>
           </div>
           {tab === "specs" && (

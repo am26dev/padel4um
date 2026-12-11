@@ -11,8 +11,8 @@ export function Footer() {
         <div className="footer__top">
           <div className="footer__brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/img/brand/padel4all-footer.png" alt="PADEL4ALL" className="brand-logo" />
-            <p>Loja de padel da Padel4All, operada pela Padel4um. Raquetes, vestuário e acessórios Bullpadel.</p>
+            <img src="/assets/img/brand/padel4u.png" alt="PADEL4U by EMSFITNESS" className="brand-logo" />
+            <p>PADEL4U by EMSFITNESS. Raquetes, vestuário e acessórios Bullpadel.</p>
             <div className="footer__social">
               <a href="https://www.instagram.com/padel4all_angola/" aria-label="Instagram" target="_blank" rel="noopener">
                 <Icon name="instagram" />
@@ -71,7 +71,7 @@ export function Footer() {
           </div>
         </div>
         <div className="footer__bottom">
-          <span>© {year} Padel4um — Grupo Padel4all. Todos os direitos reservados.</span>
+          <span>© {year} PADEL4U by EMSFITNESS. Todos os direitos reservados.</span>
           <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
             <Link href="/admin">Área reservada</Link>
           </span>

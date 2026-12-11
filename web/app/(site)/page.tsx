@@ -83,7 +83,7 @@ export default async function HomePage() {
                   {featured.brand}
                 </span>
                 <h2>{featured.name}</h2>
-                <p>{featured.desc || "Produto em destaque na loja Padel4um."}</p>
+                <p>{featured.desc || "Produto em destaque na loja PADEL4U."}</p>
                 <div className="potw__price">
                   <span className="now">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA", minimumFractionDigits: 0 }).format(featured.price)}</span>
                 </div>

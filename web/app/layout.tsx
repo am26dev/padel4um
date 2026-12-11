@@ -21,12 +21,12 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Loja de Padel | PADEL4ALL Angola",
+  title: "PADEL4U by EMSFITNESS | Loja de Padel",
   description:
-    "Loja online de padel da PADEL4ALL em Angola, operada pela Padel4um. Compra raquetes, vestuário e acessórios Bullpadel.",
-  icons: { icon: "/assets/img/brand/padel4all-icon.png" },
+    "PADEL4U by EMSFITNESS é uma loja online de padel em Angola. Compra raquetes, vestuário e acessórios Bullpadel.",
+  icons: { icon: "/assets/img/brand/padel4u-icon.png" },
   openGraph: {
-    title: "Loja de Padel | PADEL4ALL Angola",
+    title: "PADEL4U by EMSFITNESS | Loja de Padel",
     type: "website",
   },
 };
