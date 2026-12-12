@@ -472,7 +472,7 @@ ul {
   position: fixed;
   inset: 0;
   z-index: 299;
-  background: rgba(7, 24, 46, 0.55);
+  background: rgba(var(--shadow-rgb, 7, 24, 46), 0.55);
   backdrop-filter: blur(2px);
   opacity: 0;
   pointer-events: none;
@@ -615,7 +615,7 @@ ul {
     height: 60px;
     background: #fff;
     border-top: 1px solid var(--line);
-    box-shadow: 0 -2px 16px rgba(7, 24, 46, 0.1);
+    box-shadow: 0 -2px 16px rgba(var(--shadow-rgb, 7, 24, 46), 0.1);
     z-index: 150;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -704,9 +704,9 @@ ul {
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(7, 24, 46, 0.92) 0%,
-    rgba(7, 24, 46, 0.75) 50%,
-    rgba(7, 24, 46, 0.4) 100%
+    rgba(var(--shadow-rgb, 7, 24, 46), 0.92) 0%,
+    rgba(var(--shadow-rgb, 7, 24, 46), 0.75) 50%,
+    rgba(var(--shadow-rgb, 7, 24, 46), 0.4) 100%
   );
   z-index: 1;
 }
@@ -965,7 +965,7 @@ ul {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 20%, rgba(7, 24, 46, 0.88));
+  background: linear-gradient(180deg, transparent 20%, rgba(var(--shadow-rgb, 7, 24, 46), 0.88));
   z-index: -1;
 }
 .cat-card__bg {
@@ -2770,7 +2770,7 @@ ul {
 .cmd-overlay__bg {
   position: absolute;
   inset: 0;
-  background: rgba(7, 24, 46, 0.55);
+  background: rgba(var(--shadow-rgb, 7, 24, 46), 0.55);
   backdrop-filter: blur(4px);
   animation: cmd-fade 0.18s ease;
 }
@@ -2787,7 +2787,7 @@ ul {
   max-width: 720px;
   background: #fff;
   border-radius: 0 0 20px 20px;
-  box-shadow: 0 24px 64px rgba(7, 24, 46, 0.2);
+  box-shadow: 0 24px 64px rgba(var(--shadow-rgb, 7, 24, 46), 0.2);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
@@ -3146,9 +3146,9 @@ ul {
   inset: 0;
   background: linear-gradient(
     100deg,
-    rgba(7, 24, 46, 0.92) 0%,
-    rgba(7, 24, 46, 0.78) 42%,
-    rgba(7, 24, 46, 0.35) 100%
+    rgba(var(--shadow-rgb, 7, 24, 46), 0.92) 0%,
+    rgba(var(--shadow-rgb, 7, 24, 46), 0.78) 42%,
+    rgba(var(--shadow-rgb, 7, 24, 46), 0.35) 100%
   );
 }
 .hero__inner {
@@ -3213,7 +3213,7 @@ ul {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(7, 24, 46, 0.66);
+  background: rgba(var(--shadow-rgb, 7, 24, 46), 0.66);
   z-index: 1;
 }
 .community > * {
@@ -3393,26 +3393,53 @@ ul {
   }
 }
 
-/* PADEL4ALL storefront */
+/* PADEL4U storefront palette */
 .storefront {
-  --navy-950: #102d46;
-  --navy-900: #143959;
-  --navy-800: #1b486e;
-  --navy-700: #25577f;
-  --blue-600: #2b659b;
-  --blue-500: #4381bd;
-  --blue-400: #70a8de;
-  --yellow: #acd2f5;
-  --accent: #acd2f5;
+  --brand-black: #120f0e;
+  --brand-red: #d93a2c;
+  --brand-red-dark: #b52d22;
+  --brand-lime: #88bb3c;
+  --shadow-rgb: 18, 15, 14;
+  --navy-950: var(--brand-black);
+  --navy-900: #1a1716;
+  --navy-800: #282322;
+  --navy-700: #403735;
+  --blue-600: var(--brand-red-dark);
+  --blue-500: var(--brand-red);
+  --blue-400: #ec786e;
+  --lime-500: var(--brand-lime);
+  --lime-600: #679422;
+  --lime-700: #46671a;
+  --green: var(--brand-lime);
+  --yellow: var(--brand-lime);
+  --ink: var(--brand-black);
+  --slate-700: #3f3836;
+  --slate-500: #665d59;
+  --slate-400: #8d827d;
+  --slate-300: #c9c1bd;
+  --slate-200: #e7e2df;
+  --slate-100: #f4f1ef;
+  --slate-50: #faf8f7;
+  --bg-soft: var(--slate-50);
+  --text: var(--ink);
+  --muted: var(--slate-500);
+  --line: var(--slate-200);
+  --primary: var(--brand-red-dark);
+  --accent: var(--brand-lime);
+  --shadow-sm: 0 2px 8px rgba(var(--shadow-rgb), 0.06);
+  --shadow-md: 0 12px 30px rgba(var(--shadow-rgb), 0.1);
+  --shadow-lg: 0 24px 60px rgba(var(--shadow-rgb), 0.16);
   --header-h: 168px;
   --maxw: 1210px;
+  color: var(--text);
+  background: #fff;
 }
 
 .storefront .topbar {
-  background: #3976af;
+  background: var(--brand-black);
+  border-bottom: 3px solid var(--brand-red);
   color: #fff;
 }
-
 .storefront .topbar a,
 .storefront .topbar__promo {
   color: #fff;
@@ -3425,13 +3452,13 @@ ul {
 }
 
 .storefront .hero__tag {
-  color: #d3e9ff;
-  background: rgba(43, 101, 155, 0.35);
-  border-color: rgba(172, 210, 245, 0.45);
+  color: var(--brand-lime);
+  background: rgba(18, 15, 14, 0.75);
+  border-color: var(--brand-lime);
 }
 
 .storefront .hero h1 em {
-  color: #acd2f5;
+  color: var(--brand-lime);
 }
 
 .storefront .topbar a:hover {
@@ -3469,7 +3496,18 @@ ul {
 }
 
 .storefront .btn--accent:hover {
-  background: var(--navy-900);
+  background: var(--brand-black);
+  box-shadow: 0 10px 24px rgba(var(--shadow-rgb), 0.22);
+}
+
+.storefront .nav a.active,
+.storefront .nav a:hover {
+  color: var(--brand-red-dark);
+  background: #fceeea;
+}
+
+.storefront .feature__icon {
+  color: var(--brand-lime);
 }
 
 .storefront #categorias {
