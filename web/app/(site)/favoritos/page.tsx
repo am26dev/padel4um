@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductImage } from "@/components/product/ProductImage";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
@@ -53,15 +54,7 @@ export default function FavoritosPage() {
                 {favorites.map((product) => (
                   <article key={product.id} className="product-card reveal">
                     <Link className="product-card__media" href={`/produto/${product.id}`} aria-label={product.name}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={product.img || "/assets/img/brand/logo-preto.svg"}
-                        alt={product.name}
-                        loading="lazy"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "/assets/img/brand/logo-preto.svg";
-                        }}
-                      />
+                      <ProductImage src={product.img} alt={product.name} loading="lazy" />
                     </Link>
 
                     <button

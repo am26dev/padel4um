@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductImage } from "@/components/product/ProductImage";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { kz } from "@/lib/money";
@@ -32,8 +33,7 @@ export function ProductCard({ product }: { product: ShopProduct }) {
             </span>
           )}
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={product.img} alt={product.name} loading="lazy" />
+        <ProductImage src={product.img} alt={product.name} loading="lazy" />
       </Link>
       <button
         className={`product-card__fav ${fav ? "active" : ""}`}

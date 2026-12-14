@@ -15,7 +15,6 @@ export function useProducts(params: ProductsParams = {}) {
     queryFn: () => fetchProducts(params),
     staleTime: 1000 * 60 * 10,  // 10 min — sincroniza com s-maxage da API
     gcTime:    1000 * 60 * 30,
-    placeholderData: (prev) => prev,
   });
 }
 

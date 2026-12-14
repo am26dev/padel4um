@@ -29,19 +29,24 @@ type SortKey = "name" | "price-asc" | "price-desc" | "new";
 export default function LojaPage() {
   return (
     <Suspense fallback={null}>
-      <LojaContent />
+      <LojaRoute />
     </Suspense>
   );
 }
 
-function LojaContent() {
+function LojaRoute() {
   const params = useSearchParams();
+  const query = params.toString();
+  return <LojaContent key={query} query={query} />;
+}
 
-  const category = resolveShopCategory(params.get("cat"));
-  const [cats, setCats] = useState(() => new Set(category ? [category] : []));
+function LojaContent({ query }: { query: string }) {
+  const params = new URLSearchParams(query);
+
+  const [cats, setCats] = useState(() => new Set(params.getAll("cat").map(resolveShopCategory).filter(Boolean)));
   const [genders, setGenders] = useState<Set<string>>(new Set());
-  const [sale, setSale] = useState(false);
-  const [q, setQ] = useState("");
+  const [sale, setSale] = useState(params.get("sale") === "1");
+  const [q, setQ] = useState((params.get("q") || "").toLowerCase());
   const [sort, setSort] = useState<SortKey>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileToggle, setMobileToggle] = useState(false);
@@ -51,13 +56,6 @@ function LojaContent() {
   const { data: filterData } = useFilters();
   const categories = filterData?.categories ?? FALLBACK_CATS;
   const genderOpts = filterData?.genders ?? FALLBACK_GENDERS;
-
-  useEffect(() => {
-    setCats(new Set(category ? [category] : []));
-    setPage(1);
-    setSale(params.get("sale") === "1");
-    setQ((params.get("q") || "").toLowerCase());
-  }, [category, params]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 920px)");
@@ -71,13 +69,13 @@ function LojaContent() {
     page,
     per_page: perPage,
     sort,
-    cat: cats.size === 1 ? [...cats][0] : undefined,
+    cat: cats.size ? [...cats].sort() : undefined,
     q: q || undefined,
     gender: genders.size === 1 ? [...genders][0] : undefined,
     sale: sale || undefined,
   }), [page, perPage, sort, cats, q, genders, sale]);
 
-  const { data, isLoading, isFetching } = useProducts(queryParams);
+  const { data, isError, isLoading, isFetching } = useProducts(queryParams);
   const products = data?.products ?? [];
   const total = data?.total ?? 0;
 
@@ -194,7 +192,7 @@ function LojaContent() {
             <div>
               <div className="shop-toolbar">
                 <span className="result-count">
-                  {isLoading ? "A carregar…" : `${total} produto${total !== 1 ? "s" : ""}`}
+                  {isError ? "Catálogo indisponível" : isLoading ? "A carregar…" : `${total} produto${total !== 1 ? "s" : ""}`}
                   {isFetching && !isLoading && <span style={{ color: "var(--muted)", fontSize: ".8rem", marginLeft: 8 }}>(a atualizar…)</span>}
                 </span>
                 <select value={sort} onChange={(e) => { setSort(e.target.value as SortKey); setPage(1); }}>
@@ -204,7 +202,9 @@ function LojaContent() {
                   <option value="new">Novidades</option>
                 </select>
               </div>
-              {isLoading ? (
+              {isError ? (
+                <div className="empty-state"><h3>Não foi possível carregar os produtos</h3></div>
+              ) : isLoading ? (
                 <p style={{ color: "var(--muted)", padding: "40px 0", textAlign: "center" }}>A carregar produtos…</p>
               ) : (
                 <>
