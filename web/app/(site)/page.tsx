@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
-import { CAT_IMG, CAT_ORDER } from "@/lib/site-config";
+import { SHOP_CATEGORIES } from "@/lib/site-config";
 import { HeroCarousel } from "@/components/layout/HeroCarousel";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { getFeaturedProduct, getNewestProducts } from "@/lib/domain/products/query";
@@ -44,21 +44,18 @@ export default async function HomePage() {
             <p>Raquetes, vestuário e acessórios Bullpadel.</p>
           </div>
           <div className="cat-grid">
-            {CAT_ORDER.map((id) => {
-              const label = id === "raquetes" ? "Raquetes" : id === "tshirts" ? "T-shirts & Regatas" : id === "saia" ? "Saias" : id === "sacos" ? "Pastas & Sacos" : id === "calcao" ? "Calção" : "Bolas";
-              return (
-                <Link className="cat-card reveal" href={`/loja?cat=${id}`} key={id}>
-                  <div className="cat-card__bg">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={CAT_IMG[id]} alt={label} loading="lazy" />
-                  </div>
-                  <h3>{label}</h3>
-                  <span>
-                    Ver produtos <Icon name="arrowR" />
-                  </span>
-                </Link>
-              );
-            })}
+            {SHOP_CATEGORIES.map(({ id, label, image }) => (
+              <Link className="cat-card reveal" href={`/loja?cat=${id}`} key={id}>
+                <div className="cat-card__bg">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={image} alt={label} loading="lazy" />
+                </div>
+                <h3>{label}</h3>
+                <span>
+                  Ver produtos <Icon name="arrowR" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
