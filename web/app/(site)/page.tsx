@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
 import { SHOP_CATEGORIES } from "@/lib/site-config";
@@ -65,8 +66,7 @@ export default async function HomePage() {
           <div className="container">
             <div className="potw reveal">
               <div className="potw__art" style={{ background: "#fff" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <ProductImage
                   src={featured.img}
                   alt={featured.name}
                   style={{ maxWidth: "78%", maxHeight: "88%", objectFit: "contain", mixBlendMode: "multiply" }}

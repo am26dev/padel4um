@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductImage } from "@/components/product/ProductImage";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -80,9 +81,8 @@ export default function ProdutoPage({
         <div className="pdp">
           <div className="pdp__gallery">
             <div className="pdp__main-img">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={p.images?.[0] || "/assets/img/brand/favicon.svg"}
+              <ProductImage
+                src={p.images?.[0] || p.img}
                 alt={p.name}
               />
             </div>
@@ -90,8 +90,7 @@ export default function ProdutoPage({
               <div className="pdp__thumbs">
                 {p.images.map((img, i) => (
                   <div className="pdp__thumb active" key={i}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img} alt="" />
+                    <ProductImage src={img} alt="" thumbnail loading="lazy" />
                   </div>
                 ))}
               </div>

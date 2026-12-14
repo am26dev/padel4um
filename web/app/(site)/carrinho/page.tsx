@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductImage } from "@/components/product/ProductImage";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,8 +61,7 @@ export default function CarrinhoPage() {
                       return (
                         <div className="cart-item" key={it.key}>
                           <Link className="cart-item__img" href={`/produto/${it.id}`}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={it.img || "/assets/img/brand/favicon.svg"} alt={it.name || ""} />
+                            <ProductImage thumbnail src={it.img} alt={it.name || ""} />
                           </Link>
                           <div>
                             <Link className="cart-item__title" href={`/produto/${it.id}`}>

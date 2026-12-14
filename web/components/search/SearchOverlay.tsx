@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductImage } from "@/components/product/ProductImage";
 import {
   createContext,
   useCallback,
@@ -248,8 +249,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                   className="cmd-item cmd-item--product"
                   onSelect={() => handleProductSelect(p.id)}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.img} alt={p.name} loading="lazy" />
+                  <ProductImage thumbnail src={p.img} alt={p.name} loading="lazy" />
                   <div className="cmd-item__info">
                     <span className="cmd-item__name">{p.name}</span>
                     <span className="cmd-item__price">{kz(p.price)}</span>
