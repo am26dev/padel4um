@@ -36,7 +36,7 @@ export type ShopProduct = {
 export type ProductsParams = {
   page?: number;
   per_page?: number;
-  cat?: string;
+  cat?: string | string[];
   q?: string;
   sort?: string;
   gender?: string;

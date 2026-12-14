@@ -4,7 +4,9 @@ export async function fetchProducts(params: ProductsParams = {}): Promise<Produc
   const sp = new URLSearchParams();
   if (params.page) sp.set("page", String(params.page));
   if (params.per_page) sp.set("per_page", String(params.per_page));
-  if (params.cat) sp.set("cat", params.cat);
+  for (const cat of typeof params.cat === "string" ? [params.cat] : params.cat ?? []) {
+    sp.append("cat", cat);
+  }
   if (params.q) sp.set("q", params.q);
   if (params.sort) sp.set("sort", params.sort);
   if (params.gender) sp.set("gender", params.gender);

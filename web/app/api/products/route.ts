@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { vendusConfigured } from "@/lib/vendus";
-import { supabaseConfigured, supabasePublic } from "@/lib/supabase";
-import { attachProductOverlay } from "@/lib/domain/products/query";
+import { supabaseConfigured } from "@/lib/supabase";
+import { attachProductOverlay, retailProducts } from "@/lib/domain/products/query";
 
 export const dynamic = "force-dynamic";
 
@@ -13,22 +13,17 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const page    = Math.max(1, Number(searchParams.get("page")) || 1);
   const perPage = Math.min(50, Math.max(1, Number(searchParams.get("per_page")) || 24));
-  const cat     = searchParams.get("cat") || "";
+  const requestedCategories = searchParams.getAll("cat").filter(Boolean);
+  const categories = [...new Set(requestedCategories.filter((id) => /^\d+$/.test(id)))];
+  if (requestedCategories.length && !categories.length) {
+    return ok({ count: 0, total: 0, page, per_page: perPage, products: [] });
+  }
   const q       = searchParams.get("q") || "";
   const sort    = searchParams.get("sort") || "name";
 
-  // Cliente público para product (RLS garante só status='on')
-  const sb = supabasePublic();
+  let query = retailProducts("reference, name, price, category_id, vendus_image_url, stock, type_id", true);
 
-  let query = sb
-    .from("product")
-    .select("reference, name, price, category_id, vendus_image_url, stock, type_id", { count: "exact" })
-    .eq("status", "on")
-    // A loja só mostra produtos de retalho com stock. Serviços (type_id="S") vivem em /servicos.
-    .eq("type_id", "P")
-    .gt("stock", 0);
-
-  if (cat) query = query.eq("category_id", cat);
+  if (categories.length) query = query.in("category_id", categories);
   if (q) {
     const safe = q.replace(/[%_]/g, "");
     if (safe) query = query.ilike("name", `%${safe}%`);
@@ -39,11 +34,14 @@ export async function GET(req: NextRequest) {
   else if (sort === "new")        query = query.order("synced_at", { ascending: false });
   else                            query = query.order("name",      { ascending: true  });
 
-  query = query.range((page - 1) * perPage, page * perPage - 1);
+  query = query.order("reference").range((page - 1) * perPage, page * perPage - 1);
 
   const { data: productData, error: productError, count: total } = await query;
 
   if (productError) {
+    if (productError.code === "PGRST103") {
+      return ok({ count: 0, total: total ?? 0, page, per_page: perPage, products: [] });
+    }
     const msg = productError.message || "";
     if (msg.includes("42P01") || msg.includes("does not exist")) {
       return NextResponse.json({ ok: false, error: "Tabela product não encontrada.", code: "missing_table" }, { status: 500 });

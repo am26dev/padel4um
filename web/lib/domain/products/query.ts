@@ -2,6 +2,45 @@ import { supabaseAdmin, supabaseConfigured, supabasePublic } from "@/lib/supabas
 import { placeholderImg } from "./types";
 import type { ShopProduct } from "./types";
 
+export function retailProducts<Columns extends string>(columns: Columns, count = false) {
+  return supabasePublic().from("product")
+    .select(columns, count ? { count: "exact" } : undefined)
+    .eq("status", "on")
+    .eq("type_id", "P")
+    .gt("stock", 0);
+}
+
+export async function getStockedCategoryIds(categoryIds: string[]) {
+  const stocked = new Set<string>();
+  if (!categoryIds.length) return stocked;
+
+  const batchSize = 250;
+  const admin = supabaseAdmin();
+  for (let start = 0; stocked.size < categoryIds.length; start += batchSize) {
+    const { data, error } = await retailProducts("reference, category_id")
+      .in("category_id", categoryIds)
+      .order("reference")
+      .range(start, start + batchSize - 1);
+    if (error) throw error;
+    if (!data?.length) break;
+
+    const candidates = data.filter(({ category_id }) => !stocked.has(category_id));
+    if (candidates.length) {
+      const { data: hidden, error: hiddenError } = await admin.from("product_web")
+        .select("vendus_reference")
+        .eq("visible", false)
+        .in("vendus_reference", candidates.map(({ reference }) => reference));
+      if (hiddenError) throw hiddenError;
+      const hiddenRefs = new Set(hidden?.map(({ vendus_reference }) => vendus_reference));
+      for (const { reference, category_id } of candidates) {
+        if (!hiddenRefs.has(reference)) stocked.add(category_id);
+      }
+    }
+    if (data.length < batchSize) break;
+  }
+  return stocked;
+}
+
 export type ProductRow = {
   reference: string;
   name: string;
