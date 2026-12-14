@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/lib/icons";
-import { PADEL4ALL_URL } from "@/lib/site-config";
+import { PADEL4ALL_URL, SHOP_CATEGORIES } from "@/lib/site-config";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -24,10 +24,9 @@ export function Footer() {
           </div>
           <div className="footer__col">
             <h4>Loja de Padel</h4>
-            <Link href="/loja?cat=raquetes">Raquetes</Link>
-            <Link href="/loja?cat=tshirts">T-shirts & Regatas</Link>
-            <Link href="/loja?cat=saia">Saias</Link>
-            <Link href="/loja?cat=sacos">Pastas & Sacos</Link>
+            {SHOP_CATEGORIES.map(({ id, label }) => (
+              <Link href={`/loja?cat=${id}`} key={id}>{label}</Link>
+            ))}
             <Link href="/loja">Todo o catálogo</Link>
           </div>
           <div className="footer__col">

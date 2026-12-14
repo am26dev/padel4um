@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { useProducts, useFilters } from "@/hooks/useProducts";
+import { resolveShopCategory } from "@/lib/site-config";
 
 const FALLBACK_CATS = [
   { id: "175355711", label: "Textil" },
@@ -36,7 +37,8 @@ export default function LojaPage() {
 function LojaContent() {
   const params = useSearchParams();
 
-  const [cats, setCats] = useState<Set<string>>(new Set());
+  const category = resolveShopCategory(params.get("cat"));
+  const [cats, setCats] = useState(() => new Set(category ? [category] : []));
   const [genders, setGenders] = useState<Set<string>>(new Set());
   const [sale, setSale] = useState(false);
   const [q, setQ] = useState("");
@@ -51,10 +53,11 @@ function LojaContent() {
   const genderOpts = filterData?.genders ?? FALLBACK_GENDERS;
 
   useEffect(() => {
-    setCats(params.get("cat") ? new Set([params.get("cat")!]) : new Set());
+    setCats(new Set(category ? [category] : []));
+    setPage(1);
     setSale(params.get("sale") === "1");
     setQ((params.get("q") || "").toLowerCase());
-  }, [params]);
+  }, [category, params]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 920px)");

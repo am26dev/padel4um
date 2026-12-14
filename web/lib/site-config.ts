@@ -1,6 +1,31 @@
-import { CATEGORIES } from "./products";
-
 const PHO = "/assets/img/photos/";
+
+const CATEGORY_IDS = {
+  raquetes: "139361345",
+  tshirts: "175355711",
+  saia: "154723593",
+  sacos: "139500609",
+  calcao: "175355711",
+  bolas: "133308855",
+  calcado: "154811055",
+} as const;
+
+export function resolveShopCategory(category: string | null) {
+  if (!category) return "";
+  if (Object.prototype.hasOwnProperty.call(CATEGORY_IDS, category)) {
+    return CATEGORY_IDS[category as keyof typeof CATEGORY_IDS];
+  }
+  return category;
+}
+
+export const SHOP_CATEGORIES = [
+  { id: CATEGORY_IDS.raquetes, label: "Raquetes de padel", image: PHO + "loja-raquetes.jpg" },
+  { id: CATEGORY_IDS.tshirts, label: "Têxtil", image: "/assets/img/products/02.jpg" },
+  { id: CATEGORY_IDS.saia, label: "Roupa feminina", image: "/assets/img/products/6.jpg" },
+  { id: CATEGORY_IDS.sacos, label: "Pastas", image: PHO + "sacos-parede.jpg" },
+  { id: CATEGORY_IDS.calcado, label: "Calçado", image: "/assets/img/products/shoe-comfort.jpg" },
+  { id: CATEGORY_IDS.bolas, label: "Bolas de padel", image: PHO + "jogo.jpg" },
+];
 
 export type HeroSlide = {
   tag: string;
@@ -31,7 +56,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     titleLine1: "Estilo dentro e",
     titleLine2Em: "fora do court",
     text: "T-shirts, regatas, saias e calções Bullpadel. Conforto técnico para jogar e treinar.",
-    primary: { label: "Ver têxtil", href: "/loja?cat=tshirts" },
+    primary: { label: "Ver têxtil", href: "/loja?cat=" + CATEGORY_IDS.tshirts },
     secondary: { label: "Ver catálogo", href: "/loja" },
   },
 ];
@@ -46,21 +71,10 @@ export const NAV: NavItem[] = [
     label: "Loja de Padel",
     href: "/loja",
     children: [
-      ...CATEGORIES.map((c) => ({ label: c.label, href: `/loja?cat=${c.id}` })),
+      ...SHOP_CATEGORIES.map((c) => ({ label: c.label, href: `/loja?cat=${c.id}` })),
       { label: "Ver toda a loja", href: "/loja", strong: true },
     ],
   },
   { label: "Apoio à compra", href: "/contactos" },
   { label: "Padel4All", href: PADEL4ALL_URL },
 ];
-
-export const CAT_IMG: Record<string, string> = {
-  raquetes: "/assets/img/photos/loja-raquetes.jpg",
-  tshirts: "/assets/img/products/02.jpg",
-  saia: "/assets/img/products/6.jpg",
-  sacos: "/assets/img/photos/sacos-parede.jpg",
-  calcao: "/assets/img/products/12.jpg",
-  bolas: "/assets/img/photos/jogo.jpg",
-};
-
-export const CAT_ORDER = ["raquetes", "tshirts", "saia", "sacos", "calcao", "bolas"];
